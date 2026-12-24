@@ -103,7 +103,8 @@ enum DiscDeckSelfTest {
             ("DRBurn pre-write refusal, lost status, write, Done and readback error", testDRBurnFailureStates),
             ("Revival S1/S2 planner boundaries and strict DiskRecording target validation", testRevivalDRTrackGuards),
             ("Revival API early guards, legacy models, recovery policy and browse epoch", testRevivalPolicyAndEarlyGuards),
-            ("Revival regressions (missing-session gap, ISO+UDF bridge, offline pin, erase guard, probe queue & browser freeze)", testRevivalExtendedRegressions)
+            ("Revival regressions (missing-session gap, ISO+UDF bridge, offline pin, erase guard, probe queue & browser freeze)", testRevivalExtendedRegressions),
+            ("Localization catalogs across all 10 languages: key/placeholder parity, CJK guard and live switching", testLocalizationCatalogs)
         ]
 
         var passed = 0

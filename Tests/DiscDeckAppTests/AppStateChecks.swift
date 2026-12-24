@@ -1157,6 +1157,33 @@ extension AppState {
         precondition(DiscState.writableUDF.statusLabel == L10n.tr("disc_state.writable_udf"))
         print("PASS  USB-drive mode unified blank/rewritable flows, erase jump and transition guards")
     }
+
+    static func checkMultiLanguageUIModel() {
+        let nonCJK = Set(["en", "ko", "de", "fr", "es", "pt-BR", "ru"])
+        let state = AppState(startMonitoring: false)
+        for lang in L10n.supportedLanguages {
+            L10n.withLanguage(lang) {
+                let titles = BlankWriteMode.allCases.map(\.title) + BlankRewritableMode.allCases.map(\.title)
+                precondition(titles.allSatisfy { !$0.isEmpty && !$0.contains(".") })
+                let staged = [
+                    StagedItem(name: "a.txt", isDirectory: false, sizeBytes: 1024),
+                    StagedItem(name: "b.txt", isDirectory: false, sizeBytes: 1024)
+                ]
+                let summary = state.changeSummary(
+                    StagingPlanner.summarize(items: staged, targetCapacityBytes: 100_000, mediaClass: .dvd, isMultiSession: false),
+                    includeDeletes: false, includeMoves: false
+                )
+                precondition(summary.contains("2"))
+                let report = state.diagnosticsReport()
+                precondition(report.contains("Locale: \(lang)"))
+                if nonCJK.contains(lang) {
+                    let hasHan = titles.joined().unicodeScalars.contains { (0x4E00...0x9FFF).contains($0.value) }
+                    precondition(!hasHan, "Unexpected Han character in \(lang): \(titles)")
+                }
+            }
+        }
+        print("PASS  AppState localized modes, summaries and diagnostics across all 10 languages")
+    }
 }
 
 @main
@@ -1187,6 +1214,7 @@ struct AppStateChecks {
         AppState.checkMountedDeletion()
         AppState.checkDVDExchangeEligibility()
         AppState.checkRenameAndEjection()
+        AppState.checkMultiLanguageUIModel()
         await AppState.checkConflictSheet()
     }
 }
