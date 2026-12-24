@@ -13,10 +13,10 @@ public enum OpticalReadWorker {
 
         public var errorDescription: String? {
             switch self {
-            case .timeout: "光驱长时间没有响应，已暂停读取。请检查连接线和供电，再点“重新检测”。"
-            case .unavailable: "读取进程意外结束。请检查光驱连接，再点“重新检测”。"
-            case .invalidResult: "未能完整读取光驱信息。请重新检测。"
-            case .mediaChanged: "读取时光盘状态发生变化。请等待光驱稳定，再重新检测。"
+            case .timeout: L10n.tr("worker.timeout")
+            case .unavailable: L10n.tr("worker.unavailable")
+            case .invalidResult: L10n.tr("worker.invalid_result")
+            case .mediaChanged: L10n.tr("worker.media_changed")
             }
         }
     }
@@ -112,7 +112,7 @@ public enum OpticalReadWorker {
         if let driveID {
             let gate = DriveIOGate.shared
             guard let lease = gate.tryAcquire(driveID: driveID, kind: .probe) else {
-                throw BurnEngineError.driveBusy(gate.activeKind(for: driveID)?.rawValue ?? "正在使用")
+                throw BurnEngineError.driveBusy(gate.activeKind(for: driveID)?.localizedLabel ?? L10n.tr("gate.in_use"))
             }
             // Even after a hard timeout the kernel may still hold this reader.
             // Only the process exit callback may release the physical drive.

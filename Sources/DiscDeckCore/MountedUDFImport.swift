@@ -32,7 +32,7 @@ public struct MountedImportPreview: Sendable, Equatable {
             didRename = didRename || name != url.lastPathComponent
             items.append(StagedItem(name: name, sourceURL: url, isDirectory: values.isDirectory == true, sizeBytes: 0))
         }
-        guard !items.isEmpty else { throw MountedFileError(message: "没有可添加的文件。") }
+        guard !items.isEmpty else { throw MountedFileError(message: L10n.tr("error.mounted.no_files")) }
 
         // Snapshot the tree before creating anything, even for copies within the same disc.
         let mutations = try UDFLiveSessionBuilder.mutations(fromStagedItems: items, ignoreMacOSMetadata: ignoreMacOSMetadata, cancelHandle: cancel)
@@ -56,7 +56,7 @@ public struct MountedImportPreview: Sendable, Equatable {
             plan.append(entry)
         }
         guard plan.lazy.filter({ !$0.path.contains("/") }).count == items.count else {
-            throw MountedFileError(message: "所选文件已更改，请重新选择。")
+            throw MountedFileError(message: L10n.tr("error.mounted.selection_changed"))
         }
         if cancel.isCancelled { throw BurnEngineError.cancelled }
         names = items.map(\.name)
@@ -97,7 +97,7 @@ extension MountedUDF {
             urls: urls, existingNames: FileManager.default.contentsOfDirectory(atPath: destination),
             ignoreMacOSMetadata: ignoreMacOSMetadata, cancel: cancel)
         if let expected, current != expected {
-            throw MountedFileError(message: "所选文件或光盘目录有变化。没有写入，请重新选择文件并核对。")
+            throw MountedFileError(message: L10n.tr("error.mounted.preview_mismatch"))
         }
         let plan = current.entries
         let total = current.totalBytes
@@ -105,7 +105,7 @@ extension MountedUDF {
         guard fstatfs(folder, &volume) == 0 else { throw BurnEngineError.mediaChanged }
         guard let blocks = UInt64(exactly: volume.f_bavail), let size = UInt64(exactly: volume.f_bsize),
               size > 0, blocks <= UInt64.max / size, total <= blocks * size else {
-            throw MountedFileError(message: "光盘剩余空间不足，请减少要添加的文件。")
+            throw MountedFileError(message: L10n.tr("error.mounted.no_space"))
         }
 
         // UDF may reject RENAME_EXCL. Create each destination exclusively and track
@@ -120,7 +120,7 @@ extension MountedUDF {
             guard now - lastUpdate >= 0.15 else { return }
             try checkDisc()
             lastUpdate = now
-            progress(OperationUpdate(phase: "正在添加文件", fractionCompleted: Double(written) / Double(max(total, 1)),
+            progress(OperationUpdate(phase: L10n.tr("engine.progress.adding_files"), fractionCompleted: Double(written) / Double(max(total, 1)),
                                      message: path))
         }
 
@@ -149,7 +149,7 @@ extension MountedUDF {
                 try BurnEngine.copyBytes(from: input, to: fd, source: source, destinationName: name,
                                          cancelHandle: cancel, expected: version) { try report($0, path: entry.path) }
                 guard fstat(fd, &output) == 0, output.st_size == version.size, fsync(fd) == 0 else {
-                    throw MountedFileError(message: "未能完整保存“\(name)”。")
+                    throw MountedFileError(message: L10n.fmt("error.mounted.save_incomplete_format", name))
                 }
             }
             try checkDisc()
@@ -171,7 +171,7 @@ extension MountedUDF {
                     continue
                 }
             }
-            if incomplete { throw MountedFileError(message: "添加中断，光盘上可能有未完成的文件。请刷新后核对。") }
+            if incomplete { throw MountedFileError(message: L10n.tr("error.mounted.add_interrupted")) }
             throw error
         }
         return current.names
@@ -195,6 +195,6 @@ extension MountedUDF {
 
     private static func createError(_ name: String) -> MountedFileError {
         let reason = String(cString: strerror(errno))
-        return MountedFileError(message: "无法在光盘上创建“\(name)”（\(reason)）。")
+        return MountedFileError(message: L10n.fmt("error.mounted.create_failed_format", name, reason))
     }
 }

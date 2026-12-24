@@ -443,6 +443,20 @@ public final class DriveIOGate: @unchecked Sendable {
         case deleteFiles = "正在删除光盘文件"
         case extract = "正在读取光盘文件"
         case backup = "正在备份光盘"
+
+        public var localizedLabel: String {
+            switch self {
+            case .probe: return L10n.tr("gate.probe")
+            case .eject: return L10n.tr("gate.eject")
+            case .burn: return L10n.tr("gate.burn")
+            case .stalledBurn: return L10n.tr("gate.stalled_burn")
+            case .erase: return L10n.tr("gate.erase")
+            case .addFiles: return L10n.tr("gate.add_files")
+            case .deleteFiles: return L10n.tr("gate.delete_files")
+            case .extract: return L10n.tr("gate.extract")
+            case .backup: return L10n.tr("gate.backup")
+            }
+        }
     }
 
     private struct Lease {
@@ -482,7 +496,7 @@ public final class DriveIOGate: @unchecked Sendable {
         let deadline = Date().addingTimeInterval(waitForProbeSeconds)
         while let current = leases[driveID] {
             if current.kind != .probe || Date() >= deadline {
-                throw BurnEngineError.driveBusy(current.kind.rawValue)
+                throw BurnEngineError.driveBusy(current.kind.localizedLabel)
             }
             _ = condition.wait(until: deadline)
         }

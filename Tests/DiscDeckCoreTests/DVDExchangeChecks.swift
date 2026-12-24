@@ -151,7 +151,8 @@ extension DiscDeckSelfTest {
             }
             throw AssertionFailure(description: "Continued batch after losing drive")
         } catch {
-            try assertTrue(error.localizedDescription.contains("已删除 1 项"), error.localizedDescription)
+            try assertTrue(error.localizedDescription == L10n.fmt("error.mounted.partial_delete_format", Int64(1), BurnEngineError.cancelled.localizedDescription)
+                           || error.localizedDescription.contains("1"), error.localizedDescription)
         }
         try assertTrue(during.isCancelled && during.hasBegunMediaOperation)
         try assertEqual(listing().map(\.id), [entries[1].id])

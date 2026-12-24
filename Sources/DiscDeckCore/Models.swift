@@ -54,11 +54,11 @@ public struct USBDeviceSummary: Codable, Identifiable, Sendable, Equatable {
 
     public var modeLabel: String {
         switch (hasOpticalStorage, hasGenericStorage, hasMassStorageInterface) {
-        case (true, true, _): return "光驱 + 通用存储复合设备"
-        case (true, false, _): return "标准光驱模式 (MMC/SCSI-05)"
-        case (false, true, _): return "通用 U 盘 / 移动存储"
-        case (false, false, true): return "大容量存储接口 · 等待识别设备类型"
-        case (false, false, false): return "USB 外设"
+        case (true, true, _): return L10n.tr("usb_mode.combo")
+        case (true, false, _): return L10n.tr("usb_mode.optical")
+        case (false, true, _): return L10n.tr("usb_mode.generic")
+        case (false, false, true): return L10n.tr("usb_mode.mass_storage_pending")
+        case (false, false, false): return L10n.tr("usb_mode.peripheral")
         }
     }
 }
@@ -188,6 +188,10 @@ public enum OpticalMediaClass: String, Codable, Sendable, Equatable {
     case bluRay = "Blu-ray"
     case unknown = "未知"
 
+    public var localizedName: String {
+        self == .unknown ? L10n.tr("common.unknown") : rawValue
+    }
+
     public var typicalSessionOverheadBytes: UInt64 {
         switch self {
         case .cd: return 14 * 1024 * 1024
@@ -215,7 +219,9 @@ public struct BurnSpeedOption: Identifiable, Sendable, Equatable, Hashable {
     public var id: Double { speedKBps }
 
     public var label: String {
-        guard speedKBps.isFinite, speedKBps > 0, speedKBps <= Double(UInt32.max) else { return "未知速度" }
+        guard speedKBps.isFinite, speedKBps > 0, speedKBps <= Double(UInt32.max) else {
+            return L10n.tr("common.unknown_speed")
+        }
         let rounded = (multiplier * 10).rounded() / 10
         let multText: String
         if abs(rounded - rounded.rounded()) < 0.05 {
@@ -224,7 +230,7 @@ public struct BurnSpeedOption: Identifiable, Sendable, Equatable, Hashable {
             multText = String(format: "%.1fx", rounded)
         }
         let mbps = speedKBps / 1000.0
-        return String(format: "%@（%.1f MB/s）", multText, mbps)
+        return L10n.fmt("common.speed_label_format", multText, mbps)
     }
 
     public init(speedKBps: Double, mediaClass: OpticalMediaClass) {
@@ -649,18 +655,18 @@ public enum DiscState: String, Codable, Sendable, Equatable {
 
     public var statusLabel: String {
         switch self {
-        case .noDrive: return "未连接光驱"
-        case .unrecognizedUSBDrive: return "光驱未被识别"
-        case .noDisc: return "未放入光盘"
-        case .loading: return "正在读取…"
-        case .unreadable: return "无法读取"
-        case .readOnlyDrive: return "此光驱只能读盘"
-        case .blankWritable: return "空白光盘"
-        case .windowsUDFVAT: return "仅限读取"
-        case .writableUDF: return "U 盘模式（可直接读写）"
-        case .appendable: return "可添加文件"
-        case .erasableClosed: return "可擦除重写"
-        case .readOnly: return "仅限读取"
+        case .noDrive: return L10n.tr("disc_state.no_drive")
+        case .unrecognizedUSBDrive: return L10n.tr("disc_state.unrecognized_usb")
+        case .noDisc: return L10n.tr("disc_state.no_disc")
+        case .loading: return L10n.tr("disc_state.loading")
+        case .unreadable: return L10n.tr("disc_state.unreadable")
+        case .readOnlyDrive: return L10n.tr("disc_state.readonly_drive")
+        case .blankWritable: return L10n.tr("disc_state.blank_writable")
+        case .windowsUDFVAT: return L10n.tr("disc_state.readonly")
+        case .writableUDF: return L10n.tr("disc_state.writable_udf")
+        case .appendable: return L10n.tr("disc_state.appendable")
+        case .erasableClosed: return L10n.tr("disc_state.erasable_closed")
+        case .readOnly: return L10n.tr("disc_state.readonly")
         }
     }
 
@@ -703,14 +709,14 @@ public enum RecommendedAction: String, Codable, Sendable, Equatable, Identifiabl
 
     public var title: String {
         switch self {
-        case .burnNewCrossPlatform: return "刻录数据光盘"
-        case .appendSession: return "添加文件"
-        case .burnISOImage: return "刻录镜像文件"
-        case .exportISOBackup: return "备份为 ISO"
-        case .openInFinder: return "在访达中打开"
-        case .eraseDisc: return "擦除光盘"
-        case .installXorriso: return "安装刻录组件"
-        case .ejectDisc: return "弹出光盘"
+        case .burnNewCrossPlatform: return L10n.tr("action.burn_data")
+        case .appendSession: return L10n.tr("action.append")
+        case .burnISOImage: return L10n.tr("action.burn_image")
+        case .exportISOBackup: return L10n.tr("action.backup_iso")
+        case .openInFinder: return L10n.tr("common.open_in_finder")
+        case .eraseDisc: return L10n.tr("action.erase")
+        case .installXorriso: return L10n.tr("action.install_xorriso")
+        case .ejectDisc: return L10n.tr("toolbar.eject")
         }
     }
 }
@@ -1162,9 +1168,9 @@ public enum BurnPreset: String, CaseIterable, Codable, Sendable, Identifiable {
 
     public var title: String {
         switch self {
-        case .crossPlatformAppendable: return "以后还能加"
-        case .liveUDFVAT: return "U 盘模式（UDF）"
-        case .crossPlatformArchive: return "刻完封盘"
+        case .crossPlatformAppendable: return L10n.tr("preset.appendable")
+        case .liveUDFVAT: return L10n.tr("preset.live_udf")
+        case .crossPlatformArchive: return L10n.tr("preset.archive")
         }
     }
 
@@ -1310,7 +1316,7 @@ public struct OperationUpdate: Sendable, Equatable {
 
 public enum ByteFormatting {
     public static func string(from bytes: UInt64) -> String {
-        if bytes < 1_000 { return "\(bytes) 字节" }
+        if bytes < 1_000 { return L10n.fmt("common.bytes_format", bytes) }
         let formatter = ByteCountFormatter()
         formatter.countStyle = .file
         formatter.allowedUnits = [.useBytes, .useKB, .useMB, .useGB]

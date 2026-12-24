@@ -29,6 +29,20 @@ mkdir -p "$candidate/Contents/MacOS" "$candidate/Contents/Resources" "$candidate
 cp "$bin_path" "$candidate/Contents/MacOS/DiscDeck"
 cp "$task_dir/Info.plist" "$candidate/Contents/Info.plist"
 
+# Bundle localized .lproj catalogs into standard macOS Contents/Resources/ so
+# Finder, System Settings Per-App Language, and Bundle.main resolve them natively.
+lproj_root="$task_dir/Sources/DiscDeckCore/Resources"
+if [[ -d "$lproj_root" ]]; then
+  for lproj in "$lproj_root"/*.lproj; do
+    [[ -d "$lproj" ]] || continue
+    for strings_file in "$lproj"/*.strings; do
+      [[ -f "$strings_file" ]] || continue
+      plutil -lint "$strings_file" >/dev/null
+    done
+    ditto --norsrc "$lproj" "$candidate/Contents/Resources/$(basename "$lproj")"
+  done
+fi
+
 # Build from the verified official GNU source archive when provided or requested.
 # Homebrew bottles on newer macOS releases may target an OS newer than LSMinimumSystemVersion
 # or link against non-system dylibs.

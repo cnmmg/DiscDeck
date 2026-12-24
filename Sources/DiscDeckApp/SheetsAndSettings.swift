@@ -76,47 +76,49 @@ struct BurnConfirmSheet: View {
     @State private var showMoves = false
 
     private var summaryOfOptions: String {
-        if state.selectedBlankModeUsesRewritableLiveUDF { return "自动核对目录 · 保留在光驱中" }
-        if state.testBurnOnly { return "只模拟，不写入" }
-        let checked = state.verifyAfterBurn ? "刻录后检查" : "不做可选检查"
-        return state.ejectAfterBurn ? checked + " · 自动弹出" : checked
+        if state.selectedBlankModeUsesRewritableLiveUDF { return L10n.tr("sheet.burn.summary_rw_usb") }
+        if state.testBurnOnly { return L10n.tr("sheet.burn.summary_test") }
+        let checked = state.verifyAfterBurn ? L10n.tr("sheet.burn.summary_verify") : L10n.tr("sheet.burn.summary_no_verify")
+        return state.ejectAfterBurn ? checked + L10n.tr("sheet.burn.summary_auto_eject_suffix") : checked
     }
 
     private var title: String {
-        if state.testBurnOnly { return "核对模拟刻录" }
-        return isLiveUDFSync ? "核对光盘更改" : "核对刻录内容"
+        if state.testBurnOnly { return L10n.tr("sheet.burn.title_test") }
+        return isLiveUDFSync ? L10n.tr("sheet.burn.title_live_sync") : L10n.tr("sheet.burn.title_default")
     }
 
     private var actionName: String {
-        if state.selectedBlankModeUsesRewritableLiveUDF { return "初始化并写入" }
-        if state.testBurnOnly { return "开始模拟" }
-        if state.finalizeAppendSession && (isAppend || isLiveUDFSync) { return "写入并封盘" }
-        if isLiveUDFSync && !state.pendingUDFDeletes.isEmpty { return "保存并删除所选项目" }
-        return isLiveUDFSync ? "保存到光盘" : (isAppend ? "继续刻录" : "开始刻录")
+        if state.selectedBlankModeUsesRewritableLiveUDF { return L10n.tr("sheet.burn.action_init_write") }
+        if state.testBurnOnly { return L10n.tr("sheet.burn.action_test") }
+        if state.finalizeAppendSession && (isAppend || isLiveUDFSync) { return L10n.tr("sheet.burn.action_write_finalize") }
+        if isLiveUDFSync && !state.pendingUDFDeletes.isEmpty { return L10n.tr("sheet.burn.action_save_delete") }
+        return isLiveUDFSync ? L10n.tr("sheet.burn.action_save") : (isAppend ? L10n.tr("sheet.burn.action_append") : L10n.tr("sheet.burn.action_burn"))
     }
 
     private var destination: String {
-        guard let drive = liveMatchedDrive else { return "请重新核对光驱和光盘。" }
-        let label = drive.media.mediaType ?? "光盘"
+        guard let drive = liveMatchedDrive else { return L10n.tr("sheet.burn.recheck_drive_disc") }
+        let label = drive.media.mediaType ?? L10n.tr("common.disc")
         let cap = drive.media.availableWritableBytes
-        return "\(drive.name) · \(boundTarget.isBlank ? "空白 " : "")\(label)" + (cap > 0 ? " · 可用 \(ByteFormatting.string(from: cap))" : "")
+        let prefix = boundTarget.isBlank ? L10n.tr("sheet.burn.blank_prefix") : ""
+        let suffix = cap > 0 ? L10n.fmt("sheet.burn.available_suffix_format", ByteFormatting.string(from: cap)) : ""
+        return L10n.fmt("sheet.burn.destination_format", drive.name, prefix + label, suffix)
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             SheetHeading(title: title, subtitle: destination)
             if !targetIsValid {
-                DiscNotice(text: "光盘已取出、更换或暂时无法使用。请确认光驱中的光盘。", symbol: "exclamationmark.triangle.fill", tone: .orange)
+                DiscNotice(text: L10n.tr("sheet.burn.target_invalid"), symbol: "exclamationmark.triangle.fill", tone: .orange)
                 if state.liveDiscState == .blankWritable || (state.liveDiscState == .appendable && state.snapshot.toolchain.hasXorriso)
                     || state.isLiveUDFVATWritable {
-                    Button("重新核对当前光盘") { state.reconfirmCurrentBurnTarget() }
+                    Button(L10n.tr("sheet.burn.reconfirm_current")) { state.reconfirmCurrentBurnTarget() }
                         .disabled(state.isSelectedDriveDeepProbePending)
                 }
             } else {
                 options
                 let summary = state.stagingSummary
                 if state.fitsOnlyWhenFinalized {
-                    DiscNotice(text: "当前方式需要预留更多空间。选“一次刻完”可放下这些文件，但以后不能再添加。", tone: .orange)
+                    DiscNotice(text: L10n.tr("sheet.burn.fits_finalized_notice"), tone: .orange)
                 } else if let block = state.burnBlockingReason {
                     DiscNotice(text: block, symbol: "exclamationmark.circle.fill", tone: .red)
                 } else {
@@ -125,7 +127,7 @@ struct BurnConfirmSheet: View {
                             .fontWeight(.medium).fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 0)
                         if summary.targetCapacityBytes > 0 && summary.itemCount > 0 {
-                            Text("预计剩余 \(ByteFormatting.string(from: summary.remainingBytes))")
+                            Text(L10n.fmt("sheet.burn.remaining_format", ByteFormatting.string(from: summary.remainingBytes)))
                                 .foregroundStyle(.secondary).fixedSize()
                         }
                     }
@@ -133,7 +135,7 @@ struct BurnConfirmSheet: View {
                 }
             }
             HStack {
-                Button("返回修改") { state.dismissNonRunningModal() }
+                Button(L10n.tr("sheet.burn.back_to_edit")) { state.dismissNonRunningModal() }
                     .keyboardShortcut(.cancelAction)
                 Spacer()
                 Button(actionName) {
@@ -151,42 +153,42 @@ struct BurnConfirmSheet: View {
         BoundedSheetContent(limit: 454) {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 12) {
-                    Text("光盘名称").fontWeight(.medium)
+                    Text(L10n.tr("workspace.disc_name")).fontWeight(.medium)
                     if state.isVolumeNameLocked || isLiveUDFSync {
                         Text(state.sanitizedVolumeNamePreview).lineLimit(2).truncationMode(.middle).textSelection(.enabled)
                     } else {
-                        TextField("输入光盘名称", text: $state.volumeName)
+                        TextField(L10n.tr("sheet.burn.volume_placeholder"), text: $state.volumeName)
                             .textFieldStyle(.roundedBorder).controlSize(.large)
-                            .accessibilityLabel("光盘名称")
+                            .accessibilityLabel(L10n.tr("workspace.disc_name"))
                     }
                 }
                 if state.sanitizedVolumeNamePreview != state.effectiveVolumeNameForDisplay && !state.isVolumeNameLocked && !isLiveUDFSync {
-                    Text("实际写入的名称为“\(state.sanitizedVolumeNamePreview)”。")
+                    Text(L10n.fmt("sheet.burn.sanitized_name_format", state.sanitizedVolumeNamePreview))
                         .font(.callout).foregroundStyle(.secondary)
                 }
                 if isLiveUDFSync || isAppend {
                     if isLiveUDFSync && !state.pendingUDFDeletes.isEmpty {
-                        DiscNotice(text: "保存后将从目录中删除 \(state.pendingUDFDeletes.count) 项，已占用的空间不会释放。",
+                        DiscNotice(text: L10n.fmt("sheet.burn.pending_deletes_notice_format", Int64(state.pendingUDFDeletes.count)),
                                    symbol: "trash.fill", tone: .orange)
-                        DetailDisclosure(title: "查看待删除项目", isExpanded: $showDeletes) {
+                        DetailDisclosure(title: L10n.tr("sheet.burn.view_deletes"), isExpanded: $showDeletes) {
                             ForEach(state.pendingUDFDeletes.sorted(), id: \.self) { name in
                                 Text(name).frame(maxWidth: .infinity, alignment: .leading).textSelection(.enabled)
                             }
                         }
                     }
                     if isLiveUDFSync && !state.pendingMoves.isEmpty {
-                        DetailDisclosure(title: "查看改名和移动的项目", isExpanded: $showMoves) {
+                        DetailDisclosure(title: L10n.tr("sheet.burn.view_moves"), isExpanded: $showMoves) {
                             ForEach(state.pendingMoves.keys.sorted(), id: \.self) { name in
                                 Text("\(name) → \(state.pendingMoves[name] ?? "")")
                                     .frame(maxWidth: .infinity, alignment: .leading).textSelection(.enabled)
                             }
                         }
                     }
-                    Toggle("这次写完就封盘，以后不能再添加文件", isOn: $state.finalizeAppendSession)
+                    Toggle(L10n.tr("sheet.burn.finalize_toggle"), isOn: $state.finalizeAppendSession)
                         .toggleStyle(.checkbox)
                 } else if state.isBlankRandomWritable {
                     if liveMatchedDrive?.media.supportsRewritableLiveUDFFormat == true {
-                        Text("这张可擦写光盘怎么用？").font(.headline)
+                        Text(L10n.tr("sheet.burn.question_rw")).font(.headline)
                         VStack(spacing: 0) {
                             ForEach(BlankRewritableMode.allCases, id: \.self) { mode in
                                 if mode != .usbDriveMode { Divider().padding(.leading, 40) }
@@ -199,19 +201,19 @@ struct BurnConfirmSheet: View {
                         }
                         .discPanel(radius: 12)
                     } else {
-                        DiscNotice(text: "这次将整盘刻录。以后要重新使用这张盘，需要先擦除。")
+                        DiscNotice(text: L10n.tr("sheet.burn.rw_whole_disc_notice"))
                     }
                 } else if !state.blankSupportsMultiSession {
-                    DiscNotice(text: "这张光盘只能一次刻完。刻录后不能再添加文件。")
+                    DiscNotice(text: L10n.tr("sheet.burn.single_session_only"))
                 } else {
-                    Text("这张光盘以后怎么用？").font(.headline)
+                    Text(L10n.tr("sheet.burn.question_blank")).font(.headline)
                     let media = liveMatchedDrive?.media
                     VStack(spacing: 0) {
                         ForEach(BlankWriteMode.allCases, id: \.self) { mode in
                             if mode != .isoMultiSession { Divider().padding(.leading, 40) }
                             let unavailable = hasOversizedFile && mode == .isoMultiSession
                             ChoiceRow(title: mode.displayTitle(for: media),
-                                      detail: unavailable ? "单个文件超过 4 GB，不能选这种方式。" : mode.displayExplanation(for: media),
+                                      detail: unavailable ? L10n.tr("sheet.burn.oversized_disabled") : mode.displayExplanation(for: media),
                                       selected: state.blankWriteMode == mode) {
                                 state.setBlankWriteMode(mode)
                             }.disabled(unavailable)
@@ -219,7 +221,7 @@ struct BurnConfirmSheet: View {
                     }
                     .discPanel(radius: 12)
                 }
-                DetailDisclosure(title: "更多选项", isExpanded: $advanced, summary: summaryOfOptions) {
+                DetailDisclosure(title: L10n.tr("common.more_options"), isExpanded: $advanced, summary: summaryOfOptions) {
                     advancedOptions.padding(.top, 10)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -235,29 +237,29 @@ struct BurnConfirmSheet: View {
         let supportsTest = !isRewritableUSBInit && !isOpenPacket && boundTarget.supportsTestWrite && drive?.supportsHardwareTestWriteForCurrentMedia == true
         return VStack(alignment: .leading, spacing: 10) {
             if isRewritableUSBInit {
-                Text("初始化后会自动核对光盘目录并保持挂载，方便直接增删文件。")
+                Text(L10n.tr("sheet.burn.rw_usb_advanced_note"))
                     .font(.callout).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                Toggle("跳过 Mac 自动生成的隐藏文件", isOn: $state.ignoreMacOSMetadata)
+                Toggle(L10n.tr("sheet.burn.ignore_metadata_toggle"), isOn: $state.ignoreMacOSMetadata)
                     .disabled(state.stagedItems.isEmpty)
             } else {
                 if !isLiveUDFSync && !isAppend && state.effectiveBurnConfig.finalizeDisc {
-                    Picker("光盘格式", selection: Binding(
+                    Picker(L10n.tr("sheet.burn.format_picker"), selection: Binding(
                         get: { hasOversizedFile || state.finalizedUsesUDF },
                         set: { state.finalizedUsesUDF = $0 })) {
-                        Text("通用格式（推荐）").tag(true)
-                        Text("兼容老设备（单个文件不超过 4 GB）").tag(false)
+                        Text(L10n.tr("sheet.burn.format_universal")).tag(true)
+                        Text(L10n.tr("sheet.burn.format_legacy")).tag(false)
                     }
                     .disabled(hasOversizedFile)
-                    .help("通用格式包含 UDF 1.50、ISO 9660 和 Joliet。兼容老设备时只使用 ISO 9660 和 Joliet。")
+                    .help(L10n.tr("sheet.burn.format_help"))
                 }
                 BurnSpeedField(state: state, drive: drive, automaticOnly: isOpenPacket)
-                Toggle("刻录后检查文件", isOn: $state.verifyAfterBurn).disabled(state.testBurnOnly)
-                Toggle("刻录后自动弹出光盘", isOn: $state.ejectAfterBurn).disabled(state.testBurnOnly)
-                Toggle("跳过 Mac 自动生成的隐藏文件", isOn: $state.ignoreMacOSMetadata)
+                Toggle(L10n.tr("sheet.burn.verify_toggle"), isOn: $state.verifyAfterBurn).disabled(state.testBurnOnly)
+                Toggle(L10n.tr("sheet.burn.eject_toggle"), isOn: $state.ejectAfterBurn).disabled(state.testBurnOnly)
+                Toggle(L10n.tr("sheet.burn.ignore_metadata_toggle"), isOn: $state.ignoreMacOSMetadata)
                     .disabled(state.stagedItems.isEmpty)
                 if supportsTest {
-                    Toggle("只模拟刻录，不写入光盘", isOn: $state.testBurnOnly)
+                    Toggle(L10n.tr("sheet.burn.test_toggle"), isOn: $state.testBurnOnly)
                 }
             }
         }
@@ -273,13 +275,13 @@ private struct BurnSpeedField: View {
 
     var body: some View {
         if automaticOnly || (drive?.burnSpeedOptions.isEmpty ?? true) {
-            LabeledContent("刻录速度", value: "光驱自动选择")
+            LabeledContent(L10n.tr("sheet.burn.speed_label"), value: L10n.tr("sheet.burn.speed_drive_auto"))
         } else {
-            Picker("刻录速度", selection: Binding<Double?>(
+            Picker(L10n.tr("sheet.burn.speed_label"), selection: Binding<Double?>(
                 get: { state.validatedRequestedSpeedKBps },
                 set: { state.requestedSpeedKBps = $0 }
             )) {
-                Text("自动").tag(Double?.none)
+                Text(L10n.tr("common.auto")).tag(Double?.none)
                 ForEach(drive?.burnSpeedOptions ?? []) { option in
                     Text(option.label).tag(Optional(option.speedKBps))
                 }
@@ -343,19 +345,19 @@ struct ImageChoiceSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            SheetHeading(title: "想怎样使用这个镜像？", subtitle: url.lastPathComponent, symbol: "opticaldisc")
+            SheetHeading(title: L10n.tr("sheet.image_choice.title"), subtitle: url.lastPathComponent, symbol: "opticaldisc")
             VStack(spacing: 0) {
-                choice("刻录镜像里的内容", "用来制作安装盘或还原光盘。下一步会核对镜像和光盘。", asDisc: true)
+                choice(L10n.tr("sheet.image_choice.as_disc.title"), L10n.tr("sheet.image_choice.as_disc.desc"), asDisc: true)
                 Divider()
-                choice("把镜像当作一个文件", "加入当前列表，和其他文件一起备份。", asDisc: false)
+                choice(L10n.tr("sheet.image_choice.as_file.title"), L10n.tr("sheet.image_choice.as_file.desc"), asDisc: false)
             }
             .discPanel(radius: 12)
             if !state.stagedItems.isEmpty {
-                DiscNotice(text: "单独刻录镜像内容时，不会一起写入列表中的 \(state.stagedItems.count) 项。")
+                DiscNotice(text: L10n.fmt("sheet.image_choice.staged_excluded_format", Int64(state.stagedItems.count)))
             }
             HStack {
                 Spacer()
-                Button("取消") { state.dismissNonRunningModal() }.keyboardShortcut(.cancelAction)
+                Button(L10n.tr("common.cancel")) { state.dismissNonRunningModal() }.keyboardShortcut(.cancelAction)
             }
         }
         .padding(24).frame(width: 480)
@@ -387,21 +389,21 @@ struct DiscImportSheet: View {
     @State private var failure: String?
 
     private var title: String {
-        guard let preview else { return "核对写入内容" }
-        return "将 \(preview.names.count) 项（\(ByteFormatting.string(from: preview.totalBytes))）写入光盘？"
+        guard let preview else { return L10n.tr("sheet.import.title_loading") }
+        return L10n.fmt("sheet.import.title_ready_format", Int64(preview.names.count), ByteFormatting.string(from: preview.totalBytes))
     }
 
     var body: some View {
         let drive = state.confirmedImportDrive(request)
         let available = drive?.media.mountedAvailableBytes
         VStack(alignment: .leading, spacing: 16) {
-            SheetHeading(title: title, subtitle: drive?.name ?? "光盘或目标位置已变化")
+            SheetHeading(title: title, subtitle: drive?.name ?? L10n.tr("sheet.import.target_changed_subtitle"))
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Text("写入位置").font(.headline)
+                    Text(L10n.tr("sheet.import.destination")).font(.headline)
                     Spacer()
                     if let available {
-                        Text("盘上可用约 \(ByteFormatting.string(from: available))").foregroundStyle(.secondary)
+                        Text(L10n.fmt("sheet.import.available_format", ByteFormatting.string(from: available))).foregroundStyle(.secondary)
                     }
                 }
                 Label(([request.volume] + request.folder).joined(separator: "  ›  "), systemImage: "folder")
@@ -420,34 +422,34 @@ struct DiscImportSheet: View {
                     }
                     .frame(height: min(144, CGFloat(preview.names.count) * 24))
                     if preview.renamed {
-                        Text("同名的新文件已自动改名，盘上的原文件会保留。").font(.callout)
+                        Text(L10n.tr("sheet.import.renamed_note")).font(.callout)
                     }
                     if preview.skipped > 0 {
-                        Text("已跳过 \(preview.skipped) 项隐藏文件或链接。").font(.callout)
+                        Text(L10n.fmt("sheet.import.skipped_note_format", Int64(preview.skipped))).font(.callout)
                     }
                 } else if failure == nil {
                     HStack(spacing: 8) {
                         ProgressView().controlSize(.small)
-                        Text("正在检查 \(request.urls.count) 项，统计文件大小…")
+                        Text(L10n.fmt("sheet.import.measuring_format", Int64(request.urls.count)))
                     }
                 }
             }
             .padding(14).frame(maxWidth: .infinity, alignment: .leading).discPanel(radius: 12)
 
             if drive == nil {
-                DiscNotice(text: "请取消，重新选择光盘和文件夹。", symbol: "exclamationmark.triangle.fill", tone: .orange)
+                DiscNotice(text: L10n.tr("sheet.import.target_invalid_notice"), symbol: "exclamationmark.triangle.fill", tone: .orange)
             } else if let failure {
                 DiscNotice(text: failure, symbol: "exclamationmark.circle.fill", tone: .red)
             } else if let preview, let available, preview.totalBytes > available {
-                DiscNotice(text: "按上次检测的容量，预计还差 \(ByteFormatting.string(from: preview.totalBytes - available))。请减少文件或重新检测光盘。",
+                DiscNotice(text: L10n.fmt("sheet.import.not_enough_space_format", ByteFormatting.string(from: preview.totalBytes - available)),
                            symbol: "exclamationmark.triangle.fill", tone: .orange)
             } else {
-                DiscNotice(text: "当前光盘为 U 盘模式（可直接读写）。确认后立即写入，无需再点刻录。")
+                DiscNotice(text: L10n.tr("sheet.import.direct_notice"))
             }
             HStack {
                 Spacer()
-                Button("取消") { state.dismissNonRunningModal() }.keyboardShortcut(.cancelAction)
-                Button("写入光盘") {
+                Button(L10n.tr("common.cancel")) { state.dismissNonRunningModal() }.keyboardShortcut(.cancelAction)
+                Button(L10n.tr("sheet.import.confirm_button")) {
                     if let preview { state.confirmDiscImport(request, preview: preview) }
                 }
                 .buttonStyle(.borderedProminent)
@@ -519,66 +521,66 @@ struct ReviveDiscConfirmSheet: View {
     private var actionDescription: String {
         switch recovery.strategy {
         case .appendNewUDFVATSession, .appendNewISOSession, .appendOpenPacketUDFVAT:
-            return "用较早的文件列表修复光盘，这次不封盘。"
+            return L10n.tr("sheet.revive.desc_append")
         case .sealDamagedTrackOnly:
-            return "结束上次未完成的刻录，再检查光盘。"
+            return L10n.tr("sheet.revive.desc_seal")
         case .readOnlyOnly:
-            return "只能读取文件，暂时无法修复。"
+            return L10n.tr("sheet.revive.desc_readonly")
         }
     }
 
     var body: some View {
         let drive = liveMatchedDrive
         let changes = state.changeSummary(state.stagingSummary, includeDeletes: isUDFRevival, includeMoves: false)
-        let label = recovery.recoveredVolumeName ?? drive?.media.bestDisplayVolumeName ?? "未命名光盘"
+        let label = recovery.recoveredVolumeName ?? drive?.media.bestDisplayVolumeName ?? L10n.tr("common.untitled_disc")
         VStack(alignment: .leading, spacing: 16) {
-            SheetHeading(title: isSealOnly ? "结束上次中断的刻录？" : "用较早的目录修复光盘？",
+            SheetHeading(title: isSealOnly ? L10n.tr("sheet.revive.title_seal") : L10n.tr("sheet.revive.title_repair"),
                          subtitle: [drive?.name, drive?.media.mediaType, label].compactMap { $0 }.joined(separator: " · "),
                          symbol: "clock.arrow.circlepath", tint: .orange)
             if !targetIsValid {
-                DiscNotice(text: "光盘状态已变化，请重新核对光盘。", symbol: "exclamationmark.triangle.fill", tone: .orange)
+                DiscNotice(text: L10n.tr("sheet.revive.target_changed"), symbol: "exclamationmark.triangle.fill", tone: .orange)
                 if canReconfirmCurrent {
-                    Button("重新核对当前光盘") { state.reconfirmCurrentReviveTarget() }
+                    Button(L10n.tr("sheet.burn.reconfirm_current")) { state.reconfirmCurrentReviveTarget() }
                         .disabled(state.isSelectedDriveDeepProbePending)
                 }
             } else {
                 BoundedSheetContent(limit: 354) {
                     VStack(alignment: .leading, spacing: 14) {
-                        DiscNotice(text: "请先备份能打开的文件。此操作会改写光盘，不能找回上次未写完的文件。",
+                        DiscNotice(text: L10n.tr("sheet.revive.warning"),
                                    symbol: "exclamationmark.triangle.fill", tone: .orange)
                         Text(actionDescription).font(.headline)
                         if isSealOnly {
-                            Text("这次不会添加新文件。列表中的文件会保留在 DiscDeck 里。")
+                            Text(L10n.tr("sheet.revive.seal_note"))
                         } else {
-                            Text("可读取的版本含 \(recovery.recoveredEntryCount) 项，保留原光盘名称。")
-                            Text(changes.isEmpty ? "本次没有要添加或删除的文件。" : changes)
+                            Text(L10n.fmt("sheet.revive.readable_count_format", Int64(recovery.recoveredEntryCount)))
+                            Text(changes.isEmpty ? L10n.tr("sheet.revive.no_changes") : changes)
                             if isUDFRevival && !state.pendingUDFDeletes.isEmpty {
-                                DetailDisclosure(title: "查看待删除项目（不会腾出空间）", isExpanded: $showDeletes) {
+                                DetailDisclosure(title: L10n.tr("sheet.revive.view_deletes"), isExpanded: $showDeletes) {
                                     ForEach(state.pendingUDFDeletes.sorted(), id: \.self) { name in
                                         Text(name).frame(maxWidth: .infinity, alignment: .leading).textSelection(.enabled)
                                     }
                                 }
                             }
-                            DetailDisclosure(title: "更多选项", isExpanded: $showAdvanced) {
+                            DetailDisclosure(title: L10n.tr("common.more_options"), isExpanded: $showAdvanced) {
                                 VStack(alignment: .leading, spacing: 10) {
                                     BurnSpeedField(state: state, drive: drive, automaticOnly: usesSCSI)
                                     if !usesSCSI {
-                                        Toggle("刻录后检查文件", isOn: $state.verifyAfterBurn)
-                                        Toggle("刻录后自动弹出光盘", isOn: $state.ejectAfterBurn)
+                                        Toggle(L10n.tr("sheet.burn.verify_toggle"), isOn: $state.verifyAfterBurn)
+                                        Toggle(L10n.tr("sheet.burn.eject_toggle"), isOn: $state.ejectAfterBurn)
                                     }
                                     if !state.stagedItems.isEmpty {
-                                        Toggle("跳过 Mac 自动生成的隐藏文件", isOn: $state.ignoreMacOSMetadata)
+                                        Toggle(L10n.tr("sheet.burn.ignore_metadata_toggle"), isOn: $state.ignoreMacOSMetadata)
                                     }
                                 }.toggleStyle(.checkbox).padding(.top, 8)
                             }
                         }
-                        DetailDisclosure(title: "查看技术详情", isExpanded: $showDetails) {
+                        DetailDisclosure(title: L10n.tr("common.view_technical_details"), isExpanded: $showDetails) {
                             VStack(alignment: .leading, spacing: 6) {
                                 Text(recovery.failureSummary)
-                                Text("读取第 \(recovery.baseline.recoveredSessionNumber) 区段")
+                                Text(L10n.fmt("sheet.revive.session_read_format", Int64(recovery.baseline.recoveredSessionNumber)))
                                 if let pin = recovery.baseline.content.pinnedVATLBA { Text("VAT LBA \(pin)") }
                                 ForEach(Array(recovery.skippedSessions.enumerated()), id: \.offset) { _, skipped in
-                                    Text("跳过第 \(skipped.sessionNumber) 区段（LBA \(skipped.startLBA)…\(skipped.endLBA)）· \(skipped.detail)")
+                                    Text(L10n.fmt("sheet.revive.skipped_session_format", Int64(skipped.sessionNumber), skipped.startLBA, skipped.endLBA, skipped.detail))
                                 }
                             }.font(.caption).textSelection(.enabled).padding(.top, 8)
                         }
@@ -590,8 +592,8 @@ struct ReviveDiscConfirmSheet: View {
             }
             HStack {
                 Spacer()
-                Button("取消") { state.dismissNonRunningModal() }.keyboardShortcut(.cancelAction)
-                Button(isSealOnly ? "结束上次刻录" : "修复光盘") { state.executeReviveDamagedDisc(boundTarget: boundTarget) }
+                Button(L10n.tr("common.cancel")) { state.dismissNonRunningModal() }.keyboardShortcut(.cancelAction)
+                Button(isSealOnly ? L10n.tr("sheet.revive.action_seal") : L10n.tr("sheet.revive.action_repair")) { state.executeReviveDamagedDisc(boundTarget: boundTarget) }
                     .buttonStyle(.borderedProminent).disabled(!canStartNow)
             }
             .controlSize(.large)
@@ -609,8 +611,8 @@ struct OperationProgressSheet: View {
     var body: some View {
         if let conflicts = state.nameConflicts {
             VStack(alignment: .leading, spacing: 14) {
-                Text("光盘上已有 \(conflicts.paths.count) 个同名文件").font(.headline)
-                Text("保留两份会给新文件改名。替换后，原文件将不再显示。")
+                Text(L10n.fmt("sheet.conflicts.title_format", Int64(conflicts.paths.count))).font(.headline)
+                Text(L10n.tr("sheet.conflicts.detail"))
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 6) {
                         ForEach(conflicts.paths, id: \.self) { path in
@@ -619,10 +621,10 @@ struct OperationProgressSheet: View {
                     }.frame(maxWidth: .infinity, alignment: .leading)
                 }.frame(height: 112)
                 HStack {
-                    Button("替换", role: .destructive) { state.resolveNameConflicts(.replace(conflicts)) }
+                    Button(L10n.tr("sheet.conflicts.replace"), role: .destructive) { state.resolveNameConflicts(.replace(conflicts)) }
                     Spacer()
-                    Button("取消") { state.resolveNameConflicts(nil) }.keyboardShortcut(.cancelAction)
-                    Button("保留两份") { state.resolveNameConflicts(.keepBoth) }
+                    Button(L10n.tr("common.cancel")) { state.resolveNameConflicts(nil) }.keyboardShortcut(.cancelAction)
+                    Button(L10n.tr("sheet.conflicts.keep_both")) { state.resolveNameConflicts(.keepBoth) }
                         .buttonStyle(.borderedProminent)
                 }
             }
@@ -637,7 +639,7 @@ struct OperationProgressSheet: View {
     @State private var copied = false
 
     private var progressContent: some View {
-        let update = state.activeOperation ?? OperationUpdate(phase: "准备中", message: "请稍候…")
+        let update = state.activeOperation ?? OperationUpdate(phase: L10n.tr("sheet.progress.preparing"), message: L10n.tr("sheet.progress.please_wait"))
         let disconnected = state.connectionUnstable && state.activeOperationKind != .buildISO
         let result = state.operationResult ?? (update.isError ? OperationResult.failed : .success)
         let waiting = disconnected || state.cancellationPending || state.operationDelayed
@@ -655,7 +657,7 @@ struct OperationProgressSheet: View {
                     SheetHeading(title: update.phase, subtitle: update.message, symbol: "xmark.circle.fill", tint: .red)
                 }
                 if result == .notConfirmed && !state.stagedItems.isEmpty {
-                    Text("已保留列表中的 \(state.stagedItems.count) 项。")
+                    Text(L10n.fmt("sheet.progress.staged_retained_format", Int64(state.stagedItems.count)))
                         .font(.callout).foregroundStyle(.secondary)
                 }
             } else {
@@ -666,8 +668,8 @@ struct OperationProgressSheet: View {
                         DiscArtwork(size: 46)
                     }
                     VStack(alignment: .leading, spacing: 5) {
-                        Text(disconnected ? "光驱连接中断" : state.cancellationPending ? "正在停止操作" :
-                             state.operationDelayed ? "仍在等待响应" : update.phase)
+                        Text(disconnected ? L10n.tr("status.disconnected.title") : state.cancellationPending ? L10n.tr("sheet.progress.stopping") :
+                             state.operationDelayed ? L10n.tr("sheet.progress.still_waiting") : update.phase)
                             .font(.title2.weight(.semibold)).accessibilityAddTraits(.isHeader)
                         Text(runningMessage(update, disconnected: disconnected))
                             .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -687,7 +689,7 @@ struct OperationProgressSheet: View {
             }
 
             if update.isError, let detail = update.technicalDetail, !detail.isEmpty {
-                DetailDisclosure(title: "查看技术详情", isExpanded: $showTechnicalDetail) {
+                DetailDisclosure(title: L10n.tr("common.view_technical_details"), isExpanded: $showTechnicalDetail) {
                     ScrollView {
                         Text(detail).font(.system(.caption, design: .monospaced))
                             .textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
@@ -701,14 +703,14 @@ struct OperationProgressSheet: View {
             if update.isFinished {
                 HStack {
                     if result == .failed || result == .notConfirmed {
-                        Button(copied ? "已拷贝诊断信息" : "拷贝诊断信息") {
+                        Button(copied ? L10n.tr("common.copied_diagnostics") : L10n.tr("common.copy_diagnostics")) {
                             copied = state.copyDiagnosticsReport()
                         }
-                        .help("拷贝到本机剪贴板。包含设备型号、光盘名称和路径，分享前请检查。")
+                        .help(L10n.tr("common.copy_diagnostics_help"))
                     }
                     Spacer()
                     if let url = update.outputURL {
-                        Button("在访达中显示") { state.revealInFinder(url) }
+                        Button(L10n.tr("common.reveal_in_finder")) { state.revealInFinder(url) }
                     }
                     Button(result.dismissTitle) { state.dismissOperationSheet() }
                         .buttonStyle(.borderedProminent)
@@ -717,7 +719,7 @@ struct OperationProgressSheet: View {
             } else if !state.cancellationPending && update.canCancel && update.check != .verifyFiles {
                 HStack {
                     Spacer()
-                    Button(update.check == .readBackDisc ? "停止检查" : "停止") {
+                    Button(update.check == .readBackDisc ? L10n.tr("sheet.progress.stop_check") : L10n.tr("sheet.progress.stop")) {
                         state.requestCancelActiveOperation()
                     }
                 }
@@ -725,25 +727,25 @@ struct OperationProgressSheet: View {
         }
         .padding(24).frame(width: 484)
         .interactiveDismissDisabled(!update.isFinished)
-        .confirmationDialog("要停止刻录吗？", isPresented: $state.showCancelBurnConfirm, titleVisibility: .visible) {
-            Button("停止刻录", role: .destructive) { state.confirmCancelActiveOperation() }
-            Button("继续刻录", role: .cancel) {}
+        .confirmationDialog(L10n.tr("sheet.progress.cancel_burn_title"), isPresented: $state.showCancelBurnConfirm, titleVisibility: .visible) {
+            Button(L10n.tr("sheet.progress.cancel_burn_confirm"), role: .destructive) { state.confirmCancelActiveOperation() }
+            Button(L10n.tr("sheet.progress.cancel_burn_keep"), role: .cancel) {}
         } message: {
-            Text("如果已经开始写入，停止刻录可能会让光盘无法再使用。")
+            Text(L10n.tr("sheet.progress.cancel_burn_message"))
         }
     }
 
     private func runningMessage(_ update: OperationUpdate, disconnected: Bool) -> String {
         if disconnected {
-            return "正在确认这次操作的结果。请检查连接和供电，保留原文件，先不要重复操作。"
+            return L10n.tr("sheet.progress.msg_disconnected")
         }
         if state.cancellationPending {
-            return state.activeOperationKind == .buildISO ? "正在等待文件操作停止。" : "请保持光驱连接，等系统确认操作已停止。"
+            return state.activeOperationKind == .buildISO ? L10n.tr("sheet.progress.msg_stopping_iso") : L10n.tr("sheet.progress.msg_stopping_drive")
         }
         if state.operationDelayed {
             return state.isHardwareOperationInProgress
-                ? "光驱还没有更新进度。请保持供电，等待系统返回结果。"
-                : "文件读取时间较长，请检查来源和目标设备是否仍然可用。"
+                ? L10n.tr("sheet.progress.msg_delayed_drive")
+                : L10n.tr("sheet.progress.msg_delayed_file")
         }
         return update.message
     }
@@ -787,79 +789,79 @@ struct ImageBurnConfirmSheet: View {
 
     private var footerNote: String {
         if state.testBurnOnly {
-            return "模拟刻录不会写入光盘。"
+            return L10n.tr("sheet.image_burn.footer_test")
         }
         if let analysis = pending.analysis, !analysis.windowsReadable {
-            return "刻录完成后会封盘，不能再添加文件。这个镜像可能只能在 Mac 上打开。"
+            return L10n.tr("sheet.image_burn.footer_mac_only")
         }
-        return "刻录完成后会封盘，不能再添加文件。"
+        return L10n.tr("sheet.image_burn.footer_default")
     }
 
     var body: some View {
         let supportsTest = pending.boundTarget?.supportsTestWrite == true && boundDrive?.supportsHardwareTestWriteForCurrentMedia == true
         VStack(alignment: .leading, spacing: 16) {
-            SheetHeading(title: state.testBurnOnly ? "模拟刻录镜像" : "刻录镜像里的内容",
+            SheetHeading(title: state.testBurnOnly ? L10n.tr("sheet.image_burn.title_test") : L10n.tr("sheet.image_burn.title_burn"),
                          subtitle: pending.url.lastPathComponent)
             VStack(alignment: .leading, spacing: 10) {
                 if pending.ready {
-                    LabeledContent("镜像文件", value: ByteFormatting.string(from: pending.fileSizeBytes))
+                    LabeledContent(L10n.tr("sheet.image_burn.file_size"), value: ByteFormatting.string(from: pending.fileSizeBytes))
                     if let required = pending.requiredDiscBytes, required != pending.fileSizeBytes {
-                        LabeledContent("展开后需要", value: ByteFormatting.string(from: required))
+                        LabeledContent(L10n.tr("sheet.image_burn.expanded_size"), value: ByteFormatting.string(from: required))
                     }
                 } else {
                     HStack {
                         ProgressView().controlSize(.small)
-                        Text("正在检查镜像…")
+                        Text(L10n.tr("sheet.image_burn.inspecting"))
                     }
                 }
                 Divider()
                 if let drive = boundDrive, isBlankReady {
-                    LabeledContent("目标光驱", value: drive.name)
-                    LabeledContent("空白光盘", value: (drive.media.mediaType ?? "光盘")
-                                   + (availableBytes > 0 ? " · 可用 \(ByteFormatting.string(from: availableBytes))" : ""))
+                    LabeledContent(L10n.tr("sheet.image_burn.target_drive"), value: drive.name)
+                    LabeledContent(L10n.tr("sheet.image_burn.blank_disc"), value: (drive.media.mediaType ?? L10n.tr("common.disc"))
+                                   + (availableBytes > 0 ? L10n.fmt("sheet.burn.available_suffix_format", ByteFormatting.string(from: availableBytes)) : ""))
                 } else if !targetInvalidated, let current = state.selectedDrive, state.canEraseDiscIgnoringModal(current) {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("当前是已有内容的 \(current.media.mediaType ?? "可擦写光盘")。先擦除为空白盘，就能刻录这个镜像。")
+                        Text(L10n.fmt("sheet.image_burn.nonblank_rw_format", current.media.mediaType ?? L10n.tr("common.rewritable_disc")))
                             .fixedSize(horizontal: false, vertical: true)
-                        Button("去擦除这张光盘…") {
+                        Button(L10n.tr("sheet.image_burn.go_erase")) {
                             state.switchImageBurnConfirmToErase(from: pending)
                         }
                     }
                 } else {
-                    Text(targetInvalidated ? "光盘已取出或更换，请重新核对。" :
-                            state.selectedDrive == nil ? "请连接光驱并放入空白光盘。" : "请放入可刻录的空白光盘。")
+                    Text(targetInvalidated ? L10n.tr("sheet.image_burn.target_invalidated") :
+                            state.selectedDrive == nil ? L10n.tr("sheet.image_burn.connect_and_insert") : L10n.tr("sheet.image_burn.insert_blank"))
                     if state.liveDiscState == .blankWritable && !state.isSelectedDriveDeepProbePending {
-                        Button("核对当前光盘") { state.reconfirmCurrentImageBurnTarget(pending) }
+                        Button(L10n.tr("sheet.image_burn.check_current_disc")) { state.reconfirmCurrentImageBurnTarget(pending) }
                     }
                 }
             }
             .monospacedDigit().padding(14).discPanel(radius: 12)
 
             if exceedsDisc {
-                DiscNotice(text: "镜像展开后超出光盘容量，请换一张容量更大的光盘。",
+                DiscNotice(text: L10n.tr("sheet.image_burn.exceeds_disc"),
                            symbol: "exclamationmark.circle.fill", tone: .red)
             } else {
                 DiscNotice(text: footerNote + (state.stagedItems.isEmpty || state.testBurnOnly ? "" :
-                                               "列表里的 \(state.stagedItems.count) 项不会一起写入。"))
+                                               L10n.fmt("sheet.image_burn.staged_ignored_suffix_format", Int64(state.stagedItems.count))))
             }
-            DetailDisclosure(title: "更多选项", isExpanded: $showAdvanced) {
+            DetailDisclosure(title: L10n.tr("common.more_options"), isExpanded: $showAdvanced) {
                 VStack(alignment: .leading, spacing: 10) {
                     if let tags = pending.analysis?.detectedFormatTags, !tags.isEmpty {
-                        LabeledContent("镜像格式", value: tags.joined(separator: " + "))
+                        LabeledContent(L10n.tr("sheet.image_burn.image_format"), value: tags.joined(separator: " + "))
                     }
                     BurnSpeedField(state: state, drive: boundDrive)
-                    Toggle("刻录后检查文件", isOn: $state.verifyAfterBurn).disabled(state.testBurnOnly)
-                    Toggle("刻录后自动弹出光盘", isOn: $state.ejectAfterBurn).disabled(state.testBurnOnly)
+                    Toggle(L10n.tr("sheet.burn.verify_toggle"), isOn: $state.verifyAfterBurn).disabled(state.testBurnOnly)
+                    Toggle(L10n.tr("sheet.burn.eject_toggle"), isOn: $state.ejectAfterBurn).disabled(state.testBurnOnly)
                     if supportsTest {
-                        Toggle("只模拟刻录，不写入光盘", isOn: $state.testBurnOnly)
+                        Toggle(L10n.tr("sheet.burn.test_toggle"), isOn: $state.testBurnOnly)
                     }
                 }
                 .toggleStyle(.checkbox).padding(.top, 10)
             }
             HStack {
                 Spacer()
-                Button("取消") { state.dismissNonRunningModal() }.keyboardShortcut(.cancelAction)
-                Button(state.testBurnOnly ? "开始模拟" : "开始刻录") {
+                Button(L10n.tr("common.cancel")) { state.dismissNonRunningModal() }.keyboardShortcut(.cancelAction)
+                Button(state.testBurnOnly ? L10n.tr("sheet.burn.action_test") : L10n.tr("sheet.burn.action_burn")) {
                     state.confirmAndExecuteImageBurn(pending, intendedTestBurn: state.testBurnOnly)
                 }
                 .buttonStyle(.borderedProminent).disabled(!canBurnNow)
@@ -880,8 +882,8 @@ struct DeleteFilesSheet: View {
     var body: some View {
         let valid = state.confirmedDeletionDrive(target, entries: entries) != nil
         VStack(alignment: .leading, spacing: 14) {
-            SheetHeading(title: "从光盘删除 \(entries.count) 项？",
-                         subtitle: state.workspaceDrive?.media.bestDisplayVolumeName ?? state.workspaceDrive?.name ?? "光盘",
+            SheetHeading(title: L10n.fmt("sheet.delete.title_format", Int64(entries.count)),
+                         subtitle: state.workspaceDrive?.media.bestDisplayVolumeName ?? state.workspaceDrive?.name ?? L10n.tr("common.disc"),
                          symbol: "trash.fill", tint: .red)
             if !entries.isEmpty {
                 ScrollView {
@@ -896,16 +898,16 @@ struct DeleteFilesSheet: View {
             }
             if valid {
                 Text(entries.contains(where: \.isDirectory)
-                     ? "文件夹里的内容也会被删除。此操作无法撤销。"
-                     : "文件会直接从光盘删除，无法从废纸篓恢复。")
+                     ? L10n.tr("sheet.delete.message_with_dir")
+                     : L10n.tr("sheet.delete.message_files"))
             } else {
-                Text("无法确认所选项目。请取消并刷新光盘。")
+                Text(L10n.tr("sheet.delete.invalid"))
             }
             HStack {
                 Spacer()
-                Button("取消", role: .cancel) { state.dismissNonRunningModal() }
+                Button(L10n.tr("common.cancel"), role: .cancel) { state.dismissNonRunningModal() }
                     .keyboardShortcut(.cancelAction)
-                Button("从光盘删除", role: .destructive) { state.deleteMountedFiles(target, entries: entries) }
+                Button(L10n.tr("sheet.delete.confirm"), role: .destructive) { state.deleteMountedFiles(target, entries: entries) }
                     .buttonStyle(.borderedProminent).tint(.red)
                     .disabled(!valid)
             }
@@ -920,7 +922,7 @@ struct EraseConfirmSheet: View {
     let drive: DriveInfo
 
     private var discLabel: String {
-        drive.media.bestDisplayVolumeName ?? drive.media.mediaType ?? "可擦写光盘"
+        drive.media.bestDisplayVolumeName ?? drive.media.mediaType ?? L10n.tr("common.rewritable_disc")
     }
 
     private var targetStillPresent: Bool {
@@ -931,23 +933,23 @@ struct EraseConfirmSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            SheetHeading(title: targetStillPresent ? "擦除“\(discLabel)”？" : "光盘已更换",
-                         subtitle: "\(drive.name) · \(drive.media.mediaType ?? "可擦写光盘")",
+            SheetHeading(title: targetStillPresent ? L10n.fmt("sheet.erase.title_format", discLabel) : L10n.tr("sheet.erase.disc_changed"),
+                         subtitle: "\(drive.name) · \(drive.media.mediaType ?? L10n.tr("common.rewritable_disc"))",
                          symbol: "trash.fill", tint: targetStillPresent ? .red : .orange)
             if targetStillPresent {
-                DiscNotice(text: "整张光盘上的文件都会被清空，无法撤销。请先备份需要的文件。", symbol: "exclamationmark.triangle.fill", tone: .red)
-                Picker("擦除方式", selection: $complete) {
-                    Text("快速擦除").tag(false)
-                    Text("完全擦除（用时较长）").tag(true)
+                DiscNotice(text: L10n.tr("sheet.erase.warning"), symbol: "exclamationmark.triangle.fill", tone: .red)
+                Picker(L10n.tr("sheet.erase.method"), selection: $complete) {
+                    Text(L10n.tr("sheet.erase.quick")).tag(false)
+                    Text(L10n.tr("sheet.erase.complete")).tag(true)
                 }
                 .pickerStyle(.radioGroup)
             } else {
-                Text("请取消并重新选择要擦除的光盘。").foregroundStyle(.secondary)
+                Text(L10n.tr("sheet.erase.reselect")).foregroundStyle(.secondary)
             }
             HStack {
                 Spacer()
-                Button("取消") { state.dismissNonRunningModal() }.keyboardShortcut(.cancelAction)
-                Button(complete ? "完全擦除光盘" : "快速擦除光盘", role: .destructive) {
+                Button(L10n.tr("common.cancel")) { state.dismissNonRunningModal() }.keyboardShortcut(.cancelAction)
+                Button(complete ? L10n.tr("sheet.erase.confirm_complete") : L10n.tr("sheet.erase.confirm_quick"), role: .destructive) {
                     state.executeErase(drive: drive, complete: complete)
                 }
                 .buttonStyle(.borderedProminent).tint(.red)
@@ -966,40 +968,45 @@ struct UserGuideSheet: View {
     @State var expanded: Topic? = nil
     @State private var copied = false
 
-    enum Topic: String, CaseIterable {
-        case firstDisc = "第一次刻录，应该怎么选？"
-        case existing = "添加文件会马上写入吗？"
-        case missing = "找不到光驱，或连接突然中断"
-        case waiting = "进度长时间不动，能直接拔线吗？"
-        case unknown = "结果未确认，或程序意外退出"
-        case space = "还有空间，为什么放不下？"
+    enum Topic: CaseIterable {
+        case firstDisc
+        case existing
+        case missing
+        case waiting
+        case unknown
+        case space
+
+        var title: String {
+            switch self {
+            case .firstDisc: L10n.tr("sheet.guide.first_disc.q")
+            case .existing: L10n.tr("sheet.guide.existing.q")
+            case .missing: L10n.tr("sheet.guide.missing.q")
+            case .waiting: L10n.tr("sheet.guide.waiting.q")
+            case .unknown: L10n.tr("sheet.guide.unknown.q")
+            case .space: L10n.tr("sheet.guide.space.q")
+            }
+        }
 
         var answer: String {
             switch self {
-            case .firstDisc:
-                "放入空白盘选文件点“下一步”：以后加文件选“以后继续添加”；需整理或改名选“U 盘模式（可改名和整理）”；归档选“一次刻完”。可擦写盘可直接点“初始化为 U 盘模式…”。"
-            case .existing:
-                "在“本次添加”里只是在列清单，核对后才会写入。已设为 U 盘模式且可直接读写的可擦写光盘会先显示目标文件夹，点“写入光盘”就会立即写入。同名的新文件会自动改名。取盘时若有“检查并弹出”，请优先使用。"
-            case .missing:
-                "先检查光驱供电和数据线。连接中断后，程序会等连接稳定再自动检测。列表里的本地文件会保留，盘上的改名或删除需要重新核对。确认没有正在写入或擦除的任务后，可尝试将光驱直接接到 Mac，再按 ⌘R。"
-            case .waiting:
-                "请保持连接和供电。整理目录、检查文件或擦除时，光驱可能一段时间不报告进度。只有看到“停止”时才能请求停止。刻录途中停止可能使光盘无法继续使用。先等光驱确认操作结束。"
-            case .unknown:
-                "保留原文件，先别重复刻录、擦除或初始化。保持光驱连接，等操作结束后重新读盘。若程序已退出，可重新打开 DiscDeck。先备份能读出的文件，再逐个打开重要文件检查内容。若 Mac 也发生重启，请暂停使用这套设备，保留故障时间和系统报告。"
-            case .space:
-                "写入还要为光盘目录和后续追加预留空间。可以从列表移除部分文件，或换更大的光盘。只有确定以后不用再加文件时，才考虑“一次刻完”。在一次写入的光盘上删除目录项也不会腾出空间。"
+            case .firstDisc: L10n.tr("sheet.guide.first_disc.a")
+            case .existing: L10n.tr("sheet.guide.existing.a")
+            case .missing: L10n.tr("sheet.guide.missing.a")
+            case .waiting: L10n.tr("sheet.guide.waiting.a")
+            case .unknown: L10n.tr("sheet.guide.unknown.a")
+            case .space: L10n.tr("sheet.guide.space.a")
             }
         }
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            SheetHeading(title: "刻录与排障指南", subtitle: "选择遇到的情况，查看处理方法。", symbol: "questionmark.circle")
+            SheetHeading(title: L10n.tr("sheet.guide.title"), subtitle: L10n.tr("sheet.guide.subtitle"), symbol: "questionmark.circle")
             ScrollView {
                 VStack(spacing: 0) {
                     ForEach(Topic.allCases, id: \.self) { topic in
                         if topic != .firstDisc { Divider() }
-                        DetailDisclosure(title: topic.rawValue, isExpanded: Binding(
+                        DetailDisclosure(title: topic.title, isExpanded: Binding(
                             get: { expanded == topic },
                             set: { expanded = $0 ? topic : nil }
                         )) {
@@ -1014,12 +1021,12 @@ struct UserGuideSheet: View {
                 .discPanel(radius: 12)
             }
             .frame(height: 352)
-            Text("诊断信息会拷贝到本机剪贴板，包含光驱型号、光盘名称和挂载路径。分享前请检查。")
+            Text(L10n.tr("sheet.guide.diagnostics_note"))
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             HStack {
-                Button(copied ? "已拷贝诊断信息" : "拷贝诊断信息") { copied = state.copyDiagnosticsReport() }
+                Button(copied ? L10n.tr("common.copied_diagnostics") : L10n.tr("common.copy_diagnostics")) { copied = state.copyDiagnosticsReport() }
                 Spacer()
-                Button("关闭") { state.dismissNonRunningModal() }.keyboardShortcut(.cancelAction)
+                Button(L10n.tr("common.close")) { state.dismissNonRunningModal() }.keyboardShortcut(.cancelAction)
             }
         }
         .padding(24).frame(width: 514)
@@ -1040,14 +1047,14 @@ struct TechnicalDetailsSheet: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("光盘与光驱技术详情")
+                Text(L10n.tr("sheet.tech.title"))
                     .font(.headline)
                 Spacer()
-                Button("拷贝诊断信息") {
+                Button(L10n.tr("common.copy_diagnostics")) {
                     state.copyDiagnosticsReport()
                 }
                 .controlSize(.small)
-                Button("关闭") {
+                Button(L10n.tr("common.close")) {
                     state.dismissNonRunningModal()
                 }
                 .keyboardShortcut(.cancelAction)
@@ -1060,80 +1067,80 @@ struct TechnicalDetailsSheet: View {
 
             Form {
                 if !state.recentEvents.isEmpty {
-                    DetailDisclosure(title: "最近的操作与异常（UTC）", isExpanded: $showEvents) {
+                    DetailDisclosure(title: L10n.tr("sheet.tech.recent_events"), isExpanded: $showEvents) {
                         Text(state.recentEvents.reversed().joined(separator: "\n"))
                             .font(.caption.monospacedDigit())
                             .textSelection(.enabled)
                     }
                 }
                 if let drive = state.selectedDrive {
-                    Section("光驱") {
-                        LabeledContent("名称", value: drive.name)
+                    Section(L10n.tr("sheet.tech.section_drive")) {
+                        LabeledContent(L10n.tr("sheet.tech.name"), value: drive.name)
                         if let firmware = drive.firmwareRevision, !firmware.isEmpty {
-                            LabeledContent("固件版本", value: firmware)
+                            LabeledContent(L10n.tr("sheet.tech.firmware"), value: firmware)
                         }
                         if let interconnect = drive.interconnect, !interconnect.isEmpty {
-                            LabeledContent("连接方式", value: interconnect)
+                            LabeledContent(L10n.tr("sheet.tech.interconnect"), value: interconnect)
                         }
-                        LabeledContent("刻录能力", value: drive.capabilities.canWrite ? "支持刻录" : "仅支持读取")
+                        LabeledContent(L10n.tr("sheet.tech.write_cap"), value: drive.capabilities.canWrite ? L10n.tr("sheet.tech.can_write") : L10n.tr("sheet.tech.read_only"))
                         if !drive.capabilities.supportedMediaTags.isEmpty {
-                            LabeledContent("支持盘片", value: drive.capabilities.supportedMediaTags.joined(separator: " / "))
+                            LabeledContent(L10n.tr("sheet.tech.supported_media"), value: drive.capabilities.supportedMediaTags.joined(separator: " / "))
                         }
                         if !drive.burnSpeedOptions.isEmpty {
-                            LabeledContent("当前盘倍速", value: drive.burnSpeedOptions.map(\.label).joined(separator: "、"))
+                            LabeledContent(L10n.tr("sheet.tech.burn_speeds"), value: drive.burnSpeedOptions.map(\.label).joined(separator: ", "))
                         }
                     }
 
                     let media = drive.media
-                    Section("当前光盘") {
-                        LabeledContent("当前状态", value: state.effectiveDiscStatusLabel)
-                        LabeledContent("介质类型", value: media.mediaType ?? "无")
+                    Section(L10n.tr("sheet.tech.section_disc")) {
+                        LabeledContent(L10n.tr("sheet.tech.current_state"), value: state.effectiveDiscStatusLabel)
+                        LabeledContent(L10n.tr("sheet.tech.media_type"), value: media.mediaType ?? L10n.tr("common.none"))
                         if media.state == .present {
-                            LabeledContent("区段 / 轨道", value: "\(media.sessionCount) / \(media.trackCount)")
-                            LabeledContent("已用 / 可用", value: "\(ByteFormatting.string(from: media.usedBytes)) / \(ByteFormatting.string(from: media.availableWritableBytes))")
+                            LabeledContent(L10n.tr("sheet.tech.sessions_tracks"), value: "\(media.sessionCount) / \(media.trackCount)")
+                            LabeledContent(L10n.tr("sheet.tech.used_available"), value: "\(ByteFormatting.string(from: media.usedBytes)) / \(ByteFormatting.string(from: media.availableWritableBytes))")
                             if let bsd = media.bsdName {
-                                LabeledContent("设备节点", value: "/dev/\(bsd)")
+                                LabeledContent(L10n.tr("sheet.tech.device_node"), value: "/dev/\(bsd)")
                             }
                             if let path = media.volumePath {
-                                LabeledContent("挂载路径", value: path)
+                                LabeledContent(L10n.tr("sheet.tech.mount_path"), value: path)
                             }
                             if let ro = media.volumeIsReadOnly {
-                                LabeledContent("挂载权限", value: ro ? "只读" : "可读写")
+                                LabeledContent(L10n.tr("sheet.tech.mount_access"), value: ro ? L10n.tr("sheet.tech.mount_ro") : L10n.tr("sheet.tech.mount_rw"))
                             }
                             if let analysis = media.formatAnalysis, !analysis.detectedFormatTags.isEmpty {
-                                LabeledContent("文件系统", value: analysis.detectedFormatTags.joined(separator: " + "))
+                                LabeledContent(L10n.tr("sheet.tech.filesystem"), value: analysis.detectedFormatTags.joined(separator: " + "))
                             }
                             if let recovery = media.recoveryInfo {
-                                LabeledContent("历史区段恢复") {
-                                    Text("第 \(recovery.baseline.recoveredSessionNumber) 区段（LBA \(recovery.baseline.recoveredSessionStartLBA)，共 \(recovery.recoveredEntryCount) 项）")
+                                LabeledContent(L10n.tr("sheet.tech.recovery_section")) {
+                                    Text(L10n.fmt("sheet.tech.recovery_detail_format", Int64(recovery.baseline.recoveredSessionNumber), recovery.baseline.recoveredSessionStartLBA, Int64(recovery.recoveredEntryCount)))
                                         .font(.caption)
                                         .foregroundStyle(.orange)
                                 }
                                 if let pin = recovery.baseline.content.pinnedVATLBA {
-                                    LabeledContent("锁定 VAT LBA", value: "\(pin)")
+                                    LabeledContent(L10n.tr("sheet.tech.pinned_vat"), value: "\(pin)")
                                 }
                                 ForEach(Array(recovery.skippedSessions.enumerated()), id: \.offset) { _, skipped in
                                     let trackList = skipped.trackNumbers.map(String.init).joined(separator: ",")
-                                    LabeledContent("跳过受损区段 \(skipped.sessionNumber)") {
-                                        Text("轨 \(trackList) · LBA \(skipped.startLBA)…\(skipped.endLBA) [\(skipped.evidence.rawValue)]")
+                                    LabeledContent(L10n.fmt("sheet.tech.skipped_session_label_format", Int64(skipped.sessionNumber))) {
+                                        Text(L10n.fmt("sheet.tech.skipped_tracks_detail_format", trackList, skipped.startLBA, skipped.endLBA, skipped.evidence.rawValue))
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                     }
                                 }
                             } else if media.latestSessionReadFailed {
-                                LabeledContent("最新区段直读") {
-                                    Text("读取失败（未找到可恢复的历史区段，请刷新重试）")
+                                LabeledContent(L10n.tr("sheet.tech.raw_session_read")) {
+                                    Text(L10n.tr("sheet.tech.raw_session_failed"))
                                         .font(.caption)
                                         .foregroundStyle(.orange)
                                 }
                             } else if media.usesRawSessionReader {
-                                LabeledContent("最新区段直读") {
-                                    Text("LBA \(media.latestSessionStartLBA)（共 \(media.rawSessionEntryTotalCount ?? media.existingFiles.count) 项）")
+                                LabeledContent(L10n.tr("sheet.tech.raw_session_read")) {
+                                    Text(L10n.fmt("sheet.tech.raw_session_ok_format", media.latestSessionStartLBA, Int64(media.rawSessionEntryTotalCount ?? media.existingFiles.count)))
                                         .foregroundStyle(.secondary)
                                 }
                                 if media.finderMountedOlderSession {
-                                    LabeledContent("访达挂载状态") {
-                                        Text("访达和 DiscDeck 显示的文件列表不一致")
+                                    LabeledContent(L10n.tr("sheet.tech.finder_mount_state")) {
+                                        Text(L10n.tr("sheet.tech.finder_mismatch"))
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                     }
@@ -1142,14 +1149,14 @@ struct TechnicalDetailsSheet: View {
                         }
                     }
                 } else {
-                    Section("光驱") {
-                        Text("当前未检测到光驱。")
+                    Section(L10n.tr("sheet.tech.section_drive")) {
+                        Text(L10n.tr("sheet.tech.no_drive"))
                             .foregroundStyle(.secondary)
                     }
                 }
 
-                Section("组件与诊断") {
-                    LabeledContent("刻录组件") {
+                Section(L10n.tr("sheet.tech.section_tools")) {
+                    LabeledContent(L10n.tr("sheet.tech.xorriso_label")) {
                         if let path = state.snapshot.toolchain.xorrisoPath {
                             Text(path)
                                 .font(.caption)
@@ -1157,7 +1164,7 @@ struct TechnicalDetailsSheet: View {
                                 .lineLimit(1)
                                 .truncationMode(.middle)
                         } else {
-                            Text("未安装")
+                            Text(L10n.tr("sheet.tech.not_installed"))
                                 .foregroundStyle(.orange)
                         }
                     }
@@ -1192,17 +1199,17 @@ struct XorrisoInstallSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("安装刻录组件")
+            Text(L10n.tr("sheet.xorriso.title"))
                 .font(.headline)
 
-            Text("DiscDeck 需要 xorriso 来保留盘内文件，并添加新文件。")
+            Text(L10n.tr("sheet.xorriso.detail"))
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 
             VStack(alignment: .leading, spacing: 6) {
-                Text("1. 打开 Mac 上的「终端」应用")
-                Text("2. 粘贴命令，按回车键运行。安装完成后，回到这里点“重新检测”。")
+                Text(L10n.tr("sheet.xorriso.step1"))
+                Text(L10n.tr("sheet.xorriso.step2"))
             }
             .font(.callout)
 
@@ -1211,7 +1218,7 @@ struct XorrisoInstallSheet: View {
                     .font(.system(.callout, design: .monospaced))
                     .textSelection(.enabled)
                 Spacer()
-                Button("拷贝命令") {
+                Button(L10n.tr("sheet.xorriso.copy_cmd")) {
                     state.copyXorrisoInstallCommand()
                 }
                 .controlSize(.small)
@@ -1221,7 +1228,7 @@ struct XorrisoInstallSheet: View {
 
             HStack {
                 Spacer()
-                Button("重新检测") {
+                Button(L10n.tr("sheet.xorriso.redetect")) {
                     Task {
                         await state.refreshHardware(bypassCache: true)
                         if state.snapshot.toolchain.hasXorriso {
@@ -1229,7 +1236,7 @@ struct XorrisoInstallSheet: View {
                         }
                     }
                 }
-                Button("完成") {
+                Button(L10n.tr("common.done")) {
                     state.dismissNonRunningModal()
                 }
                 .buttonStyle(.borderedProminent)
@@ -1263,30 +1270,30 @@ struct FormatLiveUDFConfirmSheet: View {
         let blank = liveDrive?.media.isBlank == true
         let count = state.effectiveStagedItems.count
         VStack(alignment: .leading, spacing: 16) {
-            SheetHeading(title: blank ? "初始化为 U 盘模式？" : "清空并初始化为 U 盘模式？",
+            SheetHeading(title: blank ? L10n.tr("sheet.format_udf.title_blank") : L10n.tr("sheet.format_udf.title_nonblank"),
                          subtitle: [liveDrive?.name, liveDrive?.media.mediaType, liveDrive?.media.bestDisplayVolumeName]
                             .compactMap { $0 }.joined(separator: " · "),
                          symbol: "opticaldisc", tint: blank ? .accentColor : .red)
             if liveDrive != nil {
                 if !blank {
-                    DiscNotice(text: "初始化会清空整张光盘。请先备份需要的文件，此操作无法撤销。",
+                    DiscNotice(text: L10n.tr("sheet.format_udf.warning"),
                                symbol: "exclamationmark.triangle.fill", tone: .red)
                 }
                 Text(liveDrive?.media.isCDRW == true
-                     ? "空白 CD-RW 初始化为 U 盘模式可能需要几十分钟。能否直接增删文件取决于光驱和系统支持。"
-                     : "初始化后，可像 U 盘一样直接添加或删除文件（改名和新建文件夹可在访达中操作）。")
+                     ? L10n.tr("sheet.format_udf.desc_cdrw")
+                     : L10n.tr("sheet.format_udf.desc_default"))
                     .fixedSize(horizontal: false, vertical: true)
                 HStack {
-                    Text("光盘名称")
-                    TextField("光盘名称", text: $state.volumeName).textFieldStyle(.roundedBorder)
+                    Text(L10n.tr("workspace.disc_name"))
+                    TextField(L10n.tr("workspace.disc_name"), text: $state.volumeName).textFieldStyle(.roundedBorder)
                 }
                 if actualLabel != state.volumeName {
-                    Text("实际写入的名称为“\(actualLabel)”。").font(.callout).foregroundStyle(.secondary)
+                    Text(L10n.fmt("sheet.burn.sanitized_name_format", actualLabel)).font(.callout).foregroundStyle(.secondary)
                 }
                 if count > 0 || state.pendingStagingTasks > 0 {
-                    Toggle("同时写入列表中的 \(count) 项", isOn: $includeStagedFiles).toggleStyle(.checkbox)
+                    Toggle(L10n.fmt("sheet.format_udf.include_staged_format", Int64(count)), isOn: $includeStagedFiles).toggleStyle(.checkbox)
                     if !includeStagedFiles {
-                        Text("本次只初始化光盘，列表中的文件不会写入。").font(.callout).foregroundStyle(.secondary)
+                        Text(L10n.tr("sheet.format_udf.init_only_note")).font(.callout).foregroundStyle(.secondary)
                     }
                 }
             }
@@ -1295,15 +1302,15 @@ struct FormatLiveUDFConfirmSheet: View {
             }
             HStack {
                 Spacer()
-                Button("取消") { state.dismissNonRunningModal() }.keyboardShortcut(.cancelAction)
+                Button(L10n.tr("common.cancel")) { state.dismissNonRunningModal() }.keyboardShortcut(.cancelAction)
                 if blank {
-                    Button(includeStagedFiles ? "初始化并写入" : "初始化为 U 盘模式") {
+                    Button(includeStagedFiles ? L10n.tr("sheet.format_udf.action_init_write") : L10n.tr("sheet.format_udf.action_init")) {
                         state.executeFormatRewritableAsLiveUDF(boundTarget: boundTarget, includeStagedFiles: includeStagedFiles)
                     }
                     .buttonStyle(.borderedProminent)
                     .disabled(liveDrive == nil || blocking != nil || state.isOperationRunning)
                 } else {
-                    Button(includeStagedFiles ? "清空并写入" : "清空并初始化", role: .destructive) {
+                    Button(includeStagedFiles ? L10n.tr("sheet.format_udf.action_wipe_write") : L10n.tr("sheet.format_udf.action_wipe"), role: .destructive) {
                         state.executeFormatRewritableAsLiveUDF(boundTarget: boundTarget, includeStagedFiles: includeStagedFiles)
                     }
                     .buttonStyle(.borderedProminent).tint(.red)
@@ -1323,9 +1330,9 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
-            Toggle("刻录后检查文件", isOn: $state.verifyAfterBurn)
-            Toggle("刻录后自动弹出光盘", isOn: $state.ejectAfterBurn)
-            Toggle("跳过 Mac 自动生成的隐藏文件", isOn: $state.ignoreMacOSMetadata)
+            Toggle(L10n.tr("sheet.burn.verify_toggle"), isOn: $state.verifyAfterBurn)
+            Toggle(L10n.tr("sheet.burn.eject_toggle"), isOn: $state.ejectAfterBurn)
+            Toggle(L10n.tr("sheet.burn.ignore_metadata_toggle"), isOn: $state.ignoreMacOSMetadata)
         }
         .formStyle(.grouped)
         .frame(width: 420, height: 165)

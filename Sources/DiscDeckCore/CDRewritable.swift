@@ -29,8 +29,8 @@ extension BurnEngine {
             throw BurnEngineError.mediaChanged
         }
         try verifyIdentity()
-        progress(.init(phase: "正在初始化 CD-RW", fractionCompleted: 0.16,
-                       message: "可能需要几十分钟，请勿断开光驱。", canCancel: false))
+        progress(.init(phase: L10n.fmt("engine.progress.init_media_format", "CD-RW"), fractionCompleted: 0.16,
+                       message: L10n.tr("engine.progress.init_cdrw_msg"), canCancel: false))
         try session.executeFormatUnit(descriptorBytes: descriptor.descriptorBytes, timeoutSeconds: 3600,
                                       cancelHandle: cancel, strict: true)
         try verifyIdentity()
@@ -103,8 +103,8 @@ extension BurnEngine {
         }
         try visitHead { lba, data in
             if lba.isMultiple(of: 1024) {
-                progress(.init(phase: "正在写入 CD-RW", fractionCompleted: 0.35 + 0.43 * Double(lba) / Double(plan.headBlocks),
-                               message: "请勿断开光驱。", canCancel: false))
+                progress(.init(phase: L10n.tr("engine.progress.writing_cdrw"), fractionCompleted: 0.35 + 0.43 * Double(lba) / Double(plan.headBlocks),
+                               message: L10n.tr("engine.progress.do_not_disconnect"), canCancel: false))
             }
             if plan.filePackets.contains(lba) {
                 if try !place(data, at: lba) {
@@ -115,7 +115,7 @@ extension BurnEngine {
         let tables = map.encodedTables().reversed().map { ($0.lba, $0.data + Data(count: size - $0.data.count)) }
         for (lba, data) in tables { try write(data, at: lba) }
         try session.synchronizeCache(abortOnUnitAttention: true)
-        progress(.init(phase: "正在核对 CD-RW", fractionCompleted: 0.8, message: "正在读回文件…", canCancel: false))
+        progress(.init(phase: L10n.tr("engine.progress.verifying_cdrw"), fractionCompleted: 0.8, message: L10n.tr("engine.progress.reading_back_files"), canCancel: false))
         try visitHead { lba, data in try check(data, at: moved[lba] ?? lba) }
         for (lba, data) in tables { try check(data, at: lba) }
         let start = Int(anchor) * UDFSpec.sectorSize

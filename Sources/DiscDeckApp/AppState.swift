@@ -114,23 +114,23 @@ enum BlankWriteMode: String, CaseIterable, Equatable {
 
     var title: String {
         switch self {
-        case .isoMultiSession: "以后继续添加"
-        case .liveUDFVAT: "U 盘模式（可改名和整理）"
-        case .finalizedArchive: "一次刻完"
+        case .isoMultiSession: L10n.tr("mode.blank.multi_session.title")
+        case .liveUDFVAT: L10n.tr("mode.blank.vat.title")
+        case .finalizedArchive: L10n.tr("mode.blank.finalize.title")
         }
     }
 
     var explanation: String {
         switch self {
-        case .isoMultiSession: "保留原文件，下次有足够空间时可以再加。"
-        case .liveUDFVAT: "像 U 盘一样添加、改名、移动或删除文件，删除不会腾出空间。"
-        case .finalizedArchive: "适合归档或交给别人。写完就封盘，不能再添加文件。"
+        case .isoMultiSession: L10n.tr("mode.blank.multi_session.desc")
+        case .liveUDFVAT: L10n.tr("mode.blank.vat.desc")
+        case .finalizedArchive: L10n.tr("mode.blank.finalize.desc")
         }
     }
 
     func displayTitle(for media: MediaInfo?) -> String {
         if self == .liveUDFVAT && media?.supportsRewritableLiveUDFFormat == true {
-            return "U 盘模式（直接读写）"
+            return L10n.tr("mode.blank.rw_direct.title")
         }
         return title
     }
@@ -142,10 +142,10 @@ enum BlankWriteMode: String, CaseIterable, Equatable {
             return explanation
         case .liveUDFVAT:
             return media?.isCDRW == true
-                ? "初始化为直接读写 U 盘（耗时较长，可写性取决于光驱）。"
-                : "初始化后像 U 盘一样直接添加或删除文件，删除可腾出空间。"
+                ? L10n.tr("mode.blank.cdrw_direct.desc")
+                : L10n.tr("mode.blank.rw_direct.desc")
         case .finalizedArchive:
-            return "适合归档或交给别人。写完就封盘，以后要重用需先擦除。"
+            return L10n.tr("mode.blank.rw_finalize.desc")
         }
     }
 }
@@ -156,15 +156,15 @@ enum BlankRewritableMode: String, CaseIterable, Equatable {
 
     var title: String {
         switch self {
-        case .usbDriveMode: "U 盘模式（直接读写）"
-        case .archiveBurn: "一次刻完（归档）"
+        case .usbDriveMode: L10n.tr("mode.blank.rw_direct.title")
+        case .archiveBurn: L10n.tr("mode.rw.archive.title")
         }
     }
 
     var explanation: String {
         switch self {
-        case .usbDriveMode: "初始化后像 U 盘一样直接添加或删除文件，删除可腾出空间。"
-        case .archiveBurn: "整盘刻录，兼容更多设备。以后要重用这张盘，需要先擦除。"
+        case .usbDriveMode: L10n.tr("mode.blank.rw_direct.desc")
+        case .archiveBurn: L10n.tr("mode.rw.archive.desc")
         }
     }
 }
@@ -197,7 +197,7 @@ struct PendingDiscImport: Equatable {
     init(drive: DriveInfo, folder: [String], urls: [URL], ignoreMacOSMetadata: Bool) {
         target = ConfirmedBurnTarget(drive: drive)
         self.folder = folder
-        volume = drive.media.bestDisplayVolumeName ?? drive.media.mediaType ?? "光盘"
+        volume = drive.media.bestDisplayVolumeName ?? drive.media.mediaType ?? L10n.tr("common.disc")
         mountPoint = drive.media.volumePath
         self.urls = urls
         self.ignoreMacOSMetadata = ignoreMacOSMetadata
@@ -253,9 +253,9 @@ enum OperationResult: Equatable {
 
     var dismissTitle: String {
         switch self {
-        case .success: "完成"
-        case .notConfirmed: "我知道了"
-        case .stopped, .failed: "关闭"
+        case .success: L10n.tr("common.done")
+        case .notConfirmed: L10n.tr("common.understood")
+        case .stopped, .failed: L10n.tr("common.close")
         }
     }
 }
@@ -276,18 +276,18 @@ enum ActiveOperationKind: Equatable {
 
     var diagnosticName: String {
         switch self {
-        case .burnWriteOnce: "刻录"
-        case .burnRewritable: "写入可擦写盘"
-        case .reviveDisc: "恢复光盘"
-        case .testBurn: "模拟刻录"
-        case .erase: "擦除"
-        case .buildISO: "制作镜像"
-        case .backupISO: "备份光盘"
-        case .extractFiles: "导出"
-        case .clipboardCopy: "读取所选文件"
-        case .checkAndEject: "检查并弹出"
-        case .deleteFiles: "删除"
-        case .addFiles: "添加文件"
+        case .burnWriteOnce: L10n.tr("op.burn_write_once")
+        case .burnRewritable: L10n.tr("op.burn_rewritable")
+        case .reviveDisc: L10n.tr("op.revive_disc")
+        case .testBurn: L10n.tr("op.test_burn")
+        case .erase: L10n.tr("op.erase")
+        case .buildISO: L10n.tr("op.build_iso")
+        case .backupISO: L10n.tr("op.backup_iso")
+        case .extractFiles: L10n.tr("op.extract_files")
+        case .clipboardCopy: L10n.tr("op.clipboard_copy")
+        case .checkAndEject: L10n.tr("op.check_and_eject")
+        case .deleteFiles: L10n.tr("op.delete_files")
+        case .addFiles: L10n.tr("op.add_files")
         }
     }
 
@@ -325,20 +325,45 @@ final class AppState {
 
     // Only fixed event names and operation types may enter the system log.
     // The regular, user-requested report is built separately and stays local.
-    private enum Event: String {
-        case started = "应用启动", disconnected = "光驱断开", sleep = "系统即将休眠", wake = "系统已唤醒"
-        case discoveryFailed = "无法检测光驱", scanTimedOut = "检测光驱超时", discovered = "重新检测完成"
-        case probeFailed = "读取盘片失败", probeTimedOut = "读取盘片超时", loading = "光盘长时间未就绪"
-        case folderTimedOut = "读取目录超时", trayTimedOut = "托盘响应超时", released = "光驱占用已解除"
-        case begin = "开始操作", cancelled = "请求停止", delayed = "长时间没有进度"
-        case failed = "操作未完成", finished = "操作完成", unconfirmed = "结果尚未确认", forcedQuit = "请求强制退出"
+    private enum Event {
+        case started, disconnected, sleep, wake
+        case discoveryFailed, scanTimedOut, discovered
+        case probeFailed, probeTimedOut, loading
+        case folderTimedOut, trayTimedOut, released
+        case begin, cancelled, delayed
+        case failed, finished, unconfirmed, forcedQuit
+
+        var localizedLabel: String {
+            switch self {
+            case .started: L10n.tr("event.started")
+            case .disconnected: L10n.tr("event.disconnected")
+            case .sleep: L10n.tr("event.sleep")
+            case .wake: L10n.tr("event.wake")
+            case .discoveryFailed: L10n.tr("event.discovery_failed")
+            case .scanTimedOut: L10n.tr("event.scan_timed_out")
+            case .discovered: L10n.tr("event.discovered")
+            case .probeFailed: L10n.tr("event.probe_failed")
+            case .probeTimedOut: L10n.tr("event.probe_timed_out")
+            case .loading: L10n.tr("event.loading")
+            case .folderTimedOut: L10n.tr("event.folder_timed_out")
+            case .trayTimedOut: L10n.tr("event.tray_timed_out")
+            case .released: L10n.tr("event.released")
+            case .begin: L10n.tr("event.begin")
+            case .cancelled: L10n.tr("event.cancelled")
+            case .delayed: L10n.tr("event.delayed")
+            case .failed: L10n.tr("event.failed")
+            case .finished: L10n.tr("event.finished")
+            case .unconfirmed: L10n.tr("event.unconfirmed")
+            case .forcedQuit: L10n.tr("event.forced_quit")
+            }
+        }
     }
     @ObservationIgnored private var eventLogger: Logger?
     private(set) var recentEvents: [String] = []
 
     private func record(_ event: Event) {
         let operation = isOperationRunning ? activeOperationKind?.diagnosticName : nil
-        let label = event.rawValue + (operation.map { " · \($0)" } ?? "")
+        let label = event.localizedLabel + (operation.map { " · \($0)" } ?? "")
         eventLogger?.notice("\(label, privacy: .public)")
         if recentEvents.count >= 48 { recentEvents.removeFirst() }
         recentEvents.append("\(Date.now.formatted(.iso8601))  \(label)")
@@ -388,8 +413,8 @@ final class AppState {
     private(set) var unmeasuredStagedIDs = Set<UUID>()
     var needsStagingMeasurement: Bool { !unmeasuredStagedIDs.isEmpty }
     private var stagingSizeIssue: String? {
-        if pendingStagingTasks > 0 { return "正在统计文件大小…" }
-        if needsStagingMeasurement { return "文件大小尚未确认，请返回列表重新统计。" }
+        if pendingStagingTasks > 0 { return L10n.tr("block.measuring") }
+        if needsStagingMeasurement { return L10n.tr("block.unmeasured") }
         return nil
     }
 
@@ -468,7 +493,7 @@ final class AppState {
 
     func queueRename(from path: String, to name: String) {
         guard !name.contains("/") else {
-            showToast("名称里不能有“/”。要更改文件夹，请选择“移动到…”。")
+            showToast(L10n.tr("toast.rename_no_slash"))
             return
         }
         let parent = (pendingMoves[path] ?? path).components(separatedBy: "/").dropLast()
@@ -480,7 +505,7 @@ final class AppState {
         let parts = destination.components(separatedBy: "/")
         guard parts.allSatisfy({ !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             && $0 != "." && $0 != ".." && !$0.contains(":") && !$0.contains("\\") }) else {
-            showToast("请输入文件名，或用“文件夹/文件名”指定位置。")
+            showToast(L10n.tr("toast.move_invalid"))
             return
         }
         if path == destination { pendingMoves[path] = nil; return }
@@ -623,10 +648,10 @@ final class AppState {
         if let scanFailure { return scanFailure }
         guard let drive = selectedDrive else { return nil }
         if DriveIOGate.shared.activeKind(for: drive.id) == .stalledBurn {
-            return "光驱还没有结束上一次写入。请保持供电，等光驱释放后再检测。"
+            return L10n.tr("block.stalled_burn_wait")
         }
         if DriveIOGate.shared.waitingForRelease(driveID: drive.id) {
-            return "系统仍在等待光驱结束上一次操作。请保持连接，操作结束后会自动重新检测。"
+            return L10n.tr("block.drive_release_wait")
         }
         return probeFailures[drive.id]?.1
     }
@@ -651,7 +676,7 @@ final class AppState {
         guard activeModal?.isConfirmationSheet == true else { return }
         if case .imageBurnConfirm(let pending) = activeModal, pending.boundTarget == nil { return }
         dismissNonRunningModal()
-        showToast("光盘状态有变化，请检查光驱和光盘后重新确认。")
+        showToast(L10n.tr("toast.disc_state_changed"))
     }
 
     private func invalidateDiscovery() {
@@ -950,7 +975,7 @@ final class AppState {
             && selectedDrive?.media.canCheckDVDExchange == true
     }
 
-    var ejectActionLabel: String { checksBeforeEject ? "检查并弹出" : "弹出光盘" }
+    var ejectActionLabel: String { checksBeforeEject ? L10n.tr("toolbar.check_and_eject") : L10n.tr("toolbar.eject") }
 
     func performPreferredEject() {
         guard !isISOBuilderMode else { return }
@@ -1013,15 +1038,15 @@ final class AppState {
     var effectiveDiscStatusLabel: String {
         if effectiveRecoveryInfo != nil {
             if effectiveRecoveryPolicy.requiresIndependentSeal {
-                return "上次刻录未完成"
+                return L10n.tr("disc_state.recovery.seal")
             }
             if effectiveRecoveryPolicy.canReviveInPlace {
-                return "可修复光盘"
+                return L10n.tr("disc_state.recovery.revivable")
             }
-            return "仅能查看较早的文件"
+            return L10n.tr("disc_state.recovery.earlier_only")
         }
         if discState == .windowsUDFVAT {
-            return effectiveIsLiveUDFVATWritable ? "U 盘模式 · 可整理文件" : "U 盘模式 · 仅可读取"
+            return effectiveIsLiveUDFVATWritable ? L10n.tr("disc_state.vat.writable") : L10n.tr("disc_state.vat.readonly")
         }
         return discState.statusLabel
     }
@@ -1145,17 +1170,17 @@ final class AppState {
     func changeSummary(_ summary: StagingSummary, includeDeletes: Bool, includeMoves: Bool) -> String {
         var changes: [String] = []
         if summary.itemCount > 0 {
-            let amount = needsStagingMeasurement ? "" : "（\(ByteFormatting.string(from: summary.payloadBytes))）"
-            changes.append("待写入 \(summary.itemCount) 项\(amount)")
+            let amount = needsStagingMeasurement ? "" : L10n.fmt("summary.staged_amount_format", ByteFormatting.string(from: summary.payloadBytes))
+            changes.append(L10n.fmt("summary.staged_format", Int64(summary.itemCount), amount))
         }
         if includeMoves && pendingVolumeName != nil {
-            changes.append("修改光盘名称")
+            changes.append(L10n.tr("summary.rename_disc"))
         }
         if includeMoves && !pendingMoves.isEmpty {
-            changes.append("重命名或移动 \(pendingMoves.count) 项")
+            changes.append(L10n.fmt("summary.moves_format", Int64(pendingMoves.count)))
         }
         if includeDeletes && !pendingUDFDeletes.isEmpty {
-            changes.append("删除 \(pendingUDFDeletes.count) 项")
+            changes.append(L10n.fmt("summary.deletes_format", Int64(pendingUDFDeletes.count)))
         }
         return changes.joined(separator: " · ")
     }
@@ -1214,32 +1239,32 @@ final class AppState {
     }
 
     var burnBlockingReason: String? {
-        if !isISOBuilderMode && connectionUnstable { return "光驱已断开，正在重新检测…" }
+        if !isISOBuilderMode && connectionUnstable { return L10n.tr("block.disconnected") }
         if isLiveUDFVATWritable && volumeName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            return "请输入光盘名称。"
+            return L10n.tr("block.empty_volume_name")
         }
-        if isLiveUDFVATWritable && moveConflict { return "有文件要同时移动、删除或覆盖，请撤销其中一项。" }
+        if isLiveUDFVATWritable && moveConflict { return L10n.tr("block.move_conflict") }
         let hasLiveUDFEdits = isLiveUDFVATWritable && hasPendingDiscEdits
         guard !stagedItems.isEmpty || hasLiveUDFEdits else { return nil }
         if let stagingSizeIssue { return stagingSizeIssue }
         if effectiveStagedItems.isEmpty && !hasLiveUDFEdits {
-            return "已忽略所有文件。请添加其他文件，或在设置中关闭忽略选项。"
+            return L10n.tr("block.all_ignored")
         }
         if !missingSourceIDs.isEmpty {
-            return "找不到 \(missingSourceIDs.count) 个文件，请从列表移除后重新添加。"
+            return L10n.fmt("block.missing_sources_format", Int64(missingSourceIDs.count))
         }
         if !isISOBuilderMode {
             if liveDiscState == .appendable && !snapshot.toolchain.hasXorriso {
-                return "缺少刻录组件，请查看安装说明。"
+                return L10n.tr("block.missing_xorriso")
             }
             if !isLiveUDFVATWritable && !conflictingItemIDs.isEmpty {
-                return "有 \(conflictingItemIDs.count) 项与盘内文件重名，请改名或从列表移除。"
+                return L10n.fmt("block.name_conflicts_format", Int64(conflictingItemIDs.count))
             }
             if !oversizedForCurrentModeIDs.isEmpty {
-                return "这种刻录方式不支持超过 4 GB 的单个文件。"
+                return L10n.tr("block.oversized_mode")
             }
             if stagingSummary.exceedsCapacity {
-                return "超出剩余空间约 \(ByteFormatting.string(from: stagingSummary.excessBytes))"
+                return L10n.fmt("block.exceeds_capacity_format", ByteFormatting.string(from: stagingSummary.excessBytes))
             }
             if selectedBlankModeUsesRewritableLiveUDF,
                let formatBlock = formatLiveUDFBlockingReason(for: selectedDrive, includeStagedFiles: true) {
@@ -1279,21 +1304,21 @@ final class AppState {
         }
         if let stagingSizeIssue { return stagingSizeIssue }
         if !missingSourceIDs.isEmpty {
-            return "找不到 \(missingSourceIDs.count) 个文件，请从列表移除后重新添加。"
+            return L10n.fmt("block.missing_sources_format", Int64(missingSourceIDs.count))
         }
         if case .appendNewISOSession = recovery.strategy {
             if !snapshot.toolchain.hasXorriso {
-                return "需要安装刻录组件才能修复这张光盘。"
+                return L10n.tr("block.revive_missing_xorriso")
             }
             if !conflictingItemIDs.isEmpty {
-                return "有 \(conflictingItemIDs.count) 项与盘内文件重名，请改名或从列表移除。"
+                return L10n.fmt("block.name_conflicts_format", Int64(conflictingItemIDs.count))
             }
             if !oversizedForCurrentModeIDs.isEmpty {
-                return "修复时无法添加超过 4 GB 的单个文件。"
+                return L10n.tr("block.revive_oversized")
             }
         }
         if !effectiveStagedItems.isEmpty && stagingSummary.exceedsCapacity {
-            return "超出剩余空间约 \(ByteFormatting.string(from: stagingSummary.excessBytes))"
+            return L10n.fmt("block.exceeds_capacity_format", ByteFormatting.string(from: stagingSummary.excessBytes))
         }
         return nil
     }
@@ -1309,19 +1334,19 @@ final class AppState {
     }
 
     var windowSubtitle: String {
-        if isISOBuilderMode { return "存到 Mac" }
+        if isISOBuilderMode { return L10n.tr("common.save_to_mac") }
         if drives.count > 1 { return "" }
         return workspaceDrive?.name ?? ""
     }
 
     var isoCapacityHint: String {
-        if pendingStagingTasks > 0 { return "正在统计文件大小…" }
-        if needsStagingMeasurement { return "大小待确认" }
+        if pendingStagingTasks > 0 { return L10n.tr("staging.measuring") }
+        if needsStagingMeasurement { return L10n.tr("staging.size_unconfirmed") }
         let items = effectiveStagedItems
         let bytes = stagingSummary.payloadBytes
-        guard !items.isEmpty else { return "添加文件，制作 ISO 镜像" }
+        guard !items.isEmpty else { return L10n.tr("workspace.iso.empty_hint") }
         let formatted = ByteFormatting.string(from: bytes)
-        return "共 \(items.count) 项 · \(formatted)"
+        return L10n.fmt("workspace.iso.summary_format", Int64(items.count), formatted)
     }
 
     // MARK: - Hardware Scanning, Debouncing & Sleep/Wake Lifecycle
@@ -1621,7 +1646,7 @@ final class AppState {
                 self.snapshot.drives[idx].media = media
                 if !media.deepProbeCompleted && !media.canBrowseFiles {
                     self.record(.probeFailed)
-                    self.probeFailures[driveID] = (signature, "光驱未能读出盘片数据。请检查盘面和连接后重新检测。")
+                    self.probeFailures[driveID] = (signature, L10n.tr("block.probe_failed_empty"))
                 }
             case .failure(let error):
                 self.record((error as? OpticalReadWorker.Failure) == .timeout ? .probeTimedOut : .probeFailed)
@@ -1790,16 +1815,16 @@ final class AppState {
         let target = canEditMountedFiles ? selectedDrive.map(ConfirmedBurnTarget.init) : nil
         let folder = discBrowsePathComponents
         let panel = NSOpenPanel()
-        panel.title = target != nil ? "选择要写入光盘的文件或文件夹" : "选择文件或文件夹"
-        panel.prompt = target != nil ? "下一步" : "添加"
-        if target != nil { panel.message = "下一步会显示写入位置，确认后才会写入光盘。" }
+        panel.title = target != nil ? L10n.tr("panel.pick_write.title") : L10n.tr("panel.pick_stage.title")
+        panel.prompt = target != nil ? L10n.tr("panel.pick_write.prompt") : L10n.tr("panel.pick_stage.prompt")
+        if target != nil { panel.message = L10n.tr("panel.pick_write.message") }
         panel.canChooseFiles = true
         panel.canChooseDirectories = true
         panel.allowsMultipleSelection = true
         guard panel.runModal() == .OK else { return }
         guard target == (canEditMountedFiles ? selectedDrive.map(ConfirmedBurnTarget.init) : nil),
               folder == discBrowsePathComponents else {
-            showToast("目标已改变，请重新选择文件。")
+            showToast(L10n.tr("toast.target_changed_reselect"))
             return
         }
         handleIncomingURLs(panel.urls)
@@ -1835,7 +1860,7 @@ final class AppState {
               discBrowsePathComponents == request.folder, !request.urls.isEmpty,
               let drive = driveMatchingConfirmedTarget(request.target), drive.canEditMountedFiles,
               request.mountPoint != nil, request.mountPoint == drive.media.volumePath,
-              request.volume == (drive.media.bestDisplayVolumeName ?? drive.media.mediaType ?? "光盘")
+              request.volume == (drive.media.bestDisplayVolumeName ?? drive.media.mediaType ?? L10n.tr("common.disc"))
         else { return nil }
         return drive
     }
@@ -1904,19 +1929,19 @@ final class AppState {
             if ignoreJunk != ignoreMacOSMetadata { recalculateStagedItemsForMetadataChange() }
             reconcileOversizedRule()
             let skipped = urls.count - additions.count - result.failures
-            let skippedNotice = "已跳过 \(skipped) 项 Mac 隐藏文件。"
+            let skippedNotice = L10n.fmt("toast.skipped_hidden_format", Int64(skipped))
             if result.failures > 0 {
                 var lines = result.examples
-                if result.failures > lines.count { lines.append("另有 \(result.failures - lines.count) 项未能添加。") }
+                if result.failures > lines.count { lines.append(L10n.fmt("alert.add_failed.more_format", Int64(result.failures - lines.count))) }
                 if skipped > 0 { lines.append(skippedNotice) }
-                lines.append("请检查原文件是否可用，再重新选择。")
-                showInfoAlert(title: "\(result.failures) 项未能添加", message: lines.joined(separator: "\n"))
+                lines.append(L10n.tr("alert.add_failed.footer"))
+                showInfoAlert(title: L10n.fmt("alert.add_failed.title_format", Int64(result.failures)), message: lines.joined(separator: "\n"))
             } else if skipped > 0 {
                 showToast(skippedNotice)
             } else if droppedWhileInSubfolder && !additions.isEmpty {
                 showToast(isLiveUDFVATWritable
-                          ? "已添加到列表；新文件会写入光盘最外层，保存后也可移动到文件夹。"
-                          : "已添加到列表；新文件会写入光盘最外层。")
+                          ? L10n.tr("toast.dropped_root_vat")
+                          : L10n.tr("toast.dropped_root_append"))
             }
         }
     }
@@ -1985,7 +2010,7 @@ final class AppState {
             handleIncomingURLs(urls)
             return true
         }
-        showToast("请先拷贝文件或文件夹。")
+        showToast(L10n.tr("toast.copy_files_first"))
         return true
     }
 
@@ -2017,7 +2042,7 @@ final class AppState {
     func setBlankWriteMode(_ mode: BlankWriteMode) {
         if mode == .isoMultiSession && stagingSummary.hasOversizedSingleFileForISO9660 {
             let usbTitle = BlankWriteMode.liveUDFVAT.displayTitle(for: selectedDrive?.media)
-            showToast("单个文件超过 4 GB，请选“\(usbTitle)”或“一次刻完”。")
+            showToast(L10n.fmt("toast.oversized_mode_hint_format", usbTitle))
             return
         }
         blankWriteMode = mode
@@ -2064,8 +2089,8 @@ final class AppState {
     }
 
     private func addMountedFiles(_ request: PendingDiscImport, preview: MountedImportPreview, to drive: DriveInfo) {
-        let (opID, cancel) = beginOperation(kind: .addFiles, phase: "正在准备文件",
-                                          message: "正在检查文件名和可用空间…")
+        let (opID, cancel) = beginOperation(kind: .addFiles, phase: L10n.tr("progress.prepare_files"),
+                                          message: L10n.tr("progress.check_names_space"))
         Task {
             do {
                 let added = try await Task.detached(priority: .userInitiated) { [weak self] in
@@ -2080,10 +2105,10 @@ final class AppState {
                 guard activeOperationID == opID, !activeOperationFinished else { return }
                 selectedDiscEntryIDs = []
                 finishOperation(for: opID, update: OperationUpdate(
-                    phase: "已添加 \(added.count) 项", fractionCompleted: 1, message: "",
+                    phase: L10n.fmt("progress.added_count_format", Int64(added.count)), fractionCompleted: 1, message: "",
                     isFinished: true, canCancel: false), burnedItemIDsToRemove: nil)
                 dismissOperationSheet()
-                let message = added.count == 1 ? "已添加“\(added[0])”" : "已添加 \(added.count) 项"
+                let message = added.count == 1 ? L10n.fmt("toast.added_one_format", added[0]) : L10n.fmt("toast.added_many_format", Int64(added.count))
                 showToast(message)
             } catch {
                 failOperation(for: opID, error: error)
@@ -2107,8 +2132,8 @@ final class AppState {
 
     func deleteMountedFiles(_ target: ConfirmedBurnTarget, entries: [DiscFileEntry]) {
         guard let drive = confirmedDeletionDrive(target, entries: entries) else { return }
-        let (opID, cancel) = beginOperation(kind: .deleteFiles, phase: "正在删除",
-                                       message: "请保持光驱连接。", canCancel: false)
+        let (opID, cancel) = beginOperation(kind: .deleteFiles, phase: L10n.tr("progress.deleting"),
+                                       message: L10n.tr("status.keep_connected"), canCancel: false)
         Task {
             do {
                 try await Task.detached(priority: .userInitiated) {
@@ -2126,10 +2151,10 @@ final class AppState {
                     }
                 }
                 finishOperation(for: opID, update: OperationUpdate(
-                    phase: "已删除 \(entries.count) 项", fractionCompleted: 1, message: "",
+                    phase: L10n.fmt("progress.deleted_count_format", Int64(entries.count)), fractionCompleted: 1, message: "",
                     isFinished: true, canCancel: false), burnedItemIDsToRemove: nil)
                 dismissOperationSheet()
-                showToast("已从光盘删除 \(entries.count) 项")
+                showToast(L10n.fmt("toast.deleted_many_format", Int64(entries.count)))
             } catch {
                 guard activeOperationID == opID, !activeOperationFinished else { return }
                 resetDiscDirectory()
@@ -2172,7 +2197,7 @@ final class AppState {
             cancel.cancel()
             DriveIOGate.shared.notifyWhenReleased(driveID: drive.id)
             self.endTrayRequest()
-            self.showInfoAlert(title: "光驱没有确认弹出", message: "请等待光驱结束操作，检查托盘状态后再重新检测。")
+            self.showInfoAlert(title: L10n.tr("alert.eject_unconfirmed.title"), message: L10n.tr("alert.eject_unconfirmed.message"))
         }
         let perform = runTray
         Task { [weak self] in
@@ -2201,16 +2226,16 @@ final class AppState {
     func checkAndEjectDVD() {
         guard canEjectCurrentDisc, let drive = selectedDrive, drive.media.canCheckDVDExchange else { return }
         let (opID, cancel) = beginOperation(
-            kind: .checkAndEject, phase: "正在保存并核对目录",
-            message: "正在检查文件名和大小。请等光盘弹出后再断开光驱。", canCancel: false)
+            kind: .checkAndEject, phase: L10n.tr("progress.check_eject.phase"),
+            message: L10n.tr("progress.check_eject.msg"), canCancel: false)
         Task {
             do {
                 try await Task.detached(priority: .userInitiated) {
                     try BurnEngine.checkAndEjectDVD(drive, cancelHandle: cancel)
                 }.value
                 finishOperation(for: opID, update: OperationUpdate(
-                    phase: "光盘已弹出", fractionCompleted: 1,
-                    message: "光盘上的文件名、文件夹和大小与访达一致。", isFinished: true,
+                    phase: L10n.tr("progress.check_eject.done_phase"), fractionCompleted: 1,
+                    message: L10n.tr("progress.check_eject.done_msg"), isFinished: true,
                     canCancel: false), burnedItemIDsToRemove: nil)
             } catch {
                 failOperation(for: opID, error: error)
@@ -2225,7 +2250,7 @@ final class AppState {
 
     func openMountedVolumeInFinder() {
         guard let drive = selectedDrive, let path = drive.media.volumePath, !isSelectedDriveDeepProbePending else {
-            showInfoAlert(title: "访达暂时打不开光盘", message: "请稍后刷新光驱再试。")
+            showInfoAlert(title: L10n.tr("alert.finder_unavailable.title"), message: L10n.tr("alert.finder_unavailable.message"))
             return
         }
         let generation = connectionGeneration
@@ -2235,7 +2260,7 @@ final class AppState {
                   self.selectedDrive?.media.registryEntryID == drive.media.registryEntryID,
                   self.selectedDrive?.media.volumePath == path, !self.isOperationRunning else { return }
             guard mounted else {
-                self.showInfoAlert(title: "光盘挂载状态已变化", message: "请重新检测光驱，再打开访达。")
+                self.showInfoAlert(title: L10n.tr("alert.mount_changed.title"), message: L10n.tr("alert.mount_changed.message"))
                 return
             }
             do {
@@ -2386,7 +2411,7 @@ final class AppState {
             self.record(.folderTimedOut)
             DriveIOGate.shared.notifyWhenReleased(driveID: drive.id)
             self.resetDiscDirectory()
-            self.showInfoAlert(title: "读取目录超时", message: "已返回光盘根目录。请检查连接，等待光驱停止读取后再试。")
+            self.showInfoAlert(title: L10n.tr("alert.browse_timeout.title"), message: L10n.tr("alert.browse_timeout.message"))
         }
 
         let read = readDirectory
@@ -2454,7 +2479,7 @@ final class AppState {
         let pb = NSPasteboard.general
         pb.clearContents()
         pb.writeObjects(urls as [NSURL])
-        showToast("已拷贝 \(urls.count) 项，在目标文件夹按 ⌘V 粘贴")
+        showToast(L10n.fmt("toast.copied_paste_format", Int64(urls.count)))
         return true
     }
 
@@ -2462,20 +2487,20 @@ final class AppState {
         guard !hasModalSheetOpen, let drive = selectedDrive, canReadCurrentDiscFiles else { return }
         let targets = overrideEntries ?? selectedDiscEntries
         guard !targets.isEmpty else {
-            showToast("请先在光盘文件列表中选择至少一项")
+            showToast(L10n.tr("toast.select_disc_item_first"))
             return
         }
 
         // Validate mounted URLs and materialize raw entries off the main thread.
         let pasteboardRevision = NSPasteboard.general.changeCount
-        let sourceLabel = drive.media.recoveryInfo != nil ? "较早的版本" : "光盘"
+        let sourceLabel = drive.media.recoveryInfo != nil ? L10n.tr("progress.source.earlier") : L10n.tr("progress.source.disc")
         let cacheRoot = clipboardCacheURLForCurrentDisc()
         let (opID, cancelHandle) = beginOperation(
             kind: .clipboardCopy,
-            phase: "正在准备拷贝",
+            phase: L10n.tr("progress.copy.phase"),
             message: targets.count == 1
-                ? "正在从\(sourceLabel)读取「\(targets[0].name)」…"
-                : "正在从\(sourceLabel)读取选中的 \(targets.count) 项…"
+                ? L10n.fmt("progress.copy.reading_one_format", sourceLabel, targets[0].name)
+                : L10n.fmt("progress.copy.reading_many_format", sourceLabel, Int64(targets.count))
         )
 
         Task {
@@ -2495,11 +2520,11 @@ final class AppState {
                 }
                 let pb = NSPasteboard.general
                 guard pb.changeCount == pasteboardRevision else {
-                    throw BurnEngineError.commandFailed("剪贴板已有新内容，未覆盖。请重新选择要拷贝的文件。")
+                    throw LocalizedUserError(title: L10n.tr("error.command_failed.title"), message: L10n.tr("error.clipboard_changed"))
                 }
                 pb.clearContents()
                 guard pb.writeObjects(readyURLs as [NSURL]) else {
-                    throw BurnEngineError.commandFailed("无法写入剪贴板，请重新拷贝文件。")
+                    throw LocalizedUserError(title: L10n.tr("error.command_failed.title"), message: L10n.tr("error.clipboard_write_failed"))
                 }
                 lastClipboardPasteboardChangeCount = pb.changeCount
 
@@ -2507,16 +2532,16 @@ final class AppState {
                 finishOperation(
                     for: opID,
                     update: OperationUpdate(
-                        phase: "已拷贝到剪贴板",
+                        phase: L10n.tr("progress.copy.done_phase"),
                         fractionCompleted: 1.0,
-                        message: "已拷贝 \(readyURLs.count) 项，在目标文件夹按 ⌘V 粘贴。",
+                        message: L10n.fmt("progress.copy.done_msg_format", Int64(readyURLs.count)),
                         isFinished: true,
                         canCancel: false
                     ),
                     burnedItemIDsToRemove: nil
                 )
                 dismissOperationSheet()
-                showToast("已拷贝 \(readyURLs.count) 项，在目标文件夹按 ⌘V 粘贴")
+                showToast(L10n.fmt("toast.copied_paste_format", Int64(readyURLs.count)))
             } catch {
                 failOperation(for: opID, error: error)
             }
@@ -2529,12 +2554,12 @@ final class AppState {
             enterDiscDirectory(entry)
             return
         }
-        let sourceLabel = drive.media.recoveryInfo != nil ? "较早的版本" : "光盘"
+        let sourceLabel = drive.media.recoveryInfo != nil ? L10n.tr("progress.source.earlier") : L10n.tr("progress.source.disc")
         let cacheRoot = clipboardCacheURLForCurrentDisc()
         let (opID, cancelHandle) = beginOperation(
             kind: .clipboardCopy,
-            phase: "正在打开文件",
-            message: "正在从\(sourceLabel)读取「\(entry.name)」…"
+            phase: L10n.tr("progress.open.phase"),
+            message: L10n.fmt("progress.copy.reading_one_format", sourceLabel, entry.name)
         )
         Task {
             do {
@@ -2552,7 +2577,7 @@ final class AppState {
                     throw BurnEngineError.cancelled
                 }
                 guard let first = urls.first else {
-                    throw BurnEngineError.commandFailed("没有可打开的文件，请重新读取光盘。")
+                    throw LocalizedUserError(title: L10n.tr("error.command_failed.title"), message: L10n.tr("error.no_file_to_open"))
                 }
                 _ = try await NSWorkspace.shared.open(first, configuration: NSWorkspace.OpenConfiguration())
                 guard activeOperationID == opID, !activeOperationFinished, !cancelHandle.isCancelled else {
@@ -2560,7 +2585,7 @@ final class AppState {
                 }
                 finishOperation(
                     for: opID,
-                    update: OperationUpdate(phase: "已打开", fractionCompleted: 1.0, message: "已打开「\(entry.name)」。", isFinished: true, canCancel: false),
+                    update: OperationUpdate(phase: L10n.tr("progress.open.done_phase"), fractionCompleted: 1.0, message: L10n.fmt("progress.open.done_msg_format", entry.name), isFinished: true, canCancel: false),
                     burnedItemIDsToRemove: nil
                 )
                 dismissOperationSheet()
@@ -2574,7 +2599,7 @@ final class AppState {
         guard !hasModalSheetOpen, let drive = selectedDrive, canReadCurrentDiscFiles else { return }
         let targets = overrideEntries ?? selectedDiscEntries
         guard !targets.isEmpty else {
-            showToast("请先选择要导出的文件或文件夹")
+            showToast(L10n.tr("toast.select_export_item_first"))
             return
         }
         if targets.count == 1, let single = targets.first {
@@ -2583,8 +2608,8 @@ final class AppState {
         }
 
         let panel = NSOpenPanel()
-        panel.title = "为选中的 \(targets.count) 项选择导出位置"
-        panel.prompt = "导出到此处"
+        panel.title = L10n.fmt("panel.export_many.title_format", Int64(targets.count))
+        panel.prompt = L10n.tr("panel.export_here")
         panel.canChooseFiles = false
         panel.canChooseDirectories = true
         panel.canCreateDirectories = true
@@ -2593,8 +2618,8 @@ final class AppState {
 
         let (opID, cancelHandle) = beginOperation(
             kind: .extractFiles,
-            phase: "正在导出选中的文件",
-            message: "正在导出选中的 \(targets.count) 项文件…"
+            phase: L10n.tr("progress.export_selected.phase"),
+            message: L10n.fmt("progress.export_selected.msg_format", Int64(targets.count))
         )
 
         Task {
@@ -2613,9 +2638,9 @@ final class AppState {
                 finishOperation(
                     for: opID,
                     update: OperationUpdate(
-                        phase: "导出完成",
+                        phase: L10n.tr("progress.export.done_phase"),
                         fractionCompleted: 1.0,
-                        message: "已将选中的 \(targets.count) 项导出到「\(destinationDir.lastPathComponent)」。",
+                        message: L10n.fmt("progress.export_selected.done_msg_format", Int64(targets.count), destinationDir.lastPathComponent),
                         isFinished: true,
                         canCancel: false,
                         outputURL: destinationDir
@@ -2662,8 +2687,8 @@ final class AppState {
         let destinationURL: URL
         if entry.isDirectory {
             let panel = NSOpenPanel()
-            panel.title = "选择「\(entry.name)」的导出位置"
-            panel.prompt = "导出到此处"
+            panel.title = L10n.fmt("panel.export_folder.title_format", entry.name)
+            panel.prompt = L10n.tr("panel.export_here")
             panel.canChooseFiles = false
             panel.canChooseDirectories = true
             panel.canCreateDirectories = true
@@ -2672,7 +2697,7 @@ final class AppState {
             destinationURL = parentDir
         } else {
             let panel = NSSavePanel()
-            panel.title = "导出「\(entry.name)」"
+            panel.title = L10n.fmt("panel.export_file.title_format", entry.name)
             panel.nameFieldStringValue = entry.name
             guard panel.runModal() == .OK, let target = panel.url else { return }
             destinationURL = target
@@ -2680,8 +2705,8 @@ final class AppState {
 
         let (opID, cancelHandle) = beginOperation(
             kind: .extractFiles,
-            phase: "正在导出文件",
-            message: "正在从光盘导出「\(entry.name)」…"
+            phase: L10n.tr("progress.export_file.phase"),
+            message: L10n.fmt("progress.export_file.msg_format", entry.name)
         )
 
         Task {
@@ -2703,9 +2728,9 @@ final class AppState {
                 finishOperation(
                     for: opID,
                     update: OperationUpdate(
-                        phase: "导出完成",
+                        phase: L10n.tr("progress.export.done_phase"),
                         fractionCompleted: 1.0,
-                        message: "已导出为「\(output.lastPathComponent)」。",
+                        message: L10n.fmt("progress.export_file.done_msg_format", output.lastPathComponent),
                         isFinished: true,
                         canCancel: false,
                         outputURL: output
@@ -2721,8 +2746,8 @@ final class AppState {
     func exportAllDiscFiles() {
         guard !hasModalSheetOpen, let drive = selectedDrive, canReadCurrentDiscFiles else { return }
         let panel = NSOpenPanel()
-        panel.title = "选择导出位置"
-        panel.prompt = "导出到此处"
+        panel.title = L10n.tr("panel.export_all.title")
+        panel.prompt = L10n.tr("panel.export_here")
         panel.canChooseFiles = false
         panel.canChooseDirectories = true
         panel.canCreateDirectories = true
@@ -2734,11 +2759,11 @@ final class AppState {
         )
         let ignoreJunk = ignoreMacOSMetadata
 
-        let sourceLabel = drive.media.recoveryInfo != nil ? "较早的版本" : "光盘"
+        let sourceLabel = drive.media.recoveryInfo != nil ? L10n.tr("progress.source.earlier") : L10n.tr("progress.source.disc")
         let (opID, cancelHandle) = beginOperation(
             kind: .extractFiles,
-            phase: "正在导出全部文件",
-            message: "正在从\(sourceLabel)导出全部文件…"
+            phase: L10n.tr("progress.export_all.phase"),
+            message: L10n.fmt("progress.export_all.msg_format", sourceLabel)
         )
 
         Task {
@@ -2759,9 +2784,9 @@ final class AppState {
                 finishOperation(
                     for: opID,
                     update: OperationUpdate(
-                        phase: "导出完成",
+                        phase: L10n.tr("progress.export.done_phase"),
                         fractionCompleted: 1.0,
-                        message: "已将文件导出到“\(destinationDir.lastPathComponent)”。",
+                        message: L10n.fmt("progress.export_all.done_msg_format", destinationDir.lastPathComponent),
                         isFinished: true,
                         canCancel: false,
                         outputURL: destinationDir
@@ -2933,8 +2958,8 @@ final class AppState {
 
         let (opID, cancelHandle) = beginOperation(
             kind: .reviveDisc,
-            phase: isSealOnly ? "准备结束上次刻录" : "准备修复光盘",
-            message: isSealOnly ? "正在检查上次刻录的状态…" : "正在检查可读取的文件…"
+            phase: isSealOnly ? L10n.tr("progress.revive.prepare_seal") : L10n.tr("progress.revive.prepare_repair"),
+            message: isSealOnly ? L10n.tr("progress.revive.msg_seal") : L10n.tr("progress.revive.msg_repair")
         )
 
         Task {
@@ -2962,27 +2987,31 @@ final class AppState {
                 let phase: String
                 let message: String
                 let isError: Bool
+                let warningMsg: String? = outcome.warningMessage.flatMap { raw in
+                    let hasCJK = raw.unicodeScalars.contains { (0x4E00...0x9FFF).contains($0.value) }
+                    return (!hasCJK || L10n.activeLanguage == "zh-Hans") ? raw : nil
+                }
                 switch outcome.completedStep {
                 case .sessionWrittenAndVerified:
-                    phase = "光盘已修复"
+                    phase = L10n.tr("progress.revive.done_repaired")
                     isError = false
                     message = Self.repairMessage(outcome)
                 case .sessionWritten:
-                    phase = "已写入，尚未确认文件是否完整"
+                    phase = L10n.tr("progress.revive.done_unverified")
                     isError = true
-                    message = outcome.warningMessage ?? "请等光盘重新加载后检查文件，不要重复写入。"
+                    message = warningMsg ?? L10n.tr("progress.revive.msg_unverified")
                 case .damagedTrackSealed:
-                    phase = "上次刻录已结束"
+                    phase = L10n.tr("progress.revive.done_sealed")
                     isError = false
-                    message = outcome.warningMessage ?? "待刻录的文件已保留。正在检查这张光盘能否继续添加文件。"
+                    message = warningMsg ?? L10n.tr("progress.revive.msg_sealed")
                 case .mutatedMediaUncertainState:
-                    phase = "操作中断，结果尚未确认"
+                    phase = L10n.tr("progress.revive.done_uncertain")
                     isError = true
-                    message = outcome.warningMessage ?? "请等光盘重新加载后检查文件，不要重复写入。待刻录列表已保留。"
+                    message = warningMsg ?? L10n.tr("progress.revive.msg_uncertain")
                 case .none:
-                    phase = "未开始写入"
+                    phase = L10n.tr("progress.revive.done_none")
                     isError = true
-                    message = outcome.warningMessage ?? "没有写入任何文件。正在重新读取光盘。"
+                    message = warningMsg ?? L10n.tr("progress.revive.msg_none")
                 }
 
                 finishOperation(
@@ -3006,24 +3035,30 @@ final class AppState {
     }
 
     private static func ejectionMessage(_ succeeded: Bool) -> String {
-        succeeded ? "光盘已弹出。" : "未能自动弹出，请稍后手动弹出。无需再次刻录。"
+        succeeded ? L10n.tr("progress.eject_ok") : L10n.tr("progress.eject_failed")
     }
 
     static func savedMessage(_ outcome: LiveUDFWriteOutcome, finalized: Bool) -> String {
-        let status = finalized ? "光盘已封盘，不能再添加文件。" : ""
-        if let ejected = outcome.ejectSucceeded { return status + ejectionMessage(ejected) }
+        let status = finalized ? L10n.tr("progress.finalized_note") : ""
+        let sep = status.isEmpty || L10n.isChineseLocale || L10n.activeLanguage == "ja" ? "" : " "
+        if let ejected = outcome.ejectSucceeded { return status + sep + ejectionMessage(ejected) }
         if outcome.remountAttempted && !outcome.remountSucceeded {
-            return status + "访达暂时打不开光盘，请稍后刷新，不要重复写入。"
+            return status + sep + L10n.tr("progress.remount_failed_note")
         }
-        return finalized ? status : "正在重新读取光盘，请稍候。"
+        return finalized ? status : L10n.tr("progress.reloading_disc")
     }
 
     static func repairMessage(_ outcome: DiscRevivalOutcome) -> String {
-        let status = "光盘目录已更新。请打开重要文件，检查内容是否完整。"
+        let status = L10n.tr("progress.repair_ok_msg")
+        let sep = L10n.isChineseLocale || L10n.activeLanguage == "ja" ? "" : " "
         if let ejected = outcome.ejectSucceeded {
-            return ejected ? "光盘已弹出。请重新放入光盘，检查重要文件是否完整。" : status + ejectionMessage(false)
+            return ejected ? L10n.tr("progress.repair_ejected_msg") : status + sep + ejectionMessage(false)
         }
-        return outcome.warningMessage ?? status
+        if let raw = outcome.warningMessage {
+            let hasCJK = raw.unicodeScalars.contains { (0x4E00...0x9FFF).contains($0.value) }
+            if !hasCJK || L10n.activeLanguage == "zh-Hans" { return raw }
+        }
+        return status
     }
 
     func executeBurnStagedItems(boundTarget: ConfirmedBurnTarget, intendedTestBurn: Bool) {
@@ -3073,12 +3108,12 @@ final class AppState {
             : (drive.media.isErasable ? .burnRewritable : .burnWriteOnce)
 
         let phaseTitle = intendedTestBurn
-            ? "准备模拟刻录"
-            : (isLiveUDFSync ? "准备保存" : (isAppend ? "准备添加文件" : "准备刻录"))
+            ? L10n.tr("progress.burn.prepare_test")
+            : (isLiveUDFSync ? L10n.tr("progress.burn.prepare_save") : (isAppend ? L10n.tr("progress.burn.prepare_append") : L10n.tr("progress.burn.prepare")))
         let (opID, cancelHandle) = beginOperation(
             kind: kind,
             phase: phaseTitle,
-            message: intendedTestBurn ? "只做测试，不会写入光盘。" : "正在准备文件…"
+            message: intendedTestBurn ? L10n.tr("progress.burn.msg_test") : L10n.tr("progress.burn.msg_prepare")
         )
 
         Task {
@@ -3119,15 +3154,15 @@ final class AppState {
                     for (old, new) in movesToApply where pendingMoves[old] == new { pendingMoves[old] = nil }
                 }
                 let completionPhase = intendedTestBurn
-                    ? "模拟刻录完成"
-                    : (isLiveUDFSync ? "已保存到光盘" : (isAppend ? "文件已添加" : "刻录完成"))
+                    ? L10n.tr("progress.burn.done_test")
+                    : (isLiveUDFSync ? L10n.tr("progress.burn.done_save") : (isAppend ? L10n.tr("progress.burn.done_append") : L10n.tr("progress.burn.done")))
                 let completionMessage: String
                 if intendedTestBurn {
-                    completionMessage = "测试通过，未写入光盘。取消勾选“模拟刻录”后即可正式刻录。"
+                    completionMessage = L10n.tr("progress.burn.done_test_msg")
                 } else if isLiveUDFSync {
                     completionMessage = Self.savedMessage(liveOutcome, finalized: config.finalizeDisc)
                 } else {
-                    completionMessage = "文件已写入光盘。"
+                    completionMessage = L10n.tr("progress.burn.done_msg")
                 }
                 finishOperation(
                     for: opID,
@@ -3165,23 +3200,23 @@ final class AppState {
 
     func formatLiveUDFBlockingReason(for drive: DriveInfo?, includeStagedFiles: Bool) -> String? {
         guard let drive, drive.media.supportsRewritableLiveUDFFormat else {
-            return "请放入支持 U 盘模式的可擦写光盘。"
+            return L10n.tr("block.format_unsupported")
         }
         if (drive.media.registryEntryID ?? 0) == 0 {
-            return "无法确认这张可擦写光盘的身份。请等待光驱稳定后重新检测。"
+            return L10n.tr("block.format_unidentified")
         }
         if !drive.media.isBlank {
             if probeTracker.isInFlight(driveID: drive.id) || !drive.media.deepProbeCompleted {
-                return "正在检查光盘…"
+                return L10n.tr("block.format_probing")
             }
             if drive.media.latestSessionReadFailed || drive.media.recoveryInfo != nil {
-                return "无法读全盘内文件。为保护原有数据，暂时不能初始化。"
+                return L10n.tr("block.format_incomplete_read")
             }
         }
         guard includeStagedFiles else { return nil }
         if let stagingSizeIssue { return stagingSizeIssue }
         if !missingSourceIDs.isEmpty {
-            return "找不到 \(missingSourceIDs.count) 个文件，请从列表移除后重新添加。"
+            return L10n.fmt("block.missing_sources_format", Int64(missingSourceIDs.count))
         }
         let capacityBytes = max(
             drive.media.totalCapacityBytes,
@@ -3196,7 +3231,7 @@ final class AppState {
                 isMultiSession: false
             )
             if summary.exceedsCapacity {
-                return "待写入文件超出光盘容量约 \(ByteFormatting.string(from: summary.excessBytes))"
+                return L10n.fmt("block.format_exceeds_format", ByteFormatting.string(from: summary.excessBytes))
             }
         }
         return nil
@@ -3217,8 +3252,8 @@ final class AppState {
 
         let (opID, cancelHandle) = beginOperation(
             kind: .burnRewritable,
-            phase: "准备初始化光盘",
-            message: "正在检查光盘和文件…",
+            phase: L10n.tr("progress.format.prepare"),
+            message: L10n.tr("progress.format.msg_prepare"),
             canCancel: true
         )
 
@@ -3237,16 +3272,16 @@ final class AppState {
                 }
                 let doneMessage: String
                 if outcome.remountAttempted && !outcome.remountSucceeded {
-                    doneMessage = "光盘已初始化。访达暂时打不开光盘，请稍后刷新，不要再次初始化。"
+                    doneMessage = L10n.tr("progress.format.done_remount_fail")
                 } else if drive.media.isCDRW {
-                    doneMessage = "CD-RW 已初始化并读回核对。刷新后可查看访达是否允许修改。"
+                    doneMessage = L10n.tr("progress.format.done_cdrw")
                 } else {
-                    doneMessage = "光盘已设为 U 盘模式，可以直接添加或删除文件。"
+                    doneMessage = L10n.tr("progress.format.done_usb")
                 }
                 finishOperation(
                     for: opID,
                     update: OperationUpdate(
-                        phase: "初始化完成",
+                        phase: L10n.tr("progress.format.done_phase"),
                         fractionCompleted: 1.0,
                         message: doneMessage,
                         isFinished: true,
@@ -3264,16 +3299,16 @@ final class AppState {
         guard !hasModalSheetOpen, stagingSizeIssue == nil else { return }
         let itemsToExport = effectiveStagedItems
         guard !itemsToExport.isEmpty else {
-            showInfoAlert(title: "没有可导出的有效文件", message: "请先添加至少一个有效文件或文件夹。")
+            showInfoAlert(title: L10n.tr("alert.no_valid_export.title"), message: L10n.tr("alert.no_valid_export.message"))
             return
         }
         guard missingSourceIDs.isEmpty else {
-            showInfoAlert(title: "部分源文件不可用", message: "列表中有文件已被移动或删除，请先移出后再导出。")
+            showInfoAlert(title: L10n.tr("alert.missing_source_export.title"), message: L10n.tr("alert.missing_source_export.message"))
             return
         }
 
         let panel = NSSavePanel()
-        panel.title = "保存为 ISO 镜像"
+        panel.title = L10n.tr("panel.save_iso.title")
         let defaultName = StagingPlanner.sanitizeVolumeName(imageVolumeName)
         panel.nameFieldStringValue = "\(defaultName).iso"
         panel.allowedContentTypes = [UTType(filenameExtension: "iso") ?? .data]
@@ -3287,8 +3322,8 @@ final class AppState {
         )
         let (opID, cancelHandle) = beginOperation(
             kind: .buildISO,
-            phase: "正在制作 ISO",
-            message: "正在整理要打包的文件…"
+            phase: L10n.tr("progress.iso.building"),
+            message: L10n.tr("progress.iso.organizing")
         )
 
         Task {
@@ -3306,9 +3341,9 @@ final class AppState {
                 finishOperation(
                     for: opID,
                     update: OperationUpdate(
-                        phase: "ISO 镜像已生成",
+                        phase: L10n.tr("progress.iso.done_phase"),
                         fractionCompleted: 1.0,
-                        message: "已保存为“\(destinationURL.lastPathComponent)”。",
+                        message: L10n.fmt("progress.iso.done_msg_format", destinationURL.lastPathComponent),
                         isFinished: true,
                         canCancel: false,
                         outputURL: destinationURL
@@ -3324,7 +3359,7 @@ final class AppState {
     func pickImageFileToBurn() {
         guard !hasModalSheetOpen else { return }
         let panel = NSOpenPanel()
-        panel.title = "选择要刻录的光盘镜像"
+        panel.title = L10n.tr("panel.pick_image.title")
         panel.canChooseFiles = true
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
@@ -3348,10 +3383,12 @@ final class AppState {
             do {
                 let (version, analysis, bytes) = try await Task.detached(priority: .userInitiated) {
                     let version = try SourceFileVersion(source: url)
-                    guard version.size > 0 else { throw BurnEngineError.burnFailed("所选镜像为空。") }
+                    guard version.size > 0 else {
+                        throw LocalizedUserError(title: L10n.tr("error.burn_failed.title"), message: L10n.tr("error.image_empty"))
+                    }
                     let format = OpticalFormatInspector.inspect(url: url)
                     guard let bytes = BurnEngine.estimateImageBurnBytes(for: url) else {
-                        throw BurnEngineError.burnFailed("无法确认镜像所需空间。请检查文件格式与内容。")
+                        throw LocalizedUserError(title: L10n.tr("error.burn_failed.title"), message: L10n.tr("error.image_size_unknown"))
                     }
                     guard try SourceFileVersion(source: url) == version else {
                         throw BurnEngineError.sourceChanged(url.lastPathComponent)
@@ -3404,8 +3441,8 @@ final class AppState {
             : (drive.media.isErasable ? .burnRewritable : .burnWriteOnce)
         let (opID, cancelHandle) = beginOperation(
             kind: kind,
-            phase: intendedTestBurn ? "准备模拟刻录" : "准备刻录镜像",
-            message: intendedTestBurn ? "正在模拟测试「\(imageURL.lastPathComponent)」…" : "正在准备刻录「\(imageURL.lastPathComponent)」…"
+            phase: intendedTestBurn ? L10n.tr("progress.burn.prepare_test") : L10n.tr("progress.image_burn.prepare"),
+            message: intendedTestBurn ? L10n.fmt("progress.image_burn.msg_test_format", imageURL.lastPathComponent) : L10n.fmt("progress.image_burn.msg_burn_format", imageURL.lastPathComponent)
         )
 
         Task {
@@ -3427,11 +3464,11 @@ final class AppState {
                 finishOperation(
                     for: opID,
                     update: OperationUpdate(
-                        phase: intendedTestBurn ? "模拟刻录完成" : "镜像刻录完成",
+                        phase: intendedTestBurn ? L10n.tr("progress.burn.done_test") : L10n.tr("progress.image_burn.done_phase"),
                         fractionCompleted: 1.0,
                         message: intendedTestBurn
-                            ? "测试通过，未写入光盘。"
-                            : "「\(imageURL.lastPathComponent)」已完整刻录到光盘。",
+                            ? L10n.tr("progress.image_burn.done_test_msg")
+                            : L10n.fmt("progress.image_burn.done_msg_format", imageURL.lastPathComponent),
                         isFinished: true,
                         canCancel: false
                     ),
@@ -3447,15 +3484,15 @@ final class AppState {
         guard !hasModalSheetOpen, let drive = selectedDrive else { return }
         guard canReadCurrentDiscFiles else {
             if drive.media.latestSessionReadFailed {
-                showInfoAlert(title: "暂时无法备份", message: "无法读全盘内文件。请刷新光驱后再试。")
+                showInfoAlert(title: L10n.tr("alert.backup_incomplete.title"), message: L10n.tr("alert.backup_incomplete.message"))
             } else {
-                showInfoAlert(title: "光盘尚未就绪", message: "暂时无法读取光盘，请稍后刷新光驱。")
+                showInfoAlert(title: L10n.tr("alert.disc_not_ready.title"), message: L10n.tr("alert.disc_not_ready.message"))
             }
             return
         }
 
         let panel = NSSavePanel()
-        panel.title = "备份光盘为 ISO 镜像"
+        panel.title = L10n.tr("panel.backup_iso.title")
         let baseName = StagingPlanner.sanitizeVolumeName(drive.media.bestDisplayVolumeName ?? BurnConfiguration.defaultDateVolumeName())
         panel.nameFieldStringValue = "\(baseName).iso"
         panel.allowedContentTypes = [UTType(filenameExtension: "iso") ?? .data]
@@ -3464,15 +3501,15 @@ final class AppState {
         let ignoreJunk = ignoreMacOSMetadata
         let backupMsg: String
         if drive.media.recoveryInfo != nil {
-            backupMsg = "正在备份较早版本中可读取的文件…"
+            backupMsg = L10n.tr("progress.backup.msg_earlier")
         } else if drive.media.usesRawSessionReader {
-            backupMsg = "正在读取盘内文件…"
+            backupMsg = L10n.tr("progress.backup.msg_raw")
         } else {
-            backupMsg = "正在读取光盘文件…"
+            backupMsg = L10n.tr("progress.backup.msg_default")
         }
         let (opID, cancelHandle) = beginOperation(
             kind: .backupISO,
-            phase: "正在备份光盘",
+            phase: L10n.tr("progress.backup.phase"),
             message: backupMsg
         )
 
@@ -3491,9 +3528,9 @@ final class AppState {
                 finishOperation(
                     for: opID,
                     update: OperationUpdate(
-                        phase: "光盘备份完成",
+                        phase: L10n.tr("progress.backup.done_phase"),
                         fractionCompleted: 1.0,
-                        message: "已保存为「\(destinationURL.lastPathComponent)」。",
+                        message: L10n.fmt("progress.iso.done_msg_format", destinationURL.lastPathComponent),
                         isFinished: true,
                         canCancel: false,
                         outputURL: destinationURL
@@ -3541,8 +3578,8 @@ final class AppState {
 
         let (opID, cancelHandle) = beginOperation(
             kind: .erase,
-            phase: complete ? "正在完全擦除" : "正在快速擦除",
-            message: "正在清空可擦写光盘，请勿拔出光驱…",
+            phase: complete ? L10n.tr("progress.erase.complete_phase") : L10n.tr("progress.erase.quick_phase"),
+            message: L10n.tr("progress.erase.msg"),
             canCancel: false
         )
 
@@ -3560,9 +3597,9 @@ final class AppState {
                 finishOperation(
                     for: opID,
                     update: OperationUpdate(
-                        phase: "擦除完成",
+                        phase: L10n.tr("progress.erase.done_phase"),
                         fractionCompleted: 1.0,
-                        message: "光盘已清空，可以重新刻录文件。",
+                        message: L10n.tr("progress.erase.done_msg"),
                         isFinished: true,
                         canCancel: false
                     ),
@@ -3661,8 +3698,8 @@ final class AppState {
                 return
             }
             self.failOperation(for: id, error: preparing
-                ? BurnEngineError.operationTimedOut("已停止准备，未提交写入或擦除。请等待光驱恢复。")
-                : BurnEngineError.commandFailed("已请求停止，系统仍在结束文件操作。请等待设备响应后再试，并核对目标文件。"))
+                ? BurnEngineError.operationTimedOut(L10n.tr("error.prep_stopped_timeout"))
+                : LocalizedUserError(title: L10n.tr("error.command_failed.title"), message: L10n.tr("error.stop_pending_file")))
         }
     }
 
@@ -3724,8 +3761,8 @@ final class AppState {
         let info = error is CancellationError ? BurnEngineError.cancelled.presentableInfo : BurnEngineError.presentable(from: error)
         let interrupted = failure.interrupted
         activeOperation = OperationUpdate(
-            phase: interrupted ? "操作中断，结果尚未确认" : info.title,
-            message: interrupted ? "请保留原文件并保持光驱供电。等重新读盘后核对内容，先不要重复操作。" : info.message,
+            phase: interrupted ? L10n.tr("progress.revive.done_uncertain") : info.title,
+            message: interrupted ? L10n.tr("progress.interrupted_msg") : info.message,
             isFinished: true,
             isError: true,
             canCancel: false,
@@ -3809,7 +3846,7 @@ final class AppState {
     func copyXorrisoInstallCommand() {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString("brew install xorriso", forType: .string)
-        showToast("已拷贝安装命令")
+        showToast(L10n.tr("toast.copied_install_cmd"))
     }
 
     @discardableResult
@@ -3817,53 +3854,55 @@ final class AppState {
         let report = diagnosticsReport()
         NSPasteboard.general.clearContents()
         let copied = NSPasteboard.general.setString(report, forType: .string)
-        if !isOperationSheetPresented { showToast(copied ? "已拷贝诊断信息到剪贴板" : "拷贝失败，请重试。") }
+        if !isOperationSheetPresented { showToast(copied ? L10n.tr("toast.copied_diagnostics_ok") : L10n.tr("toast.copied_diagnostics_fail")) }
         return copied
     }
 
     func diagnosticsReport() -> String {
         var lines: [String] = []
-        lines.append("DiscDeck 诊断信息 (\(ISO8601DateFormatter().string(from: Date())))")
+        lines.append("DiscDeck Diagnostics (\(ISO8601DateFormatter().string(from: Date())))")
         if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String {
             let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "-"
-            lines.append("DiscDeck \(version) (\(build))")
+            lines.append("DiscDeck \(version) (\(build)) · Locale: \(L10n.activeLanguage)")
+        } else {
+            lines.append("Locale: \(L10n.activeLanguage)")
         }
         lines.append("macOS \(ProcessInfo.processInfo.operatingSystemVersionString)")
         if let update = activeOperation, update.isFinished && update.isError {
-            lines.append("最近的结果 \(update.phase)")
+            lines.append("Last Result: \(update.phase)")
         }
         if !recentEvents.isEmpty {
-            lines.append("最近的操作与异常（UTC）")
+            lines.append("Recent Events (UTC):")
             lines += recentEvents
         }
-        let liveStatusText = isLiveUDFVATWritable ? "可整理文件，保存后生效" : liveDiscState.statusLabel
-        lines.append("当前状态: \(liveDiscState.rawValue) (\(liveStatusText))")
-        lines.append("光驱数量: \(drives.count)")
+        let liveStatusText = isLiveUDFVATWritable ? L10n.tr("disc_state.vat.writable") : liveDiscState.statusLabel
+        lines.append("State: \(liveDiscState.rawValue) (\(liveStatusText))")
+        lines.append("Drives: \(drives.count)")
         for drive in drives {
-            lines.append("--- 光驱: \(drive.name) ---")
-            lines.append("  型号/固件: \(drive.vendor ?? "-") \(drive.product ?? "-") / \(drive.firmwareRevision ?? "-")")
-            lines.append("  接口/来源: \(drive.interconnect ?? "-") / \(drive.source)")
-            lines.append("  支持写入: \(drive.capabilities.canWrite ? "是" : "否") (\(drive.capabilities.supportedMediaTags.joined(separator: ", ")))")
+            lines.append("--- Drive: \(drive.name) ---")
+            lines.append("  Model/Firmware: \(drive.vendor ?? "-") \(drive.product ?? "-") / \(drive.firmwareRevision ?? "-")")
+            lines.append("  Interconnect/Source: \(drive.interconnect ?? "-") / \(drive.source)")
+            lines.append("  Can Write: \(drive.capabilities.canWrite ? "yes" : "no") (\(drive.capabilities.supportedMediaTags.joined(separator: ", ")))")
             if !drive.burnSpeedOptions.isEmpty {
-                lines.append("  支持倍速: \(drive.burnSpeedOptions.map(\.label).joined(separator: ", "))")
+                lines.append("  Supported Speeds: \(drive.burnSpeedOptions.map(\.label).joined(separator: ", "))")
             }
-            lines.append("  当前盘支持硬件模拟测试: \(drive.supportsHardwareTestWriteForCurrentMedia ? "是" : "否")")
+            lines.append("  Hardware Test Write: \(drive.supportsHardwareTestWriteForCurrentMedia ? "yes" : "no")")
             let m = drive.media
-            lines.append("  盘片状态: \(m.state.rawValue), 类型=\(m.mediaType ?? "-"), blank=\(m.isBlank), appendable=\(m.isAppendable), erasable=\(m.isErasable), overwritable=\(m.isOverwritable)")
-            lines.append("  区段/轨道: \(m.sessionCount) / \(m.trackCount), 已用=\(ByteFormatting.string(from: m.usedBytes)), 可用=\(ByteFormatting.string(from: m.availableWritableBytes))")
-            lines.append("  设备节点: \(m.bsdName ?? "-"), 挂载路径=\(m.volumePath ?? "-"), 卷标=\(m.bestDisplayVolumeName ?? "-"), 只读=\(m.volumeIsReadOnly.map(String.init) ?? "-")")
+            lines.append("  Media: \(m.state.rawValue), type=\(m.mediaType ?? "-"), blank=\(m.isBlank), appendable=\(m.isAppendable), erasable=\(m.isErasable), overwritable=\(m.isOverwritable)")
+            lines.append("  Sessions/Tracks: \(m.sessionCount) / \(m.trackCount), used=\(ByteFormatting.string(from: m.usedBytes)), available=\(ByteFormatting.string(from: m.availableWritableBytes))")
+            lines.append("  Device: \(m.bsdName ?? "-"), mount=\(m.volumePath ?? "-"), label=\(m.bestDisplayVolumeName ?? "-"), readOnly=\(m.volumeIsReadOnly.map(String.init) ?? "-")")
             if let recovery = m.recoveryInfo {
-                lines.append("  受损区段恢复: 已回溯到第 \(recovery.baseline.recoveredSessionNumber) 区段 (startLBA=\(recovery.baseline.recoveredSessionStartLBA), fs=\(recovery.filesystemKind.rawValue), entries=\(recovery.recoveredEntryCount), strategy=\(recovery.strategy))")
+                lines.append("  Session Recovery: session=\(recovery.baseline.recoveredSessionNumber) (startLBA=\(recovery.baseline.recoveredSessionStartLBA), fs=\(recovery.filesystemKind.rawValue), entries=\(recovery.recoveredEntryCount), strategy=\(recovery.strategy))")
                 for skipped in recovery.skippedSessions {
-                    lines.append("    跳过区段 S\(skipped.sessionNumber) (Tracks \(skipped.trackNumbers)): LBA \(skipped.startLBA)..\(skipped.endLBA) [\(skipped.evidence.rawValue)] \(skipped.detail)")
+                    lines.append("    Skipped S\(skipped.sessionNumber) (Tracks \(skipped.trackNumbers)): LBA \(skipped.startLBA)..\(skipped.endLBA) [\(skipped.evidence.rawValue)] \(skipped.detail)")
                 }
             } else if m.latestSessionReadFailed {
-                lines.append("  最新区段直读: 失败（未找到可恢复的历史区段，需刷新重试）")
+                lines.append("  Raw Session Read: failed (no recoverable earlier session)")
             } else if m.usesRawSessionReader {
-                lines.append("  最新区段直读: 已启用（startLBA=\(m.latestSessionStartLBA), 文件项=\(m.rawSessionEntryTotalCount ?? m.existingFiles.count), 访达仅挂旧区段=\(m.finderMountedOlderSession)）")
+                lines.append("  Raw Session Read: enabled (startLBA=\(m.latestSessionStartLBA), entries=\(m.rawSessionEntryTotalCount ?? m.existingFiles.count), finderMountedOlderSession=\(m.finderMountedOlderSession))")
             }
             if let analysis = m.formatAnalysis {
-                lines.append("  文件系统: \(analysis.detectedFormatTags.joined(separator: " + "))")
+                lines.append("  Filesystem: \(analysis.detectedFormatTags.joined(separator: " + "))")
             }
             if !m.tracks.isEmpty {
                 for t in m.tracks {
@@ -3871,18 +3910,18 @@ final class AppState {
                 }
             }
         }
-        lines.append("工具链: hdiutil=\(snapshot.toolchain.hdiutilPath ?? "无"), drutil=\(snapshot.toolchain.drutilPath ?? "无"), xorriso=\(snapshot.toolchain.xorrisoPath ?? "无")")
+        lines.append("Toolchain: hdiutil=\(snapshot.toolchain.hdiutilPath ?? "none"), drutil=\(snapshot.toolchain.drutilPath ?? "none"), xorriso=\(snapshot.toolchain.xorrisoPath ?? "none")")
         if let ver = snapshot.toolchain.xorrisoVersion {
-            lines.append("xorriso 版本: \(ver)")
+            lines.append("xorriso Version: \(ver)")
         }
         if !snapshot.usbDevices.isEmpty {
-            lines.append("USB 设备:")
+            lines.append("USB Devices:")
             for usb in snapshot.usbDevices {
                 lines.append("  - \(usb.name) [\(usb.vendorProductID ?? "-")] \(usb.modeLabel)")
             }
         }
         if !snapshot.warnings.isEmpty {
-            lines.append("系统警告:")
+            lines.append("System Warnings:")
             for w in snapshot.warnings {
                 lines.append("  - \(w)")
             }

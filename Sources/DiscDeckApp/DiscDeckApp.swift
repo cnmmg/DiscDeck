@@ -17,7 +17,7 @@ enum DiscDeckEntry {
                 return
             }
         } catch let usage as CLIUsageError {
-            fputs("DiscDeck error: \(usage.errorDescription ?? "参数错误")\n", stderr)
+            fputs("DiscDeck error: \(usage.errorDescription ?? L10n.tr("cli.error_default"))\n", stderr)
             Darwin.exit(1)
         } catch {
             let info = BurnEngineError.presentable(from: error)
@@ -48,7 +48,7 @@ enum DiscDeckEntry {
             return true
         }
         if action == "--inspect-iso" {
-            let url = try parsePositionalPathArg(args, at: 1, usage: "用法：DiscDeck --inspect-iso <镜像路径>")
+            let url = try parsePositionalPathArg(args, at: 1, usage: L10n.tr("cli.usage.inspect_iso"))
             let analysis = OpticalFormatInspector.inspect(url: url)
             let encoder = JSONEncoder()
             encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
@@ -65,7 +65,7 @@ enum DiscDeckEntry {
             return true
         }
         if action == "--udf-inspect" {
-            let url = try parsePositionalPathArg(args, at: 1, usage: "用法：DiscDeck --udf-inspect <镜像或设备路径> [--session <LBA>] [--lra <LBA>]")
+            let url = try parsePositionalPathArg(args, at: 1, usage: L10n.tr("cli.usage.udf_inspect"))
             let sess = try parseValidatedLBAArg(args, flag: "--session") ?? 0
             let lra = try parseValidatedLBAArg(args, flag: "--lra")
             let listing = try UDFSessionReader.listEntries(url: url, sessionStartLBA: sess, lastRecordedLBA: lra)
@@ -82,11 +82,11 @@ enum DiscDeckEntry {
             return true
         }
         if action == "--udf-init" {
-            let outURL = try parsePositionalPathArg(args, at: 1, usage: "用法：DiscDeck --udf-init <输出镜像路径> [--name <卷标>] [--blocks <扇区数>]")
+            let outURL = try parsePositionalPathArg(args, at: 1, usage: L10n.tr("cli.usage.udf_init"))
             let name = try parseOptionalStringArg(args, flag: "--name") ?? "DISCDECK_UDF"
             let requested = try parseValidatedLBAArg(args, flag: "--blocks") ?? 4096
             guard let blocks = UInt32(exactly: requested), blocks > 0 else {
-                throw CLIUsageError("请为 --blocks 指定有效的正整数。")
+                throw CLIUsageError(L10n.tr("cli.error.invalid_blocks"))
             }
             let overwrite = args.contains("--overwrite")
             let sparable = args.contains("--sparable")
@@ -106,14 +106,14 @@ enum DiscDeckEntry {
             return true
         }
         if action == "--udf-append" {
-            let usage = "用法：DiscDeck --udf-append <输入镜像路径> <输出镜像路径> --nwa <LBA> [--prev-session <LBA>] [--prev-lra <LBA>] [--pinned-vat-lba <LBA>]"
+            let usage = L10n.tr("cli.usage.udf_append")
             let prevURL = try parsePositionalPathArg(args, at: 1, usage: usage)
             let outURL = try parsePositionalPathArg(args, at: 2, usage: usage)
             if prevURL.resolvingSymlinksInPath().standardizedFileURL == outURL.resolvingSymlinksInPath().standardizedFileURL {
-                throw CLIUsageError("--udf-append 输入镜像与输出路径不能相同，请指定独立的输出文件。")
+                throw CLIUsageError(L10n.tr("cli.error.same_io_path"))
             }
             guard let nwa = try parseValidatedLBAArg(args, flag: "--nwa") else {
-                throw CLIUsageError("--udf-append 需要指定有效的 --nwa <LBA>")
+                throw CLIUsageError(L10n.tr("cli.error.missing_nwa"))
             }
             let prevSess = try parseValidatedLBAArg(args, flag: "--prev-session") ?? 0
             let prevLRA = try parseValidatedLBAArg(args, flag: "--prev-lra")
@@ -135,7 +135,7 @@ enum DiscDeckEntry {
                 )
             } else {
                 if pinnedVAT != nil && ((expectedICBHash == nil) != (expectedPayloadHash == nil)) {
-                    throw CLIUsageError("--vat-icb-sha256 与 --vat-payload-sha256 必须同时指定，或均省略由离线镜像单点校验自动计算。")
+                    throw CLIUsageError(L10n.tr("cli.error.vat_hash_pair"))
                 }
                 res = try UDFLiveSessionBuilder.buildIncrementalVATSession(
                     previousDiscURL: prevURL,
@@ -171,7 +171,7 @@ enum DiscDeckEntry {
     private static func parseOptionalStringArg(_ args: [String], flag: String) throws -> String? {
         guard let idx = args.firstIndex(of: flag) else { return nil }
         guard idx + 1 < args.count, !args[idx + 1].isEmpty, !args[idx + 1].hasPrefix("--") else {
-            throw CLIUsageError("参数 \(flag) 缺少有效字符串值。")
+            throw CLIUsageError(L10n.fmt("cli.error.missing_string_value_format", flag))
         }
         return args[idx + 1]
     }
@@ -179,10 +179,10 @@ enum DiscDeckEntry {
     private static func parseValidatedLBAArg(_ args: [String], flag: String) throws -> UInt64? {
         guard let idx = args.firstIndex(of: flag) else { return nil }
         guard idx + 1 < args.count, let value = UInt64(args[idx + 1]) else {
-            throw CLIUsageError("参数 \(flag) 缺少有效非负整数值。")
+            throw CLIUsageError(L10n.fmt("cli.error.missing_int_value_format", flag))
         }
         guard value <= UInt64(UInt32.max) - 512 else {
-            throw CLIUsageError("参数 \(flag) 数值超出 32 位 UDF LBA 安全范围：\(value)")
+            throw CLIUsageError(L10n.fmt("cli.error.lba_range_format", flag, value))
         }
         return value
     }
@@ -203,7 +203,7 @@ enum DiscDeckEntry {
             paths = 2
             values = ["--nwa", "--prev-session", "--prev-lra", "--pinned-vat-lba", "--vat-icb-sha256", "--vat-payload-sha256"]
             switches = ["--no-session-header"]
-        default: throw CLIUsageError("未识别的操作 \(action)。")
+        default: throw CLIUsageError(L10n.fmt("cli.error.unknown_action_format", action))
         }
         let buildsImage = action == "--udf-init" || action == "--udf-append"
         var mutations: [UDFLiveMutation] = []
@@ -213,13 +213,13 @@ enum DiscDeckEntry {
             let flag = args[i]
             let operation = buildsImage && operations.contains(flag)
             guard operation || values.contains(flag) || switches.contains(flag) else {
-                throw CLIUsageError("\(action) 不支持参数 \(flag)。")
+                throw CLIUsageError(L10n.fmt("cli.error.unsupported_flag_format", action, flag))
             }
-            guard operation || seen.insert(flag).inserted else { throw CLIUsageError("参数 \(flag) 重复。") }
+            guard operation || seen.insert(flag).inserted else { throw CLIUsageError(L10n.fmt("cli.error.duplicate_flag_format", flag)) }
             i += 1
             if switches.contains(flag) { continue }
             guard i < args.count, !args[i].isEmpty, !args[i].hasPrefix("--") else {
-                throw CLIUsageError("参数 \(flag) 缺少值。")
+                throw CLIUsageError(L10n.fmt("cli.error.missing_value_format", flag))
             }
             let value = args[i]
             i += 1
@@ -227,13 +227,13 @@ enum DiscDeckEntry {
             case "--add", "--rename":
                 let pair = value.split(separator: "=", maxSplits: 1, omittingEmptySubsequences: false).map(String.init)
                 guard pair.count == 2, !pair[0].isEmpty, !pair[1].isEmpty else {
-                    throw CLIUsageError("请使用 --add 盘内路径=源文件路径 或 --rename 原路径=新路径。")
+                    throw CLIUsageError(L10n.tr("cli.error.add_rename_syntax"))
                 }
                 if flag == "--add" {
                     let source = URL(fileURLWithPath: pair[1])
                     let output = URL(fileURLWithPath: args[paths])
                     guard source.resolvingSymlinksInPath().standardizedFileURL != output.resolvingSymlinksInPath().standardizedFileURL else {
-                        throw CLIUsageError("输出文件不能同时作为待添加的源文件。")
+                        throw CLIUsageError(L10n.tr("cli.error.output_as_source"))
                     }
                     mutations.append(.addOrReplaceFile(relativePath: pair[0], sourceURL: source))
                 } else {
@@ -246,10 +246,10 @@ enum DiscDeckEntry {
             }
         }
         if seen.contains("--sparable") && !seen.contains("--overwrite") {
-            throw CLIUsageError("--sparable 需要与 --overwrite 一起使用。")
+            throw CLIUsageError(L10n.tr("cli.error.sparable_needs_overwrite"))
         }
         if (seen.contains("--vat-icb-sha256") || seen.contains("--vat-payload-sha256")) && !seen.contains("--pinned-vat-lba") {
-            throw CLIUsageError("指定 VAT 校验值时还须指定 --pinned-vat-lba。")
+            throw CLIUsageError(L10n.tr("cli.error.vat_hash_needs_pin"))
         }
         return mutations
     }
@@ -271,10 +271,12 @@ final class AppLifecycleDelegate: NSObject, NSApplicationDelegate {
 
         let alert = NSAlert()
         alert.alertStyle = .warning
-        alert.messageText = state.activeOperationKind == .checkAndEject ? "正在保存并核对光盘" : "光盘正在写入或擦除"
-        alert.informativeText = "现在退出可能损坏光盘。如果光驱没有响应，可以强制退出。"
-        alert.addButton(withTitle: "继续等待")
-        let forceBtn = alert.addButton(withTitle: "强制退出")
+        alert.messageText = state.activeOperationKind == .checkAndEject
+            ? L10n.tr("quit.check_and_eject.title")
+            : L10n.tr("quit.busy.title")
+        alert.informativeText = L10n.tr("quit.busy.message")
+        alert.addButton(withTitle: L10n.tr("quit.continue_waiting"))
+        let forceBtn = alert.addButton(withTitle: L10n.tr("quit.force_quit"))
         forceBtn.hasDestructiveAction = true
 
         // Only register async termination completion inside the `.terminateLater` sheet path!
@@ -346,7 +348,7 @@ struct DiscDeckMainApp: App {
         .windowResizability(.contentMinSize)
         .commands {
             CommandGroup(replacing: .newItem) {
-                Button(state.canEditMountedFiles ? "写入文件…" : "添加文件或文件夹…") {
+                Button(state.canEditMountedFiles ? L10n.tr("menu.write_files") : L10n.tr("menu.add_files_or_folders")) {
                     state.pickFilesToStage()
                 }
                 .keyboardShortcut("o")
@@ -354,13 +356,13 @@ struct DiscDeckMainApp: App {
 
                 Divider()
 
-                Button("制作 ISO 镜像…") {
+                Button(L10n.tr("menu.make_iso")) {
                     state.enterISOBuilderMode()
                 }
                 .keyboardShortcut("n", modifiers: [.command, .shift])
                 .disabled(state.hasModalSheetOpen || state.isISOBuilderMode)
 
-                Button("刻录镜像文件…") {
+                Button(L10n.tr("menu.burn_image")) {
                     state.pickImageFileToBurn()
                 }
                 .keyboardShortcut("b", modifiers: [.command, .shift])
@@ -378,23 +380,23 @@ struct DiscDeckMainApp: App {
             CommandGroup(after: .pasteboard) {
                 Divider()
 
-                Button("拷贝所选项目") {
+                Button(L10n.tr("menu.copy_selected")) {
                     _ = state.copyCurrentSelectionToClipboard()
                 }
                 .disabled(!state.canCopySelection)
 
-                Button("粘贴文件") {
+                Button(L10n.tr("menu.paste_files")) {
                     _ = state.pasteFilesFromClipboardIfAppropriate()
                 }
                 .disabled(!state.canAddFiles)
 
-                Button("导出所选文件…") {
+                Button(L10n.tr("menu.export_selected")) {
                     state.exportSelectedDiscEntries()
                 }
                 .disabled(!state.showingDiscFiles || state.selectedDiscEntries.isEmpty || !state.canReadCurrentDiscFiles || state.hasModalSheetOpen)
 
                 if state.showingDiscFiles && state.workspaceDrive?.canDeleteMountedFiles == true {
-                    Button("从光盘删除…") {
+                    Button(L10n.tr("menu.delete_from_disc")) {
                         state.requestMountedDeletion(state.selectedDiscEntries)
                     }
                     .keyboardShortcut(.delete, modifiers: .command)
@@ -402,7 +404,7 @@ struct DiscDeckMainApp: App {
                 }
 
                 if state.showingDiscFiles && !state.discBrowsePathComponents.isEmpty {
-                    Button("返回上一级文件夹") {
+                    Button(L10n.tr("menu.parent_folder")) {
                         _ = state.navigateDiscUp()
                     }
                     .keyboardShortcut(.upArrow, modifiers: .command)
@@ -410,19 +412,19 @@ struct DiscDeckMainApp: App {
             }
 
             CommandGroup(replacing: .help) {
-                Button("刻录与排障指南…") { state.openUserGuide() }
+                Button(L10n.tr("menu.guide")) { state.openUserGuide() }
                     .keyboardShortcut("?", modifiers: [.command])
                     .disabled(state.hasModalSheetOpen)
             }
 
             CommandGroup(after: .toolbar) {
-                Button("重新检测光驱") {
+                Button(L10n.tr("menu.redetect_drives")) {
                     Task { await state.refreshHardware(bypassCache: true) }
                 }
                 .keyboardShortcut("r")
                 .disabled(!state.canRetryDetection)
 
-                Button("技术详情…") {
+                Button(L10n.tr("menu.technical_details")) {
                     state.openTechnicalDetails()
                 }
                 .keyboardShortcut("i")

@@ -29,10 +29,10 @@ package struct DVDDirectory {
         let name = String(path.split(separator: "/").last ?? "")
         let key = path.folding(options: .caseInsensitive, locale: Locale(identifier: "en_US_POSIX"))
         guard seen.insert(key).inserted else {
-            throw DVDCheckError("「\(path)」和另一个文件在 Windows 上重名。请先改名。")
+            throw DVDCheckError(L10n.fmt("error.dvd_check.case_conflict_format", path))
         }
         guard (try? UDFSpec.encodeCS0Strict(name)) != nil else {
-            throw DVDCheckError("文件名太长，请先缩短「\(name)」。")
+            throw DVDCheckError(L10n.fmt("error.dvd_check.name_too_long_format", name))
         }
         let stem = name.prefix { $0 != "." }.trimmingCharacters(in: .whitespaces).uppercased()
         let reserved = ["CON", "PRN", "AUX", "NUL"].contains(stem)
@@ -40,7 +40,7 @@ package struct DVDDirectory {
                 && "123456789¹²³".contains(stem.suffix(1)))
         guard !reserved, !name.hasSuffix("."), !name.hasSuffix(" "),
               !name.unicodeScalars.contains(where: { $0.value < 32 || "<>:\"/\\|?*".unicodeScalars.contains($0) }) else {
-            throw DVDCheckError("Windows 可能无法打开「\(name)」。请先改名。")
+            throw DVDCheckError(L10n.fmt("error.dvd_check.windows_invalid_format", name))
         }
     }
 
@@ -48,7 +48,7 @@ package struct DVDDirectory {
         var result = Self()
         let keys: Set<URLResourceKey> = [.isDirectoryKey, .isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey]
         func visit(_ directory: URL, prefix: String, depth: Int) throws {
-            guard depth < 64 else { throw DVDCheckError("文件夹层级太深，无法核对。") }
+            guard depth < 64 else { throw DVDCheckError(L10n.tr("error.dvd_check.depth_limit")) }
             let children = try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: Array(keys))
             var names = Set<String>()
             for child in children {
@@ -57,14 +57,14 @@ package struct DVDDirectory {
                 let path = prefix + name
                 try checkName(path, seen: &names)
                 let values = try child.resourceValues(forKeys: keys)
-                guard values.isSymbolicLink == false else { throw DVDCheckError("无法核对链接「\(path)」。") }
+                guard values.isSymbolicLink == false else { throw DVDCheckError(L10n.fmt("error.dvd_check.symlink_format", path)) }
                 if values.isDirectory == true {
                     result.items[path] = .folder
                     try visit(child, prefix: path + "/", depth: depth + 1)
                 } else if values.isRegularFile == true, let size = values.fileSize, size >= 0 {
                     result.items[path] = .file(UInt64(size))
                 } else {
-                    throw DVDCheckError("无法读取「\(path)」的文件信息。")
+                    throw DVDCheckError(L10n.fmt("error.dvd_check.stat_failed_format", path))
                 }
             }
         }
@@ -94,7 +94,7 @@ extension BurnEngine {
             }
             func checkIdentity(mounted: Bool) throws {
                 if cancelHandle?.isCancelled == true {
-                    throw DVDCheckError("检查已中断。请保留原文件，重新检测并核对光盘的挂载状态。")
+                    throw DVDCheckError(L10n.tr("error.dvd_check.interrupted"))
                 }
                 let service = DADiskCopyIOMedia(disk)
                 guard service != 0 else { throw BurnEngineError.driveDisconnected }
@@ -111,7 +111,7 @@ extension BurnEngine {
                 }
                 let mount = info[kDADiskDescriptionVolumePathKey as String] as? URL
                 guard mount?.path == (mounted ? path : nil) else {
-                    throw DVDCheckError("光盘的挂载状态已改变。请刷新后重试。")
+                    throw DVDCheckError(L10n.tr("error.dvd_check.mount_changed"))
                 }
             }
             try checkIdentity(mounted: true)
@@ -119,18 +119,18 @@ extension BurnEngine {
             try checkIdentity(mounted: true)
             try cancelHandle?.beginMediaOperation()
             guard SCSIMMCSession.unmount(disk, session: session, timeoutSeconds: 90) else {
-                throw DVDCheckError("光盘仍被占用或保存超时。请关闭正在使用光盘的文件，再试一次。")
+                throw DVDCheckError(L10n.tr("error.dvd_check.busy_unmount"))
             }
             try checkIdentity(mounted: false)
             do {
                 let source = try RawSectorReaderBackend(url: URL(fileURLWithPath: "/dev/r" + bsd))
                 try UDFSessionReader.checkDVDDirectory(directory, backend: source)
             } catch {
-                throw DVDCheckError("光盘已卸载，目录核对未通过。请保留原文件。\n" + error.localizedDescription)
+                throw DVDCheckError(L10n.fmt("error.dvd_check.mismatch_format", error.localizedDescription))
             }
             try checkIdentity(mounted: false)
             try cancelHandle?.beginMediaOperation()
-            guard device.ejectMedia() else { throw DVDCheckError("目录核对通过，但光驱未弹出。请再试一次。") }
+            guard device.ejectMedia() else { throw DVDCheckError(L10n.tr("error.dvd_check.eject_failed")) }
         }
     }
 }

@@ -61,7 +61,7 @@ package enum MountedUDF {
         }
         let folder = parent.isEmpty ? root : root + "/" + parent
         let fd = open(folder, O_RDONLY | O_DIRECTORY | O_NOFOLLOW_ANY | O_CLOEXEC)
-        guard fd >= 0 else { throw MountedFileError(message: "无法打开光盘文件夹。请刷新后重试。") }
+        guard fd >= 0 else { throw MountedFileError(message: L10n.tr("error.mounted.open_folder")) }
         var directory = stat()
         var volume = statfs()
         guard fstat(fd, &directory) == 0, directory.st_dev == device,
@@ -98,7 +98,7 @@ package enum MountedUDF {
                   let date = entry.modifiedAt,
                   abs(date.timeIntervalSince1970 - Double(file.st_mtimespec.tv_sec)
                       - Double(file.st_mtimespec.tv_nsec) / 1e9) < 0.00001 else {
-                throw MountedFileError(message: "“\(entry.name)”已更改或无法核实。请刷新后重新选择。")
+                throw MountedFileError(message: L10n.fmt("error.mounted.entry_changed_format", entry.name))
             }
         }
         try checkDisc()
@@ -112,17 +112,17 @@ package enum MountedUDF {
                     ? removefileat(fd, entry.name, nil, UInt32(REMOVEFILE_RECURSIVE))
                     : unlinkat(fd, entry.name, 0)
                 guard result == 0 else {
-                    throw MountedFileError(message: "未能完整删除“\(entry.name)”。请刷新查看光盘内容。")
+                    throw MountedFileError(message: L10n.fmt("error.mounted.delete_incomplete_format", entry.name))
                 }
             } catch {
                 guard index > 0 else { throw error }
-                throw MountedFileError(message: "已删除 \(index) 项。\(error.localizedDescription)")
+                throw MountedFileError(message: L10n.fmt("error.mounted.partial_delete_format", Int64(index), error.localizedDescription))
             }
         }
         do {
             try checkDisc()
         } catch {
-            throw MountedFileError(message: "光驱连接已改变。请重新连接并核对删除结果。")
+            throw MountedFileError(message: L10n.tr("error.mounted.connection_changed"))
         }
     }
 }

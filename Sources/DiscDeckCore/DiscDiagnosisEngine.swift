@@ -1,16 +1,16 @@
 import Foundation
 
 /// Single source of truth for classifying optical drive & disc state
-/// and producing plain-Chinese summaries for UI & diagnostics.
+/// and producing localized user-facing summaries for UI & diagnostics.
 public enum DiscDiagnosisEngine {
     public static func emptyDriveDiagnosis() -> DiscDiagnosis {
         DiscDiagnosis(
             state: .noDisc,
             modeBadge: DiscState.noDisc.statusLabel,
             severity: .info,
-            headline: "请放入光盘",
-            explanation: "放入光盘后，DiscDeck 会自动读取。",
-            windowsCompatibilityNote: "放入光盘后可查看格式。",
+            headline: L10n.tr("diag.empty.headline"),
+            explanation: L10n.tr("diag.empty.explanation"),
+            windowsCompatibilityNote: L10n.tr("diag.empty.compat"),
             recommendedActions: []
         )
     }
@@ -92,16 +92,24 @@ public enum DiscDiagnosisEngine {
         canWriteDrive: Bool = true
     ) -> DiscDiagnosis {
         let resolvedState = classify(media: media, canWriteDrive: canWriteDrive)
-        let mediaLabel = media.mediaType ?? media.mediaClass.rawValue
+        let mediaLabel = media.mediaType ?? media.mediaClass.localizedName
         let analysis = media.formatAnalysis
 
         if let recovery = media.recoveryInfo, media.canBrowseFiles {
             return diagnoseRecovery(recovery, media: media, canWriteDrive: canWriteDrive)
         }
         if media.latestSessionReadFailed {
+            let rawInspection = analysis?.inspectionError
+            let localizedInspection: String?
+            if let raw = rawInspection, !raw.isEmpty {
+                let containsCJK = raw.unicodeScalars.contains { (0x4E00...0x9FFF).contains($0.value) }
+                localizedInspection = (!containsCJK || L10n.activeLanguage == "zh-Hans") ? raw : nil
+            } else {
+                localizedInspection = nil
+            }
             return DiscDiagnosis(state: resolvedState, modeBadge: resolvedState.statusLabel, severity: .warning,
-                headline: "无法读取最近保存的内容",
-                explanation: analysis?.inspectionError ?? "也没有找到能打开的旧版本。请刷新，或换一台光驱试试。",
+                headline: L10n.tr("diag.latest_failed.headline"),
+                explanation: localizedInspection ?? L10n.tr("diag.latest_failed.explanation"),
                 windowsCompatibilityNote: "", recommendedActions: [.ejectDisc])
         }
 
@@ -114,8 +122,8 @@ public enum DiscDiagnosisEngine {
                 state: .loading,
                 modeBadge: resolvedState.statusLabel,
                 severity: .info,
-                headline: "正在读取光盘…",
-                explanation: "正在检查光盘里的文件和可用空间。",
+                headline: L10n.tr("diag.loading.headline"),
+                explanation: L10n.tr("diag.loading.explanation"),
                 windowsCompatibilityNote: "",
                 recommendedActions: []
             )
@@ -125,8 +133,8 @@ public enum DiscDiagnosisEngine {
                 state: .unreadable,
                 modeBadge: resolvedState.statusLabel,
                 severity: .warning,
-                headline: "无法读取此光盘",
-                explanation: "请检查光盘表面是否有污渍或划痕，再重新放入光盘。",
+                headline: L10n.tr("diag.unreadable.headline"),
+                explanation: L10n.tr("diag.unreadable.explanation"),
                 windowsCompatibilityNote: "",
                 recommendedActions: [.ejectDisc]
             )
@@ -136,8 +144,8 @@ public enum DiscDiagnosisEngine {
                 state: .readOnlyDrive,
                 modeBadge: resolvedState.statusLabel,
                 severity: .info,
-                headline: "此光驱只能读盘，无法刻录",
-                explanation: "可以用这台光驱查看文件。刻录需要换一台支持写入的光驱。",
+                headline: L10n.tr("diag.readonly_drive.headline"),
+                explanation: L10n.tr("diag.readonly_drive.explanation"),
                 windowsCompatibilityNote: "",
                 recommendedActions: [.ejectDisc]
             )
@@ -145,15 +153,15 @@ public enum DiscDiagnosisEngine {
         case .blankWritable:
             let cap = ByteFormatting.string(from: media.availableWritableBytes)
             let explanation = media.isRandomWritableMedia
-                ? "这张光盘可反复擦写。拖入文件即可开始。"
-                : "拖入文件，再选择刻录方式。"
+                ? L10n.tr("diag.blank.rw_explanation")
+                : L10n.tr("diag.blank.w_explanation")
             return DiscDiagnosis(
                 state: .blankWritable,
                 modeBadge: resolvedState.statusLabel,
                 severity: .ready,
-                headline: "空白 \(mediaLabel) · 可用 \(cap)",
+                headline: L10n.fmt("diag.blank.headline_format", mediaLabel, cap),
                 explanation: explanation,
-                windowsCompatibilityNote: "通用格式适用于 Windows 和 Mac。",
+                windowsCompatibilityNote: L10n.tr("diag.blank.compat"),
                 recommendedActions: [.burnNewCrossPlatform, .burnISOImage]
             )
 
@@ -173,11 +181,11 @@ public enum DiscDiagnosisEngine {
                 actions.append(.ejectDisc)
                 return DiscDiagnosis(
                     state: .windowsUDFVAT,
-                    modeBadge: "U 盘模式 · 可读写",
+                    modeBadge: L10n.tr("diag.vat.badge_rw"),
                     severity: .ready,
-                    headline: "U 盘模式 · 剩余约 \(freeText)",
-                    explanation: "添加或整理文件后，点按“保存到光盘”。",
-                    windowsCompatibilityNote: "访达可能以只读方式打开光盘。",
+                    headline: L10n.fmt("diag.vat.headline_format", freeText),
+                    explanation: L10n.tr("diag.vat.explanation_rw"),
+                    windowsCompatibilityNote: L10n.tr("diag.vat.compat_rw"),
                     recommendedActions: actions
                 )
             }
@@ -194,15 +202,15 @@ public enum DiscDiagnosisEngine {
             actions.append(.ejectDisc)
 
             let explanation = media.isAppendable && canWriteDrive
-                ? "暂时无法添加文件。请检查光驱连接，然后点按“刷新”。"
-                : "可以查看和导出文件。"
+                ? L10n.tr("diag.vat.explanation_ro_retry")
+                : L10n.tr("diag.vat.explanation_ro_view")
             return DiscDiagnosis(
                 state: .windowsUDFVAT,
-                modeBadge: "U 盘模式 · 只读",
+                modeBadge: L10n.tr("diag.vat.badge_ro"),
                 severity: media.volumeIsReadOnly == true ? .warning : .info,
-                headline: "暂时只能查看文件",
+                headline: L10n.tr("diag.vat.headline_ro"),
                 explanation: explanation,
-                windowsCompatibilityNote: "如果光盘出现在访达中，可以在那里查看文件。",
+                windowsCompatibilityNote: L10n.tr("diag.vat.compat_ro"),
                 recommendedActions: actions
             )
 
@@ -219,9 +227,9 @@ public enum DiscDiagnosisEngine {
                 state: .writableUDF,
                 modeBadge: resolvedState.statusLabel,
                 severity: .ready,
-                headline: "\(mediaLabel) · U 盘模式（可直接读写）",
-                explanation: "可在光盘中像 U 盘一样直接添加或删除文件。",
-                windowsCompatibilityNote: "请在目标电脑上确认文件能打开。",
+                headline: L10n.fmt("diag.writable_udf.headline_format", mediaLabel),
+                explanation: L10n.tr("diag.writable_udf.explanation"),
+                windowsCompatibilityNote: L10n.tr("diag.writable_udf.compat"),
                 recommendedActions: actions
             )
 
@@ -241,15 +249,15 @@ public enum DiscDiagnosisEngine {
                 actions.append(.eraseDisc)
             }
             let explanation = toolchain.hasXorriso
-                ? "拖入新文件即可继续刻录，原有文件会保留。"
-                : "需要安装刻录组件，才能在保留原有文件的同时添加新文件。"
+                ? L10n.tr("diag.appendable.explanation_ok")
+                : L10n.tr("diag.appendable.explanation_no_xorriso")
             return DiscDiagnosis(
                 state: .appendable,
                 modeBadge: resolvedState.statusLabel,
                 severity: toolchain.hasXorriso ? .ready : .warning,
-                headline: "分次刻录 · 剩余约 \(freeText)",
+                headline: L10n.fmt("diag.appendable.headline_format", freeText),
                 explanation: explanation,
-                windowsCompatibilityNote: "在部分电脑上，可能只能看到较早的文件。",
+                windowsCompatibilityNote: L10n.tr("diag.appendable.compat"),
                 recommendedActions: actions
             )
 
@@ -266,9 +274,9 @@ public enum DiscDiagnosisEngine {
                 state: .erasableClosed,
                 modeBadge: resolvedState.statusLabel,
                 severity: .info,
-                headline: "可擦除后重新使用",
-                explanation: "这张光盘无法继续添加文件。可先备份，再初始化为 U 盘模式或擦除重用。",
-                windowsCompatibilityNote: "初始化为 U 盘模式或擦除后可重新使用。",
+                headline: L10n.tr("diag.erasable_closed.headline"),
+                explanation: L10n.tr("diag.erasable_closed.explanation"),
+                windowsCompatibilityNote: L10n.tr("diag.erasable_closed.compat"),
                 recommendedActions: actions
             )
 
@@ -283,19 +291,19 @@ public enum DiscDiagnosisEngine {
             actions.append(.ejectDisc)
             let explanation: String
             if !canWriteDrive && media.isAppendable {
-                explanation = "此光驱只能读取文件。要继续刻录，请换一台支持写入的光驱。"
+                explanation = L10n.tr("diag.readonly.explanation_ro_drive")
             } else {
-                explanation = "可以查看和备份文件，无法继续刻录。"
+                explanation = L10n.tr("diag.readonly.explanation_disc")
             }
             return DiscDiagnosis(
                 state: .readOnly,
-                modeBadge: "只读光盘",
+                modeBadge: L10n.tr("diag.readonly.badge"),
                 severity: .info,
-                headline: "只能查看和备份文件",
+                headline: L10n.tr("diag.readonly.headline"),
                 explanation: explanation,
                 windowsCompatibilityNote: analysis?.windowsReadable == false
-                    ? "Windows 可能无法打开这张光盘。"
-                    : "可在 Windows 和 Mac 上尝试打开。",
+                    ? L10n.tr("diag.readonly.compat_mac_only")
+                    : L10n.tr("diag.readonly.compat_both"),
                 recommendedActions: actions
             )
         }
@@ -308,20 +316,22 @@ public enum DiscDiagnosisEngine {
         let headline: String
         let nextStep: String
         if policy.requiresIndependentSeal {
-            headline = "上次刻录未完成"
-            nextStep = "请先备份文件。结束上次刻录后，才能检查能否继续添加文件。"
+            headline = L10n.tr("diag.recovery.seal.headline")
+            nextStep = L10n.tr("diag.recovery.seal.next")
         } else if policy.canReviveInPlace {
-            headline = "可以尝试修复光盘"
-            nextStep = "修复前请先备份能打开的文件。"
+            headline = L10n.tr("diag.recovery.revivable.headline")
+            nextStep = L10n.tr("diag.recovery.revivable.next")
         } else {
-            headline = "只能查看较早的文件"
-            nextStep = canWriteDrive ? "请先备份能打开的文件。" : "此光驱只能读取文件，请先备份。"
+            headline = L10n.tr("diag.recovery.earlier.headline")
+            nextStep = canWriteDrive ? L10n.tr("diag.recovery.earlier.next_rw") : L10n.tr("diag.recovery.earlier.next_ro")
         }
         let count = recovery.skippedSessions.count
-        let issue = count > 1 ? "连续 \(count) 次保存的内容都没能完整读取。" : "最近保存的内容没能完整读取。"
-        let details = [issue, "当前显示的是较早的版本，可能缺少部分更改。", nextStep]
+        let issue = count > 1
+            ? L10n.fmt("diag.recovery.skipped_many_format", Int64(count))
+            : L10n.tr("diag.recovery.skipped_one")
+        let details = [issue, L10n.tr("diag.recovery.detail_prefix"), nextStep]
         return DiscDiagnosis(state: .readOnly, modeBadge: headline, severity: .warning, headline: headline,
-            explanation: details.joined(separator: ""), windowsCompatibilityNote: "备份只包含当前能读取的文件。",
+            explanation: details.joined(separator: ""), windowsCompatibilityNote: L10n.tr("diag.recovery.compat"),
             recommendedActions: [.exportISOBackup, .ejectDisc])
     }
 }

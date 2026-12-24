@@ -3,6 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "DiscDeck",
+    defaultLocalization: "en",
     platforms: [
         .macOS(.v14)
     ],
@@ -25,6 +26,9 @@ let package = Package(
         .target(
             name: "DiscDeckCore",
             dependencies: ["CSCSITaskBridge"],
+            resources: [
+                .process("Resources")
+            ],
             linkerSettings: [
                 .linkedFramework("DiscRecording"),
                 .linkedFramework("DiskArbitration"),

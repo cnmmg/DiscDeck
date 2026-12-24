@@ -468,7 +468,13 @@ extension DiscDeckSelfTest {
                               media: MediaInfo(state: .present, mediaClass: .dvd))
         try assertEqual(drive.burnSpeedOptions.map(\.speedKBps), [11_080])
         try assertEqual(HardwareScanner.burnSpeeds(from: [DRDeviceBurnSpeedsKey: rates.map(NSNumber.init(value:))]), [11_080])
-        try assertEqual(BurnSpeedOption(speedKBps: Double.greatestFiniteMagnitude, mediaClass: .dvd).label, "未知速度")
+        try assertEqual(BurnSpeedOption(speedKBps: Double.greatestFiniteMagnitude, mediaClass: .dvd).label, L10n.tr("common.unknown_speed"))
+        try L10n.withLanguage("en") {
+            try assertEqual(BurnSpeedOption(speedKBps: Double.greatestFiniteMagnitude, mediaClass: .dvd).label, "Unknown Speed")
+        }
+        try L10n.withLanguage("zh-Hans") {
+            try assertEqual(BurnSpeedOption(speedKBps: Double.greatestFiniteMagnitude, mediaClass: .dvd).label, "未知速度")
+        }
         let header = "Track 1 info:\ntrackStartAddress: 100\ntrackSize: 200\n"
         try assertEqual(HardwareScanner.parseDrutilTrackInfo(header).count, 1)
         for bad in ["trackStartAddress: 4294967296", "trackSize: 4294967296", "sessionNumber: 99999",

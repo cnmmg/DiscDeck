@@ -152,14 +152,14 @@ extension AppState {
         print("PASS  Renaming preserves the intended parent and editing the ISO name never renames the disc")
         state.volumeName = "NEW"
         precondition(state.pendingVolumeName == "NEW" && state.canOpenBurnConfirm)
-        precondition(state.changeSummary(state.stagingSummary, includeDeletes: true, includeMoves: true) == "修改光盘名称")
+        precondition(state.changeSummary(state.stagingSummary, includeDeletes: true, includeMoves: true) == L10n.tr("summary.rename_disc"))
         state.volumeName = "OLD"
         precondition(!state.canOpenBurnConfirm)
         state.volumeName = "  "
         precondition(!state.canOpenBurnConfirm && state.burnBlockingReason != nil)
-        precondition(savedMessage(LiveUDFWriteOutcome(ejectSucceeded: true), finalized: false) == "光盘已弹出。")
+        precondition(savedMessage(LiveUDFWriteOutcome(ejectSucceeded: true), finalized: false) == L10n.tr("progress.eject_ok"))
         let failed = savedMessage(LiveUDFWriteOutcome(ejectSucceeded: false), finalized: true)
-        precondition(failed.contains("未能自动弹出") && failed.contains("已封盘") && !failed.contains("正在重新读取"))
+        precondition(failed.contains(L10n.tr("progress.eject_failed")) && failed.contains(L10n.tr("progress.finalized_note")) && !failed.contains(L10n.tr("progress.reloading_disc")))
         print("PASS  Label-only edits, no-op, blank name and automatic ejection results")
     }
 
@@ -215,7 +215,7 @@ extension AppState {
         }
         await state.refreshHardware()
         await state.activeDriveProbes[drive.id]?.value
-        precondition(!state.readingSelectedDrive && state.selectedReadFailure?.contains("响应") == true)
+        precondition(!state.readingSelectedDrive && state.selectedReadFailure == OpticalReadWorker.Failure.timeout.errorDescription)
         precondition(!state.canEraseCurrentDisc && !state.canOpenBurnConfirm && !state.canReadCurrentDiscFiles)
         for _ in 0..<150 { await state.refreshHardware() }
         precondition(probes == 1 && state.activeDriveProbes.isEmpty && state.selectedReadFailure != nil)
@@ -417,7 +417,7 @@ extension AppState {
         state.ejectSelectedDrive()
         await waitForTest { firstTray != nil }
         await state.trayTimeout?.value
-        precondition(!state.isEjecting && trayToken?.isCancelled == true && state.alertTitle.contains("弹出"))
+        precondition(!state.isEjecting && trayToken?.isCancelled == true && state.alertTitle == L10n.tr("alert.eject_unconfirmed.title"))
         var secondTray: CheckedContinuation<Void, Never>?
         state.trayDelay = .seconds(1)
         state.runTray = { _, _, _ in await withCheckedContinuation { secondTray = $0 } }
@@ -512,10 +512,10 @@ extension AppState {
         }
         let report = state.diagnosticsReport()
         precondition(state.recentEvents.count == 48 && !report.contains(privateName))
-        precondition(report.contains("操作未完成 · 制作镜像") && report.contains("macOS"))
+        precondition(report.contains("\(L10n.tr("event.failed")) · \(L10n.tr("op.build_iso"))") && report.contains("macOS"))
         state.driveDisconnected()
         for _ in 0..<100 { state.driveDisconnected() }
-        precondition(state.recentEvents.count == 48 && state.recentEvents.filter { $0.contains("光驱断开") }.count == 1)
+        precondition(state.recentEvents.count == 48 && state.recentEvents.filter { $0.contains(L10n.tr("event.disconnected")) }.count == 1)
         precondition(state.eventLogger == nil)
         state.reconnectTask?.cancel()
         print("PASS  Local incident history is bounded, excludes paths and coalesces disconnects")
@@ -739,7 +739,7 @@ extension AppState {
         state.stagedItems = [StagedItem(name: "huge", isDirectory: false, sizeBytes: 300_000_000)]
         precondition(!state.fitsOnlyWhenFinalized && !state.canOpenBurnConfirm)
         state.clearStagedItems()
-        precondition(ByteFormatting.string(from: 0) == "0 字节")
+        precondition(ByteFormatting.string(from: 0) == L10n.fmt("common.bytes_format", UInt64(0)))
         print("PASS  Review can change a near-full disc to one session but the writer stays blocked until it fits")
 
         let oversized = StagedItem(name: "large.mov", isDirectory: false,
@@ -782,7 +782,7 @@ extension AppState {
         state.handleIncomingURLs([image])
         await waitForTest { state.pendingStagingTasks == 0 }
         precondition(state.stagedItems.count == 2 && state.activeModal == nil && state.incrementalPane == .stagedFiles)
-        precondition(state.toastMessage?.contains("光盘最外层") == true)
+        precondition(state.toastMessage == L10n.tr("toast.dropped_root_append"))
         state.incrementalPane = .discFiles
         precondition(state.navigateDiscUp() && state.discBrowsePathComponents.isEmpty)
         state.driveDisconnected()
@@ -819,9 +819,9 @@ extension AppState {
         precondition(state.pendingStagingTasks == 0 && state.needsStagingMeasurement)
         precondition(!state.canOpenBurnConfirm && !state.fitsOnlyWhenFinalized && state.burnBlockingReason != nil)
         let displayed = state.changeSummary(state.stagingSummary, includeDeletes: false, includeMoves: false)
-        precondition(!displayed.contains("字节"))
+        precondition(displayed == L10n.fmt("summary.staged_format", Int64(1), ""))
         state.enterISOBuilderMode()
-        precondition(state.burnBlockingReason != nil && state.isoCapacityHint == "大小待确认")
+        precondition(state.burnBlockingReason != nil && state.isoCapacityHint == L10n.tr("staging.size_unconfirmed"))
         state.exitISOBuilderMode()
         state.retryStagingMeasurement()
         state.retryStagingMeasurement()
@@ -838,8 +838,10 @@ extension AppState {
         state.handleIncomingURLs(missing + [file, hidden])
         await waitForTest { state.pendingStagingTasks == 0 }
         precondition(state.stagedItems.map(\.sourceURL) == [file] && state.isAlertPresented)
-        precondition(state.alertTitle.hasPrefix("400 ") && state.alertMessage.contains("397 项"))
-        precondition(state.alertMessage.contains("跳过 1 项") && state.alertMessage.split(separator: "\n").count == 6)
+        precondition(state.alertTitle == L10n.fmt("alert.add_failed.title_format", Int64(400))
+                     && state.alertMessage.contains(L10n.fmt("alert.add_failed.more_format", Int64(397))))
+        precondition(state.alertMessage.contains(L10n.fmt("toast.skipped_hidden_format", Int64(1)))
+                     && state.alertMessage.split(separator: "\n").count == 6)
         state.clearStagedItems()
         print("PASS  400 missing files leave a bounded alert with three examples and preserve the valid selection")
     }
@@ -856,7 +858,7 @@ extension AppState {
         state.snapshot.drives = [drive]
         state.selectedDriveID = drive.id
         state.reconcileDiscBrowserContext()
-        precondition(state.checksBeforeEject && state.ejectActionLabel == "检查并弹出")
+        precondition(state.checksBeforeEject && state.ejectActionLabel == L10n.tr("toolbar.check_and_eject"))
         let work = FileManager.default.temporaryDirectory.appendingPathComponent("disc-review-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: work, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: work) }
@@ -916,7 +918,7 @@ extension AppState {
             model.needsPostOperationRefresh = false
             model.failOperation(for: id, error: error)
             model.receiveProgressUpdate(reported, for: id)
-            precondition(model.operationResult == result && result.dismissTitle != "完成")
+            precondition(model.operationResult == result && result.dismissTitle != L10n.tr("common.done"))
             precondition(model.activeOperation?.drivePercent == nil && model.activeOperation?.isFinished == true)
             model.dismissOperationSheet()
             precondition(model.activeOperation == nil && model.operationResult == nil)
@@ -924,15 +926,25 @@ extension AppState {
         let (id, _) = model.beginOperation(kind: .buildISO, phase: "create", message: "")
         model.finishOperation(for: id, update: .init(phase: "done", message: "", isFinished: true),
                               burnedItemIDsToRemove: nil)
-        precondition(model.operationResult == .success && model.operationResult?.dismissTitle == "完成")
+        precondition(model.operationResult == .success && model.operationResult?.dismissTitle == L10n.tr("common.done"))
         model.dismissOperationSheet()
         print("PASS  Separate uncertain writes, cancellations, failures and success, only measured drive progress is numeric")
     }
 
     static func checkResultSheet() {
-        precondition(BlankWriteMode.allCases.map(\.title) == ["以后继续添加", "U 盘模式（可改名和整理）", "一次刻完"])
-        precondition(BlankWriteMode.liveUDFVAT.explanation.contains("不会腾出空间"))
-        precondition(BlankWriteMode.finalizedArchive.explanation.contains("不能再添加"))
+        precondition(BlankWriteMode.allCases.map(\.title) == [
+            L10n.tr("mode.blank.multi_session.title"),
+            L10n.tr("mode.blank.vat.title"),
+            L10n.tr("mode.blank.finalize.title")
+        ])
+        precondition(BlankWriteMode.liveUDFVAT.explanation == L10n.tr("mode.blank.vat.desc"))
+        precondition(BlankWriteMode.finalizedArchive.explanation == L10n.tr("mode.blank.finalize.desc"))
+        L10n.withLanguage("en") {
+            precondition(BlankWriteMode.liveUDFVAT.title == "USB Drive Mode (Rename & Organize)")
+        }
+        L10n.withLanguage("zh-Hans") {
+            precondition(BlankWriteMode.liveUDFVAT.title == "U 盘模式（可改名和整理）")
+        }
         for check in [OperationUpdate.Check.verifyFiles, .readBackDisc] {
             let model = AppState(startMonitoring: false)
             let (operation, handle) = model.beginOperation(kind: .reviveDisc, phase: "prepare", message: "")
@@ -949,10 +961,10 @@ extension AppState {
         print("PASS  Mode labels and verification cancellation independent of display text")
         let state = AppState(startMonitoring: false)
         state.pendingUDFDeletes = ["old"]
-        precondition(state.changeSummary(state.stagingSummary, includeDeletes: true, includeMoves: true) == "删除 1 项")
+        precondition(state.changeSummary(state.stagingSummary, includeDeletes: true, includeMoves: true) == L10n.fmt("summary.deletes_format", Int64(1)))
         state.pendingUDFDeletes = []
         state.pendingMoves = ["file": "new"]
-        precondition(state.changeSummary(state.stagingSummary, includeDeletes: true, includeMoves: true) == "重命名或移动 1 项")
+        precondition(state.changeSummary(state.stagingSummary, includeDeletes: true, includeMoves: true) == L10n.fmt("summary.moves_format", Int64(1)))
         state.pendingMoves = [:]
         print("PASS  Delete-only and rename-only summaries omit empty additions")
         let file = DiscFileEntry(name: "one", relativePath: "one", isDirectory: false, sizeBytes: 42)
@@ -1073,8 +1085,8 @@ extension AppState {
         )
         state.snapshot.drives = [blankDVDRW]
         state.selectedDriveID = blankDVDRW.id
-        precondition(BlankWriteMode.liveUDFVAT.displayTitle(for: blankDVDRW.media) == "U 盘模式（直接读写）")
-        precondition(BlankWriteMode.liveUDFVAT.displayExplanation(for: blankDVDRW.media).contains("腾出空间"))
+        precondition(BlankWriteMode.liveUDFVAT.displayTitle(for: blankDVDRW.media) == L10n.tr("mode.blank.rw_direct.title"))
+        precondition(BlankWriteMode.liveUDFVAT.displayExplanation(for: blankDVDRW.media) == L10n.tr("mode.blank.rw_direct.desc"))
         state.setBlankWriteMode(.isoMultiSession)
         precondition(!state.selectedBlankModeUsesRewritableLiveUDF)
         state.testBurnOnly = true
@@ -1085,8 +1097,8 @@ extension AppState {
         var blankCDRW = blankDVDRW
         blankCDRW.media.mediaType = "CD-RW"
         blankCDRW.media.mediaClass = .cd
-        precondition(BlankWriteMode.liveUDFVAT.displayTitle(for: blankCDRW.media) == "U 盘模式（直接读写）")
-        precondition(BlankWriteMode.liveUDFVAT.displayExplanation(for: blankCDRW.media).contains("耗时较长"))
+        precondition(BlankWriteMode.liveUDFVAT.displayTitle(for: blankCDRW.media) == L10n.tr("mode.blank.rw_direct.title"))
+        precondition(BlankWriteMode.liveUDFVAT.displayExplanation(for: blankCDRW.media) == L10n.tr("mode.blank.cdrw_direct.desc"))
 
         // Restore blankRW for swap check
         state.snapshot.drives = [blankRW]
@@ -1140,9 +1152,9 @@ extension AppState {
         state.snapshot.drives = [blankDVDR]
         state.selectedDriveID = blankDVDR.id
         precondition(!state.canFormatSelectedRewritableAsLiveUDF && !state.selectedBlankModeUsesRewritableLiveUDF)
-        precondition(BlankWriteMode.liveUDFVAT.displayTitle(for: blankDVDR.media) == "U 盘模式（可改名和整理）")
-        precondition(BurnPreset.liveUDFVAT.title.contains("U 盘模式"))
-        precondition(DiscState.writableUDF.statusLabel.contains("U 盘模式"))
+        precondition(BlankWriteMode.liveUDFVAT.displayTitle(for: blankDVDR.media) == L10n.tr("mode.blank.vat.title"))
+        precondition(BurnPreset.liveUDFVAT.title == L10n.tr("preset.live_udf"))
+        precondition(DiscState.writableUDF.statusLabel == L10n.tr("disc_state.writable_udf"))
         print("PASS  USB-drive mode unified blank/rewritable flows, erase jump and transition guards")
     }
 }

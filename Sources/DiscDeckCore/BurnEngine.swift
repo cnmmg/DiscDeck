@@ -2,6 +2,20 @@ import Darwin
 import DiscRecording
 import Foundation
 
+public struct LocalizedUserError: LocalizedError, Sendable, Equatable {
+    public let title: String
+    public let message: String
+    public let technicalDetail: String?
+
+    public init(title: String, message: String, technicalDetail: String? = nil) {
+        self.title = title
+        self.message = message
+        self.technicalDetail = technicalDetail
+    }
+
+    public var errorDescription: String? { message }
+}
+
 public struct UserFacingErrorInfo: Sendable, Equatable {
     public let title: String
     public let message: String
@@ -116,140 +130,140 @@ public enum BurnEngineError: LocalizedError, Sendable {
         switch self {
         case .driveNotFound(let id):
             return UserFacingErrorInfo(
-                title: "找不到光驱",
-                message: "未连接到目标光驱，请检查 USB 线连接后重试。",
+                title: L10n.tr("error.drive_not_found.title"),
+                message: L10n.tr("error.drive_not_found.msg"),
                 technicalDetail: "Drive ID: \(id)"
             )
         case .driveBusy(let activeLabel):
             return UserFacingErrorInfo(
-                title: "光驱正忙",
-                message: "光驱\(activeLabel)，请稍后再试。"
+                title: L10n.tr("error.drive_busy.title"),
+                message: L10n.fmt("error.drive_busy.msg_format", activeLabel)
             )
         case let .unconfirmedWrite(written, detail):
             return UserFacingErrorInfo(
-                title: written ? "已写入，尚未确认文件是否完整" : "无法确认是否写入成功",
-                message: "请保留原文件。等光盘重新读取后检查文件，先别重复写入。",
+                title: written ? L10n.tr("error.unconfirmed.title_written") : L10n.tr("error.unconfirmed.title_unknown"),
+                message: L10n.tr("error.unconfirmed.msg"),
                 technicalDetail: detail)
         case .driveDisconnected:
             return UserFacingErrorInfo(
-                title: "光驱连接已断开",
-                message: "请检查 USB 连接和供电。如果正在写入或擦除，请保留原文件，等重新读盘并核对结果后再操作。"
+                title: L10n.tr("error.disconnected.title"),
+                message: L10n.tr("error.disconnected.msg")
             )
         case .driveReadOnly:
             return UserFacingErrorInfo(
-                title: "此光驱无法刻录",
-                message: "当前连接的光驱仅支持读盘，不支持写入或擦除。"
+                title: L10n.tr("error.readonly_drive.title"),
+                message: L10n.tr("error.readonly_drive.msg")
             )
         case .emptyStagingList:
             return UserFacingErrorInfo(
-                title: "还没有添加文件",
-                message: "请先拖入或选择至少一个文件或文件夹。"
+                title: L10n.tr("error.empty_selection.title"),
+                message: L10n.tr("error.empty_selection.msg")
             )
         case .xorrisoRequiredForMergedAppend:
             return UserFacingErrorInfo(
-                title: "缺少刻录组件",
-                message: "需要安装刻录组件，才能保留原有文件并添加新文件。",
+                title: L10n.tr("error.missing_xorriso.title"),
+                message: L10n.tr("error.missing_xorriso.msg"),
                 technicalDetail: "Missing xorriso binary in Contents/Helpers/xorriso and Homebrew paths."
             )
         case .multiSessionOffsetsUnavailable:
             return UserFacingErrorInfo(
-                title: "暂时无法添加文件",
-                message: "无法确定从哪里继续刻录。请刷新，或重新放入光盘。",
+                title: L10n.tr("error.offsets_unavailable.title"),
+                message: L10n.tr("error.offsets_unavailable.msg"),
                 technicalDetail: "drutil trackinfo did not report valid previousStart/nextWritable LBA offsets."
             )
         case .singleFileExceedsISO9660Limit(let name):
             return UserFacingErrorInfo(
-                title: "单个文件超过 4 GB 限制",
-                message: "「\(name)」超过 4 GB。请改用「刻完封盘」模式在新光盘上刻录。"
+                title: L10n.tr("error.oversized_iso.title"),
+                message: L10n.fmt("error.oversized_iso.msg_format", name)
             )
         case .imageExceedsDiscCapacity(let imageBytes, let discFreeBytes):
             return UserFacingErrorInfo(
-                title: "镜像超出光盘容量",
-                message: "所选镜像大小约 \(ByteFormatting.string(from: imageBytes))，大于当前空白光盘可用空间（\(ByteFormatting.string(from: discFreeBytes))）。"
+                title: L10n.tr("error.image_exceeds.title"),
+                message: L10n.fmt("error.image_exceeds.msg_format", ByteFormatting.string(from: imageBytes), ByteFormatting.string(from: discFreeBytes))
             )
         case .testWriteNotSupported:
             return UserFacingErrorInfo(
-                title: "这张光盘不支持模拟刻录",
-                message: "仅 CD-R、CD-RW、DVD-R 和 DVD-RW 支持模拟刻录。本次没有写入光盘。"
+                title: L10n.tr("error.test_unsupported.title"),
+                message: L10n.tr("error.test_unsupported.msg")
             )
         case .missingMediaDevice:
             return UserFacingErrorInfo(
-                title: "无法读取光盘",
-                message: "请稍后点按“刷新”，或重新放入光盘。"
+                title: L10n.tr("error.missing_media.title"),
+                message: L10n.tr("error.missing_media.msg")
             )
         case let .mediaChanged(detail):
             return UserFacingErrorInfo(
-                title: detail == nil ? "光盘已更换" : "无法确认光盘状态",
+                title: detail == nil ? L10n.tr("error.media_changed.title_swapped") : L10n.tr("error.media_changed.title_state"),
                 message: detail == nil
-                    ? "光盘已取出或更换，操作已停止。请确认放入了正确的光盘。"
-                    : "光盘状态有变化，操作已停止。请等光驱重新读取光盘。",
-                technicalDetail: detail ?? "介质身份或写入前状态复核失败。"
+                    ? L10n.tr("error.media_changed.msg_swapped")
+                    : L10n.tr("error.media_changed.msg_state"),
+                technicalDetail: detail ?? "Media identity or pre-write verification failed."
             )
         case .cannotIdentifyMedia:
             return UserFacingErrorInfo(
-                title: "无法识别光盘",
-                message: "请重新放入光盘，再试一次。"
+                title: L10n.tr("error.cannot_identify.title"),
+                message: L10n.tr("error.cannot_identify.msg")
             )
         case .sourceChanged(let name):
             return UserFacingErrorInfo(
-                title: "源文件已更改",
-                message: "复制期间「\(name)」发生变化。请等文件保存或下载完成后再试。"
+                title: L10n.tr("error.source_changed.title"),
+                message: L10n.fmt("error.source_changed.msg_format", name)
             )
         case .sourceUnavailable(let path):
             let name = URL(fileURLWithPath: path).lastPathComponent
             return UserFacingErrorInfo(
-                title: "找不到源文件",
-                message: "「\(name)」可能已被移动、重命名或删除，请将其移出列表后重新添加。",
+                title: L10n.tr("error.source_unavailable.title"),
+                message: L10n.fmt("error.source_unavailable.msg_format", name),
                 technicalDetail: path
             )
         case .invalidStagedName(let name):
             return UserFacingErrorInfo(
-                title: "文件名无效",
-                message: "「\(name)」包含不支持的名称格式，请重命名后再试。"
+                title: L10n.tr("error.invalid_name.title"),
+                message: L10n.fmt("error.invalid_name.msg_format", name)
             )
         case .operationTimedOut(let detail):
             return UserFacingErrorInfo(
-                title: "光驱长时间没有响应",
-                message: "请检查光驱连接，等指示灯熄灭后再操作。",
+                title: L10n.tr("error.timeout.title"),
+                message: L10n.tr("error.timeout.msg"),
                 technicalDetail: detail
             )
         case .recordingStatusLost:
             return UserFacingErrorInfo(
-                title: "暂时无法确认光盘操作结果",
-                message: "光驱可能还在写入或擦除。请保持连接，先不要重复操作。关闭提示后仍会自动检测，等重新读盘后再核对。"
+                title: L10n.tr("error.status_lost.title"),
+                message: L10n.tr("error.status_lost.msg")
             )
         case .burnAbortPendingFirmware:
             return UserFacingErrorInfo(
-                title: "正在停止刻录",
-                message: "尚未收到光驱的停止确认。请保持供电，等程序重新检测光盘后再操作。"
+                title: L10n.tr("error.abort_pending.title"),
+                message: L10n.tr("error.abort_pending.msg")
             )
         case .mountedOperationPending:
             return UserFacingErrorInfo(
-                title: "正在等待系统结束光盘操作",
-                message: "操作结果尚未确认。请保持连接并保留原文件，等重新检测后核对光盘内容。请勿重复操作。"
+                title: L10n.tr("error.mounted_pending.title"),
+                message: L10n.tr("error.mounted_pending.msg")
             )
         case .commandFailed(let detail):
             return UserFacingErrorInfo(
-                title: "处理文件时出错",
-                message: Self.friendlySummary(forRawDetail: detail, fallback: "请检查文件能否打开，以及 Mac 的可用空间是否足够。"),
+                title: L10n.tr("error.command_failed.title"),
+                message: Self.friendlySummary(forRawDetail: detail, fallback: L10n.tr("error.command_failed.fallback")),
                 technicalDetail: detail
             )
         case .burnFailed(let detail):
             return UserFacingErrorInfo(
-                title: "刻录未能完成",
-                message: Self.friendlySummary(forRawDetail: detail, fallback: "请检查光驱连接和光盘里的文件，确认写入结果后再操作。"),
+                title: L10n.tr("error.burn_failed.title"),
+                message: Self.friendlySummary(forRawDetail: detail, fallback: L10n.tr("error.burn_failed.fallback")),
                 technicalDetail: detail
             )
         case .eraseFailed(let detail):
             return UserFacingErrorInfo(
-                title: "擦除未能完成",
-                message: Self.friendlySummary(forRawDetail: detail, fallback: "光驱无法完成擦除，请确认放入的是可擦写光盘并检查连接后重试。"),
+                title: L10n.tr("error.erase_failed.title"),
+                message: Self.friendlySummary(forRawDetail: detail, fallback: L10n.tr("error.erase_failed.fallback")),
                 technicalDetail: detail
             )
         case .cancelled:
             return UserFacingErrorInfo(
-                title: "操作已停止",
-                message: "本次操作已取消。"
+                title: L10n.tr("error.cancelled.title"),
+                message: L10n.tr("error.cancelled.msg")
             )
         }
     }
@@ -258,8 +272,15 @@ public enum BurnEngineError: LocalizedError, Sendable {
         if let engineError = error as? BurnEngineError {
             return engineError.presentableInfo
         }
+        if let userError = error as? LocalizedUserError {
+            return UserFacingErrorInfo(
+                title: userError.title,
+                message: userError.message,
+                technicalDetail: userError.technicalDetail
+            )
+        }
         return UserFacingErrorInfo(
-            title: "操作未能完成",
+            title: L10n.tr("error.generic.title"),
             message: error.localizedDescription,
             technicalDetail: String(describing: error)
         )
@@ -268,40 +289,55 @@ public enum BurnEngineError: LocalizedError, Sendable {
     private static func friendlySummary(forRawDetail detail: String, fallback: String) -> String {
         let lower = detail.lowercased()
         if lower.contains("may not be overwritten") || detail.contains("Windows 文件名冲突") {
-            return "光盘里已有同名文件。请换个名称，只改大小写也可能重名。"
+            return L10n.tr("error.friendly.name_conflict")
         }
         if detail.contains("合并目录缺少历史文件") {
-            return "无法确认所有原有文件都能保留，刻录已停止。"
+            return L10n.tr("error.friendly.missing_history")
         }
-        if detail.contains("超过盘片剩余空间") {
-            return "光盘空间不足。请减少要添加的文件。"
+        if detail.contains("超过盘片剩余空间") || detail.contains("超过光盘可用容量")
+            || detail.contains("超过当前空白光盘可用容量") || detail.contains("超过光盘剩余容量")
+            || detail.contains("超出可擦写光盘预计可用容量") || detail.contains("超出光盘可用容量") {
+            return L10n.tr("error.friendly.disc_full")
         }
         if lower.contains("no space left") || lower.contains("disk full") {
-            return "Mac 上的可用空间不足，请腾出一些空间后再试。"
+            return L10n.tr("error.friendly.mac_full")
         }
         if lower.contains("medium error") || lower.contains("power calibration") || lower.contains("write error") {
-            return "写入时出错。请检查光盘是否损坏，并尝试把光驱直接连接到 Mac。"
+            return L10n.tr("error.friendly.write_error")
         }
         if lower.contains("not ready") || lower.contains("no media") {
-            return "光驱尚未就绪或光盘已被取出，请重新放入光盘后重试。"
+            return L10n.tr("error.friendly.not_ready")
+        }
+        if detail.contains("拒绝打开托盘") {
+            return L10n.tr("error.friendly.tray_open_failed")
+        }
+        if detail.contains("不支持自动闭合托盘") {
+            return L10n.tr("error.friendly.tray_close_failed")
+        }
+        if detail.contains("光盘正被系统占用") {
+            return L10n.tr("error.friendly.disc_in_use")
+        }
+        if detail.contains("无法卸载当前光盘卷") {
+            return L10n.tr("error.friendly.cannot_unmount")
         }
         let firstLine = detail
             .split(whereSeparator: \.isNewline)
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .first(where: { !$0.isEmpty }) ?? ""
         if firstLine.contains("光盘写入后校验失败") || firstLine.contains("写后回读与预期") {
-            return "光盘上的内容和要写入的内容不一致。请保留原文件，先检查光盘。"
+            return L10n.tr("error.friendly.verify_mismatch")
         }
         if firstLine.contains("已禁止初始化") || firstLine.contains("已禁止擦除") {
-            return "无法完整读取光盘，已停止操作。请先备份能打开的文件。"
+            return L10n.tr("error.friendly.destructive_blocked")
         }
         if firstLine.contains("最新区段") || firstLine.contains("多区段光盘的读取来源") {
-            return "暂时无法确认光盘里的最新内容。请刷新，或重新放入光盘。"
+            return L10n.tr("error.friendly.latest_unreadable")
         }
         if firstLine.contains("救活") {
-            return "无法完成修复。请先备份能打开的文件，再检查光盘状态。"
+            return L10n.tr("error.friendly.revival_failed")
         }
-        if !firstLine.isEmpty, firstLine.count <= 80, firstLine.unicodeScalars.contains(where: { $0.value > 127 }) {
+        if L10n.activeLanguage == "zh-Hans", !firstLine.isEmpty, firstLine.count <= 80,
+           firstLine.unicodeScalars.contains(where: { $0.value > 127 }) {
             return firstLine
         }
         return fallback
@@ -365,7 +401,7 @@ public enum BurnEngine {
     ) async throws -> OpticalFormatAnalysis {
         let effectiveItems = filteredTopLevelItems(items, ignoreMacOSMetadata: config.ignoreMacOSMetadata)
         guard !effectiveItems.isEmpty else { throw BurnEngineError.emptyStagingList }
-        progress(OperationUpdate(phase: "整理文件", fractionCompleted: 0.1, message: "正在整理要打包的文件…"))
+        progress(OperationUpdate(phase: L10n.tr("engine.progress.organizing_files"), fractionCompleted: 0.1, message: L10n.tr("progress.iso.organizing")))
 
         var archiveConfig = config
         archiveConfig.preset = .crossPlatformArchive
@@ -391,9 +427,9 @@ public enum BurnEngine {
             progress: progress
         )
         progress(OperationUpdate(
-            phase: "镜像已生成",
+            phase: L10n.tr("progress.iso.done_phase"),
             fractionCompleted: 1.0,
-            message: "已保存「\(destinationURL.lastPathComponent)」，Windows 与 Mac 均可直接打开。",
+            message: L10n.fmt("engine.progress.iso_created_msg_format", destinationURL.lastPathComponent),
             isFinished: true,
             canCancel: false,
             outputURL: destinationURL
@@ -449,12 +485,12 @@ public enum BurnEngine {
         defer { try? FileManager.default.removeItem(at: tempRoot) }
 
 
-        progress(OperationUpdate(phase: "读取光盘文件", fractionCompleted: 0.05, message: "正在复制文件…"))
+        progress(OperationUpdate(phase: L10n.tr("engine.progress.reading_disc_files"), fractionCompleted: 0.05, message: L10n.tr("engine.progress.copying_files")))
         try await runBlocking(cancelHandle: cancelHandle) {
             try extractReadSource(media, entry: nil, to: tempRoot, ignoreMacOSMetadata: ignoreMacOSMetadata,
                                   cancelHandle: cancelHandle, rawURL: rawURL) { fraction, name in
-                progress(OperationUpdate(phase: "读取光盘文件", fractionCompleted: 0.05 + fraction * 0.45,
-                                         message: "正在读取「\(name)」…"))
+                progress(OperationUpdate(phase: L10n.tr("engine.progress.reading_disc_files"), fractionCompleted: 0.05 + fraction * 0.45,
+                                         message: L10n.fmt("engine.progress.reading_entry_format", name)))
             }
             if cancelHandle?.isCancelled == true { throw BurnEngineError.cancelled }
             try afterRead?()
@@ -474,9 +510,9 @@ public enum BurnEngine {
             progress: progress
         )
         progress(OperationUpdate(
-            phase: "备份完成",
+            phase: L10n.tr("progress.backup.done_phase"),
             fractionCompleted: 1.0,
-            message: "光盘备份已保存为「\(destinationURL.lastPathComponent)」。",
+            message: L10n.fmt("engine.progress.backup_done_msg_format", destinationURL.lastPathComponent),
             isFinished: true,
             canCancel: false,
             outputURL: destinationURL
@@ -496,22 +532,22 @@ public enum BurnEngine {
         try ensureCompleteMultiSessionReadable(drive.media)
         try await DriveIOGate.shared.withExclusiveAccess(driveID: drive.id, kind: .extract) {
             try validateLiveDriveForRead(drive)
-            progress(OperationUpdate(phase: "导出光盘文件", fractionCompleted: 0.05, message: "正在导出「\(entry.name)」…"))
+            progress(OperationUpdate(phase: L10n.tr("engine.progress.exporting_disc_files"), fractionCompleted: 0.05, message: L10n.fmt("engine.progress.exporting_entry_format", entry.name)))
 
             try await runBlocking(cancelHandle: cancelHandle) {
                 try extractReadSource(drive.media, entry: entry, to: destinationURL,
                                       ignoreMacOSMetadata: ignoreMacOSMetadata, cancelHandle: cancelHandle) { fraction, name in
-                    progress(OperationUpdate(phase: "导出光盘文件", fractionCompleted: max(0.05, fraction),
-                                             message: "正在导出「\(name)」…"))
+                    progress(OperationUpdate(phase: L10n.tr("engine.progress.exporting_disc_files"), fractionCompleted: max(0.05, fraction),
+                                             message: L10n.fmt("engine.progress.exporting_entry_format", name)))
                 }
             }
 
             if cancelHandle?.isCancelled == true { throw BurnEngineError.cancelled }
             try validateLiveDriveForRead(drive)
             progress(OperationUpdate(
-                phase: "导出完成",
+                phase: L10n.tr("progress.export.done_phase"),
                 fractionCompleted: 1.0,
-                message: "已将「\(entry.name)」导出到「\(destinationURL.lastPathComponent)」。",
+                message: L10n.fmt("engine.progress.export_entry_done_format", entry.name, destinationURL.lastPathComponent),
                 isFinished: true,
                 canCancel: false,
                 outputURL: destinationURL
@@ -530,22 +566,22 @@ public enum BurnEngine {
         try ensureCompleteMultiSessionReadable(drive.media)
         try await DriveIOGate.shared.withExclusiveAccess(driveID: drive.id, kind: .extract) {
             try validateLiveDriveForRead(drive)
-            progress(OperationUpdate(phase: "导出光盘文件", fractionCompleted: 0.05, message: "正在导出文件…"))
+            progress(OperationUpdate(phase: L10n.tr("engine.progress.exporting_disc_files"), fractionCompleted: 0.05, message: L10n.tr("engine.progress.exporting_files")))
 
             try await runBlocking(cancelHandle: cancelHandle) {
                 try extractReadSource(drive.media, entry: nil, to: destinationDirectory,
                                       ignoreMacOSMetadata: ignoreMacOSMetadata, cancelHandle: cancelHandle) { fraction, name in
-                    progress(OperationUpdate(phase: "导出光盘文件", fractionCompleted: max(0.05, fraction),
-                                             message: "正在导出「\(name)」…"))
+                    progress(OperationUpdate(phase: L10n.tr("engine.progress.exporting_disc_files"), fractionCompleted: max(0.05, fraction),
+                                             message: L10n.fmt("engine.progress.exporting_entry_format", name)))
                 }
             }
 
             if cancelHandle?.isCancelled == true { throw BurnEngineError.cancelled }
             try validateLiveDriveForRead(drive)
             progress(OperationUpdate(
-                phase: "导出完成",
+                phase: L10n.tr("progress.export.done_phase"),
                 fractionCompleted: 1.0,
-                message: "文件已导出到“\(destinationDirectory.lastPathComponent)”。",
+                message: L10n.fmt("progress.export_all.done_msg_format", destinationDirectory.lastPathComponent),
                 isFinished: true,
                 canCancel: false,
                 outputURL: destinationDirectory
@@ -611,9 +647,9 @@ public enum BurnEngine {
                 let sliceWidth = 1.0 / Double(totalCount)
 
                 progress(OperationUpdate(
-                    phase: "导出选中的文件（\(index + 1)/\(entries.count)）",
+                    phase: L10n.fmt("engine.progress.export_selected_progress_format", Int64(index + 1), Int64(entries.count)),
                     fractionCompleted: max(0.03, baseFraction),
-                    message: "正在导出「\(entry.name)」…"
+                    message: L10n.fmt("engine.progress.exporting_entry_format", entry.name)
                 ))
 
                 try await runBlocking(cancelHandle: cancelHandle) {
@@ -621,9 +657,9 @@ public enum BurnEngine {
                                           ignoreMacOSMetadata: ignoreMacOSMetadata, cancelHandle: cancelHandle) { fraction, name in
                         let overall = min(baseFraction + fraction * sliceWidth, 0.99)
                         progress(OperationUpdate(
-                            phase: "导出选中的文件（\(index + 1)/\(entries.count)）",
+                            phase: L10n.fmt("engine.progress.export_selected_progress_format", Int64(index + 1), Int64(entries.count)),
                             fractionCompleted: max(0.03, overall),
-                            message: "正在导出「\(name)」…"
+                            message: L10n.fmt("engine.progress.exporting_entry_format", name)
                         ))
                     }
                 }
@@ -633,9 +669,9 @@ public enum BurnEngine {
 
             try validateLiveDriveForRead(drive)
             progress(OperationUpdate(
-                phase: "导出完成",
+                phase: L10n.tr("progress.export.done_phase"),
                 fractionCompleted: 1.0,
-                message: "已将选中的 \(entries.count) 项文件导出到「\(destinationDirectory.lastPathComponent)」。",
+                message: L10n.fmt("progress.export_selected.done_msg_format", Int64(entries.count), destinationDirectory.lastPathComponent),
                 isFinished: true,
                 canCancel: false,
                 outputURL: destinationDirectory
@@ -725,9 +761,9 @@ public enum BurnEngine {
                 let baseFraction = Double(index) / Double(totalCount)
                 let sliceWidth = 1.0 / Double(totalCount)
                 progress(OperationUpdate(
-                    phase: "正在拷贝到剪贴板（\(index + 1)/\(entries.count)）",
+                    phase: L10n.fmt("engine.progress.clipboard_progress_format", Int64(index + 1), Int64(entries.count)),
                     fractionCompleted: max(0.03, baseFraction),
-                    message: "正在读取「\(entry.name)」…"
+                    message: L10n.fmt("engine.progress.reading_entry_format", entry.name)
                 ))
 
                 do {
@@ -736,9 +772,9 @@ public enum BurnEngine {
                                               ignoreMacOSMetadata: false, cancelHandle: cancelHandle) { fraction, name in
                             let overall = min(baseFraction + fraction * sliceWidth, 0.99)
                             progress(OperationUpdate(
-                                phase: "正在拷贝到剪贴板（\(index + 1)/\(entries.count)）",
+                                phase: L10n.fmt("engine.progress.clipboard_progress_format", Int64(index + 1), Int64(entries.count)),
                                 fractionCompleted: max(0.03, overall),
-                                message: "正在读取「\(name)」…"
+                                message: L10n.fmt("engine.progress.reading_entry_format", name)
                             ))
                         }
                     }
@@ -940,9 +976,9 @@ public enum BurnEngine {
         if !config.ignoreMacOSMetadata { args.append("-keep-mac-specific") }
         args += ["-default-volume-name", volumeName, "-o", temporaryISO.path, source.path]
 
-        progress(OperationUpdate(phase: "生成 ISO 镜像", fractionCompleted: 0.55, message: "正在打包「\(volumeName)」…"))
+        progress(OperationUpdate(phase: L10n.tr("engine.progress.building_iso"), fractionCompleted: 0.55, message: L10n.fmt("engine.progress.packing_volume_format", volumeName)))
         try await runProcess(executablePath: hdiutil, arguments: args, timeoutSeconds: 1800, cancelHandle: cancelHandle)
-        progress(OperationUpdate(phase: "核对镜像", fractionCompleted: 0.88, message: "正在检查生成的镜像完整性…", canCancel: false))
+        progress(OperationUpdate(phase: L10n.tr("engine.progress.verifying_iso"), fractionCompleted: 0.88, message: L10n.tr("engine.progress.verifying_iso_msg"), canCancel: false))
         let analysis = OpticalFormatInspector.inspect(url: temporaryISO)
         guard analysis.hasISO9660, analysis.hasJoliet, !config.preset.includesUDF || analysis.hasUDF else {
             throw BurnEngineError.commandFailed(analysis.inspectionError ?? "输出镜像缺少跨平台文件系统结构。")
@@ -1076,7 +1112,7 @@ public enum BurnEngine {
             }
             try FileManager.default.createDirectory(at: tempRoot, withIntermediateDirectories: true)
 
-            progress(OperationUpdate(phase: "准备写入光盘", fractionCompleted: 0.1, message: "正在整理要写入的文件…"))
+            progress(OperationUpdate(phase: L10n.tr("engine.progress.prepare_write_disc"), fractionCompleted: 0.1, message: L10n.tr("engine.progress.organizing_write_files")))
             let buildResult = try await runBlocking(cancelHandle: cancelHandle) {
                 let mutations = try UDFLiveSessionBuilder.mutations(
                     fromStagedItems: effectiveItems,
@@ -1125,7 +1161,7 @@ public enum BurnEngine {
             .appendingPathComponent("DiscDeck-Native-\(UUID().uuidString)", isDirectory: true)
         defer { if !leaseTransferredToObserver { try? FileManager.default.removeItem(at: tempRoot) } }
         let frozenConfig = effectiveConfig
-        progress(OperationUpdate(phase: "准备刻录", fractionCompleted: 0.01, message: "正在为写入和校验准备本地副本…"))
+        progress(OperationUpdate(phase: L10n.tr("progress.burn.prepare"), fractionCompleted: 0.01, message: L10n.tr("engine.progress.preparing_local_copy")))
         let staged = try await runBlocking(cancelHandle: cancelHandle) {
             try FileManager.default.createDirectory(at: tempRoot, withIntermediateDirectories: false)
             let capacity = drive.media.availableWritableBytes
@@ -1236,7 +1272,7 @@ public enum BurnEngine {
         }
         let rawURL = URL(fileURLWithPath: "/dev/r\(bsdName)")
         let toolchain = ToolchainDetector.detect()
-        progress(OperationUpdate(phase: "正在检查光盘", fractionCompleted: 0.05, message: "正在确认哪些文件可以保留…"))
+        progress(OperationUpdate(phase: L10n.tr("engine.progress.checking_disc"), fractionCompleted: 0.05, message: L10n.tr("engine.progress.checking_keepable_files")))
         let context = try await runBlocking(cancelHandle: cancelHandle) {
             // Recovery reports come from raw descriptors and track evidence, regardless of Finder mount state.
             var media = current
@@ -1328,7 +1364,7 @@ public enum BurnEngine {
         let items = filteredTopLevelItems(request.stagedItems, ignoreMacOSMetadata: config.ignoreMacOSMetadata)
         let label = request.volumeNameOverride ?? request.recoveryInfo.recoveredVolumeName ?? config.volumeName
         let ignoreMetadata = config.ignoreMacOSMetadata
-        progress(OperationUpdate(phase: "准备修复光盘", fractionCompleted: 0.15, message: "正在整理能读取的文件和这次的更改…"))
+        progress(OperationUpdate(phase: L10n.tr("progress.revive.prepare_repair"), fractionCompleted: 0.15, message: L10n.tr("engine.progress.preparing_repair_changes")))
         var udfBuild: UDFBuildResult?
         switch context.baseline {
         case let .udf(info):
@@ -1604,8 +1640,8 @@ public enum BurnEngine {
                     throw BurnEngineError.mediaChanged(technicalDetail: "SCSI 取锁前监控到其他 IOMedia。")
                 }
             }
-            progress(OperationUpdate(phase: "准备修复光盘", fractionCompleted: 0.24,
-                                     message: "正在确认光盘没有被更换…"))
+            progress(OperationUpdate(phase: L10n.tr("progress.revive.prepare_repair"), fractionCompleted: 0.24,
+                                     message: L10n.tr("engine.progress.checking_not_swapped")))
             try checkBeforeLock()
             try cancelHandle?.beginMediaOperation()
             guard SCSIMMCSession.unmountBSDDiskIfNeeded(binding, monitor: monitor) else {
@@ -1623,8 +1659,8 @@ public enum BurnEngine {
                 outcome = try runRevivalInLock(session: session, context: context, built: built,
                     liveMediaRegistryID: liveID, observedDifferentMedia: { monitor.observedDifferentMedia },
                     cancelHandle: cancelHandle) { done, total in
-                        progress(OperationUpdate(phase: "正在修复光盘", fractionCompleted: 0.3 + 0.5 * Double(done) / Double(total),
-                                                 message: "正在写入更改，请勿断开光驱。", canCancel: false))
+                        progress(OperationUpdate(phase: L10n.tr("engine.progress.repairing_disc"), fractionCompleted: 0.3 + 0.5 * Double(done) / Double(total),
+                                                 message: L10n.tr("engine.progress.writing_changes_keep_connected"), canCancel: false))
                     }
             } catch {
                 // A failure can mean a disconnect or a partial write. Do not
@@ -1857,18 +1893,18 @@ public enum BurnEngine {
             return
         case .dvdPlusRW, .dvdPlusRWDL:
             if discInfo.bgFormatStatus == 0 {
-                progress(OperationUpdate(phase: "正在初始化 DVD+RW", fractionCompleted: 0.16, message: "这可能需要几分钟，请勿断开光驱。", canCancel: false))
+                progress(OperationUpdate(phase: L10n.fmt("engine.progress.init_media_format", "DVD+RW"), fractionCompleted: 0.16, message: L10n.tr("engine.progress.init_minutes_msg"), canCancel: false))
                 try session.formatDVDPlusRW(timeoutSeconds: 180, cancelHandle: cancelHandle)
             }
         case .bdRE:
             // A failed READ CAPACITY on recorded media is not evidence that
             // the disc needs formatting. Propagate it from the check below.
             if discInfo.discStatus == 0 {
-                progress(OperationUpdate(phase: "正在初始化 BD-RE", fractionCompleted: 0.16, message: "这可能需要几分钟，请勿断开光驱。", canCancel: false))
+                progress(OperationUpdate(phase: L10n.fmt("engine.progress.init_media_format", "BD-RE"), fractionCompleted: 0.16, message: L10n.tr("engine.progress.init_minutes_msg"), canCancel: false))
                 try session.formatBDRE(timeoutSeconds: 300, cancelHandle: cancelHandle)
             }
         case .dvdRWSequential:
-            progress(OperationUpdate(phase: "正在初始化 DVD-RW", fractionCompleted: 0.16, message: "这可能需要几分钟，请勿断开光驱。", canCancel: false))
+            progress(OperationUpdate(phase: L10n.fmt("engine.progress.init_media_format", "DVD-RW"), fractionCompleted: 0.16, message: L10n.tr("engine.progress.init_minutes_msg"), canCancel: false))
             try session.formatDVDRWRestrictedOverwrite(timeoutSeconds: 300, cancelHandle: cancelHandle)
             profile = try session.getCurrentProfile()
             guard profile == .dvdRWRestrictedOverwrite else {
@@ -1892,9 +1928,9 @@ public enum BurnEngine {
         let eccAlign = profile.eccAlignmentBlocks
 
         progress(OperationUpdate(
-            phase: "准备写入光盘",
+            phase: L10n.tr("engine.progress.prepare_write_disc"),
             fractionCompleted: 0.28,
-            message: "正在创建光盘目录…",
+            message: L10n.tr("engine.progress.creating_directory"),
             canCancel: false
         ))
 
@@ -1925,7 +1961,7 @@ public enum BurnEngine {
         }
 
         let writeChunk = Int(max(1, min(eccAlign, 32)))
-        progress(OperationUpdate(phase: "正在初始化光盘", fractionCompleted: 0.36, message: "正在写入光盘目录和文件…", canCancel: false))
+        progress(OperationUpdate(phase: L10n.tr("engine.progress.initializing_disc"), fractionCompleted: 0.36, message: L10n.tr("engine.progress.writing_dir_files"), canCancel: false))
         try session.writeFileStream(
             from: plan.headImageURL,
             startLBA: 0,
@@ -1933,17 +1969,17 @@ public enum BurnEngine {
             cancelHandle: cancelHandle
         ) { done, total in
             let frac = total > 0 ? (0.36 + 0.46 * (Double(done) / Double(total))) : 0.6
-            progress(OperationUpdate(phase: "正在初始化光盘", fractionCompleted: frac, message: "正在写入光盘目录和文件，请勿断开光驱。", canCancel: false))
+            progress(OperationUpdate(phase: L10n.tr("engine.progress.initializing_disc"), fractionCompleted: frac, message: L10n.tr("engine.progress.writing_dir_files_keep"), canCancel: false))
         }
 
-        progress(OperationUpdate(phase: "正在初始化光盘", fractionCompleted: 0.85, message: "正在保存光盘信息…", canCancel: false))
+        progress(OperationUpdate(phase: L10n.tr("engine.progress.initializing_disc"), fractionCompleted: 0.85, message: L10n.tr("engine.progress.saving_disc_info"), canCancel: false))
         for extent in plan.tailExtents {
             try session.writeSectors(startLBA: extent.lba, data: extent.data, chunkSectors: writeChunk, cancelHandle: cancelHandle)
         }
 
-        progress(OperationUpdate(phase: "即将完成初始化", fractionCompleted: 0.94, message: "正在完成写入，请勿断开光驱。", canCancel: false))
+        progress(OperationUpdate(phase: L10n.tr("engine.progress.finishing_init"), fractionCompleted: 0.94, message: L10n.tr("engine.progress.finishing_write_keep"), canCancel: false))
         try session.synchronizeCache(timeoutSeconds: 120, cancelHandle: cancelHandle, abortOnUnitAttention: true)
-        progress(OperationUpdate(phase: "正在检查光盘目录", fractionCompleted: 0.97, message: "正在读回目录，请勿断开光驱。", canCancel: false))
+        progress(OperationUpdate(phase: L10n.tr("engine.progress.verifying_dir"), fractionCompleted: 0.97, message: L10n.tr("engine.progress.verifying_dir_keep"), canCancel: false))
         do {
             try plan.verifyDirectory(read: session.readSectors)
         } catch let error as BurnEngineError {
@@ -2045,7 +2081,7 @@ public enum BurnEngine {
         let rawDeviceURL = URL(fileURLWithPath: "/dev/r\(bsdName)")
         let eccAlign: UInt64 = drive.media.mediaClass == .cd ? 1 : (drive.media.mediaClass == .bluRay ? UDFSpec.bdECCBlockSectors : UDFSpec.dvdECCBlockSectors)
 
-        progress(OperationUpdate(phase: "检查光盘", fractionCompleted: 0.06, message: "正在确认可用空间…"))
+        progress(OperationUpdate(phase: L10n.tr("engine.progress.checking_disc"), fractionCompleted: 0.06, message: L10n.tr("engine.progress.checking_free_space")))
 
         // Obtain live track geometry: prefer drutil trackinfo (doesn't require exclusive SCSI lock while mounted),
         // falling back to direct SCSI MMC probe if needed.
@@ -2079,7 +2115,7 @@ public enum BurnEngine {
         }
         try FileManager.default.createDirectory(at: tempRoot, withIntermediateDirectories: true)
 
-        progress(OperationUpdate(phase: "准备保存", fractionCompleted: 0.14, message: "正在整理更改…"))
+        progress(OperationUpdate(phase: L10n.tr("progress.burn.prepare_save"), fractionCompleted: 0.14, message: L10n.tr("engine.progress.organizing_changes")))
 
         let buildResult = try await runBlocking(cancelHandle: cancelHandle) {
             var mutations = extraMutations
@@ -2177,7 +2213,7 @@ public enum BurnEngine {
                   scsiDrive.opticalDriveRegistryID == driveID else { throw BurnEngineError.cannotIdentifyMedia }
             let binding = try OpticalDiskBinding(name: bsdName, driveID: driveID, mediaID: identity)
             let monitor = try OpticalMediaInstanceMonitor(driveID: driveID, expectedID: identity)
-            progress(OperationUpdate(phase: "准备保存", fractionCompleted: 0.25, message: "正在准备光驱，请勿断开连接。", canCancel: false))
+            progress(OperationUpdate(phase: L10n.tr("progress.burn.prepare_save"), fractionCompleted: 0.25, message: L10n.tr("engine.progress.preparing_drive_keep"), canCancel: false))
             let deviceBox = SendableBox(device)
             return try await runBlocking(cancelHandle: cancelHandle) {
                 _ = try validateCurrentMedia(drive, on: deviceBox.value, requiresIdentity: true)
@@ -2235,14 +2271,14 @@ public enum BurnEngine {
                         cancelHandle: cancelHandle
                     ) { done, total in
                         let frac = total > 0 ? (0.30 + 0.50 * (Double(done) / Double(total))) : 0.5
-                        progress(OperationUpdate(phase: "正在保存到光盘", fractionCompleted: frac, message: "正在写入更改，请勿断开光驱。", canCancel: false))
+                        progress(OperationUpdate(phase: L10n.tr("engine.progress.saving_to_disc"), fractionCompleted: frac, message: L10n.tr("engine.progress.writing_changes_keep_connected"), canCancel: false))
                     }
-                    progress(OperationUpdate(phase: "正在保存到光盘", fractionCompleted: 0.84, message: "正在更新文件列表…", canCancel: false))
+                    progress(OperationUpdate(phase: L10n.tr("engine.progress.saving_to_disc"), fractionCompleted: 0.84, message: L10n.tr("engine.progress.updating_file_list"), canCancel: false))
                     try session.synchronizeCache(timeoutSeconds: 120, cancelHandle: cancelHandle, abortOnUnitAttention: true)
 
                     // Per MMC-5 Table 231: close open track (0x01) first, then close border/session (0x02)
                     // or finalize (0x06 ONLY on DVD+R / DVD+R DL / BD-R; CD-R/DVD-R finalize via 0x02 with Multi-Session=00b).
-                    progress(OperationUpdate(phase: "正在完成写入", fractionCompleted: 0.88, message: "请勿断开光驱。", canCancel: false))
+                    progress(OperationUpdate(phase: L10n.tr("engine.progress.completing_write"), fractionCompleted: 0.88, message: L10n.tr("engine.progress.do_not_disconnect"), canCancel: false))
                     try session.closeTrackOrSession(function: .closeTrack, trackNumber: openTrackNumber, timeoutSeconds: 240, cancelHandle: cancelHandle, abortOnUnitAttention: true)
 
                     let supportsFunction06Finalize: Bool = switch liveProfile {
@@ -2250,16 +2286,16 @@ public enum BurnEngine {
                     default: false
                     }
                     if config.finalizeDisc {
-                        progress(OperationUpdate(phase: "正在封盘", fractionCompleted: 0.92, message: "完成后不能再添加文件。请勿断开光驱。", canCancel: false))
+                        progress(OperationUpdate(phase: L10n.tr("engine.progress.finalizing_disc"), fractionCompleted: 0.92, message: L10n.tr("engine.progress.finalizing_msg"), canCancel: false))
                         let closeFn: MMCCloseFunction = supportsFunction06Finalize ? .finalizeDiscFull : .closeSessionBorder
                         try session.closeTrackOrSession(function: closeFn, trackNumber: 0, timeoutSeconds: 240, cancelHandle: cancelHandle, abortOnUnitAttention: true)
                     } else {
-                        progress(OperationUpdate(phase: "正在完成本次刻录", fractionCompleted: 0.92, message: "正在保留剩余空间，方便下次添加文件。", canCancel: false))
+                        progress(OperationUpdate(phase: L10n.tr("engine.progress.closing_session"), fractionCompleted: 0.92, message: L10n.tr("engine.progress.closing_session_msg"), canCancel: false))
                         try session.closeTrackOrSession(function: .closeSessionBorder, trackNumber: 0, timeoutSeconds: 240, cancelHandle: cancelHandle, abortOnUnitAttention: true)
                     }
 
                     if config.verifyAfterBurn {
-                        progress(OperationUpdate(phase: "正在检查光盘", fractionCompleted: 0.95, message: "正在核对刚保存的内容…", canCancel: false))
+                        progress(OperationUpdate(phase: L10n.tr("engine.progress.checking_disc"), fractionCompleted: 0.95, message: L10n.tr("engine.progress.verifying_saved"), canCancel: false))
                         let expectedHandle = try FileHandle(forReadingFrom: sessionURL)
                         defer { try? expectedHandle.close() }
                         let verifyChunk = Int(max(1, min(eccAlign, 32)))
@@ -2334,7 +2370,7 @@ public enum BurnEngine {
         if effectiveItems.isEmpty {
             stagedMutations = []
         } else {
-            progress(OperationUpdate(phase: "准备文件", fractionCompleted: 0.04, message: "正在检查要保存的文件…", canCancel: true))
+            progress(OperationUpdate(phase: L10n.tr("progress.prepare_files"), fractionCompleted: 0.04, message: L10n.tr("engine.progress.checking_files_to_save"), canCancel: true))
             stagedMutations = try await runBlocking(cancelHandle: cancelHandle) {
                 try stageLocalSnapshotForOverwriteUDF(
                     items: effectiveItems,
@@ -2422,7 +2458,7 @@ public enum BurnEngine {
             try verifyIdentity()
             try cancelHandle?.beginMediaOperation()
             if let binding {
-                progress(OperationUpdate(phase: "准备光驱", fractionCompleted: 0.08, message: "正在准备写入，请勿断开光驱。", canCancel: false))
+                progress(OperationUpdate(phase: L10n.tr("engine.progress.preparing_drive"), fractionCompleted: 0.08, message: L10n.tr("engine.progress.preparing_write_keep"), canCancel: false))
                 guard SCSIMMCSession.unmountBSDDiskIfNeeded(binding, monitor: monitor) else {
                     throw BurnEngineError.burnFailed("无法卸载当前光盘卷（可能正被访达或其他程序占用），已中止初始化以保护数据。")
                 }
@@ -2512,7 +2548,7 @@ public enum BurnEngine {
         var cleanupTransferred = false
         defer { if !cleanupTransferred { try? FileManager.default.removeItem(at: tempRoot) } }
         let stagedImage = tempRoot.appendingPathComponent(imageURL.lastPathComponent)
-        progress(OperationUpdate(phase: "准备刻录", fractionCompleted: 0.01, message: "正在为镜像写入和校验准备本地副本…"))
+        progress(OperationUpdate(phase: L10n.tr("progress.burn.prepare"), fractionCompleted: 0.01, message: L10n.tr("engine.progress.preparing_image_copy")))
         let stagedVersion = try await runBlocking(cancelHandle: cancelHandle) {
             try FileManager.default.createDirectory(at: tempRoot, withIntermediateDirectories: false)
             try BurnSnapshot.copyRegular(imageURL, to: stagedImage, expected: version,
@@ -2653,7 +2689,7 @@ public enum BurnEngine {
         }
         try FileManager.default.createDirectory(at: stagedDir, withIntermediateDirectories: true)
 
-        progress(OperationUpdate(phase: "准备添加文件", fractionCompleted: 0.1, message: "正在读取光盘里的原有文件…"))
+        progress(OperationUpdate(phase: L10n.tr("progress.burn.prepare_append"), fractionCompleted: 0.1, message: L10n.tr("engine.progress.reading_existing_files")))
         try await runBlocking(cancelHandle: cancelHandle) {
             try stageItemsIntoDirectory(items, destinationRoot: stagedDir, suppressMacJunk: config.ignoreMacOSMetadata, cancelHandle: cancelHandle)
         }
@@ -2877,7 +2913,7 @@ public enum BurnEngine {
                     observer.failBeforeSubmission(BurnEngineError.cancelled)
                     return
                 }
-                progress(OperationUpdate(phase: "准备刻录", fractionCompleted: 0.02, message: "正在准备光驱与文件…"))
+                progress(OperationUpdate(phase: L10n.tr("progress.burn.prepare"), fractionCompleted: 0.02, message: L10n.tr("engine.progress.preparing_drive_files")))
                 observer.launch.start(cancelHandle: cancelHandle, prepare: {
                     let dev = input.value.0
                     let (burn, requiredBlocks) = prepared.value
@@ -2961,9 +2997,9 @@ public enum BurnEngine {
                 observer.start()
 
                 progress(OperationUpdate(
-                    phase: complete ? "正在完全擦除" : "正在快速擦除",
+                    phase: complete ? L10n.tr("progress.erase.complete_phase") : L10n.tr("progress.erase.quick_phase"),
                     fractionCompleted: 0.05,
-                    message: "正在擦除光盘，请勿拔出光驱…",
+                    message: L10n.tr("progress.erase.msg"),
                     canCancel: false
                 ))
                 observer.launch.start(cancelHandle: cancelHandle, prepare: {
@@ -3631,8 +3667,8 @@ private final class BurnProgressObserver: NSObject, @unchecked Sendable {
             self.wakeObserver = nil
         }
         if case .success = result, let postWriteVerification, completion != nil {
-            progress(OperationUpdate(phase: "正在检查光盘", check: .readBackDisc, fractionCompleted: 0.98,
-                                     message: "正在确认光盘上的新目录…"))
+            progress(OperationUpdate(phase: L10n.tr("engine.progress.checking_disc"), check: .readBackDisc, fractionCompleted: 0.98,
+                                     message: L10n.tr("engine.progress.verifying_new_dir")))
             // A synchronous optical read may outlast the retry loop's 25 s
             // deadline. Unblock the UI, but keep the lease until I/O returns.
             let timeout = DispatchWorkItem { [weak self] in
@@ -3738,7 +3774,7 @@ private final class BurnProgressObserver: NSObject, @unchecked Sendable {
             resumeUIOnly(.failure(BurnEngineError.recordingStatusLost))
             return
         case .warn:
-            progress(OperationUpdate(phase: "正在等待光驱更新进度", message: "程序仍在检查写入状态。请保持供电，切勿重复写入。",
+            progress(OperationUpdate(phase: L10n.tr("engine.progress.waiting_drive_progress"), message: L10n.tr("engine.progress.waiting_burn_status"),
                                      canCancel: false))
             return
         case .waiting: return
@@ -3748,21 +3784,21 @@ private final class BurnProgressObserver: NSObject, @unchecked Sendable {
         let percent = BurnEngine.sanitizeProgressFraction((status[DRStatusPercentCompleteKey] as? NSNumber)?.doubleValue)
         submission?.observe(state)
         if state == DRStatusStateFinishing, submission != nil, trackProducer?.passedPreparationOrProducedData == false {
-            progress(OperationUpdate(phase: "等待光驱响应", message: "请勿断开光驱。", canCancel: false))
+            progress(OperationUpdate(phase: L10n.tr("engine.progress.waiting_drive_response"), message: L10n.tr("engine.progress.do_not_disconnect"), canCancel: false))
             return
         }
         switch state {
         case DRStatusStatePreparing:
-            progress(OperationUpdate(phase: "准备刻录", fractionCompleted: percent, reportedByDrive: true, message: "正在准备文件与光驱…"))
+            progress(OperationUpdate(phase: L10n.tr("progress.burn.prepare"), fractionCompleted: percent, reportedByDrive: true, message: L10n.tr("engine.progress.preparing_drive_files")))
         case DRStatusStateSessionOpen, DRStatusStateTrackOpen:
-            progress(OperationUpdate(phase: "开始写入", fractionCompleted: percent, reportedByDrive: true, message: "正在准备光盘写入位置…"))
+            progress(OperationUpdate(phase: L10n.tr("engine.progress.starting_write"), fractionCompleted: percent, reportedByDrive: true, message: L10n.tr("engine.progress.preparing_write_pos")))
         case DRStatusStateTrackWrite:
-            progress(OperationUpdate(phase: "正在刻录", fractionCompleted: percent, reportedByDrive: true, message: "正在写入文件，请保持光驱连接。"))
+            progress(OperationUpdate(phase: L10n.tr("engine.progress.burning"), fractionCompleted: percent, reportedByDrive: true, message: L10n.tr("engine.progress.writing_files_keep")))
         case DRStatusStateTrackClose, DRStatusStateSessionClose, DRStatusStateFinishing:
-            progress(OperationUpdate(phase: "正在完成", fractionCompleted: percent, reportedByDrive: true, message: "正在整理光盘目录，请勿拔出光驱…", canCancel: false))
+            progress(OperationUpdate(phase: L10n.tr("engine.progress.finishing"), fractionCompleted: percent, reportedByDrive: true, message: L10n.tr("engine.progress.finishing_dir_keep"), canCancel: false))
         case DRStatusStateVerifying:
             enteredVerification = true
-            progress(OperationUpdate(phase: "正在检查文件", check: .verifyFiles, fractionCompleted: percent, reportedByDrive: true, message: "正在核对写入的文件，请保持光驱连接。", canCancel: false))
+            progress(OperationUpdate(phase: L10n.tr("engine.progress.verifying_files"), check: .verifyFiles, fractionCompleted: percent, reportedByDrive: true, message: L10n.tr("engine.progress.verifying_files_keep"), canCancel: false))
         default:
             break
         }
@@ -3916,7 +3952,7 @@ private final class EraseProgressObserver: NSObject, @unchecked Sendable {
             cb?(.failure(BurnEngineError.recordingStatusLost))
             return
         case .warn:
-            progress(OperationUpdate(phase: "正在等待光驱更新进度", message: "擦除可能需要较长时间。程序仍在检查，请保持供电。",
+            progress(OperationUpdate(phase: L10n.tr("engine.progress.waiting_drive_progress"), message: L10n.tr("engine.progress.waiting_erase_status"),
                                      canCancel: false))
             return
         case .waiting: return
@@ -3927,9 +3963,9 @@ private final class EraseProgressObserver: NSObject, @unchecked Sendable {
 
         switch state {
         case DRStatusStatePreparing:
-            progress(OperationUpdate(phase: "准备擦除", fractionCompleted: percent, reportedByDrive: true, message: "正在准备擦除光盘…", canCancel: false))
+            progress(OperationUpdate(phase: L10n.tr("engine.progress.prepare_erase"), fractionCompleted: percent, reportedByDrive: true, message: L10n.tr("engine.progress.prepare_erase_msg"), canCancel: false))
         case DRStatusStateErasing:
-            progress(OperationUpdate(phase: "正在擦除", fractionCompleted: percent, reportedByDrive: true, message: "请勿断开光驱，擦除过程可能需要几分钟。", canCancel: false))
+            progress(OperationUpdate(phase: L10n.tr("engine.progress.erasing"), fractionCompleted: percent, reportedByDrive: true, message: L10n.tr("engine.progress.erasing_minutes_msg"), canCancel: false))
         default:
             break
         }

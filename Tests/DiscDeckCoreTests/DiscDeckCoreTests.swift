@@ -546,7 +546,12 @@ enum DiscDeckSelfTest {
             media: MediaInfo(state: .present, mediaType: "DVD+R", mediaClass: .dvd, isBlank: true, isOverwritable: true, blocksFree: 2_295_104)
         )
         try assertTrue(!dvdPlusRDrive.supportsHardwareTestWriteForCurrentMedia, "DVD+R must never report hardware test-write support")
-        try assertEqual(dvdPlusRDrive.burnSpeedOptions.map(\.label), ["4x（5.5 MB/s）", "8x（11.1 MB/s）"])
+        try L10n.withLanguage("en") {
+            try assertEqual(dvdPlusRDrive.burnSpeedOptions.map(\.label), ["4x (5.5 MB/s)", "8x (11.1 MB/s)"])
+        }
+        try L10n.withLanguage("zh-Hans") {
+            try assertEqual(dvdPlusRDrive.burnSpeedOptions.map(\.label), ["4x（5.5 MB/s）", "8x（11.1 MB/s）"])
+        }
 
         let smallItem = StagedItem(name: "ok.txt", isDirectory: false, sizeBytes: 1024)
         do {
@@ -2904,15 +2909,27 @@ enum DiscDeckSelfTest {
         try assertTrue(!strictAppend.prepare(nil, for: nil, toMedia: recorded))
 
 
-        // 4. BurnEngineError multi-line friendlySummary
+        // 4. BurnEngineError multi-line friendlySummary (zh-Hans extracts concise first line; non-zh-Hans uses localized fallback without CJK leakage)
         let rawErr = "刻录中有错误数据。\nDRStatusError=0x80020062 (kDRBurnFailedErr)\nSense: 05/21/02"
-        let info = BurnEngineError.presentable(from: BurnEngineError.burnFailed(rawErr))
-        try assertEqual(info.message, "刻录中有错误数据。", "Multi-line error must extract concise first line as friendly message")
-        try assertEqual(info.technicalDetail, rawErr, "Full diagnostic detail must be preserved")
-        let mismatch = "光盘写入后校验失败（LBA 319 数据不一致）。"
-        let failure = BurnEngineError.burnFailed(mismatch).presentableInfo
-        try assertTrue(failure.message.contains("保留原文件") && !failure.message.contains("LBA"))
-        try assertEqual(failure.technicalDetail, mismatch)
+        try L10n.withLanguage("zh-Hans") {
+            let info = BurnEngineError.presentable(from: BurnEngineError.burnFailed(rawErr))
+            try assertEqual(info.message, "刻录中有错误数据。", "Multi-line error must extract concise first line as friendly message in zh-Hans")
+            try assertEqual(info.technicalDetail, rawErr, "Full diagnostic detail must be preserved")
+            let mismatch = "光盘写入后校验失败（LBA 319 数据不一致）。"
+            let failure = BurnEngineError.burnFailed(mismatch).presentableInfo
+            try assertTrue(failure.message.contains("保留原文件") && !failure.message.contains("LBA"))
+            try assertEqual(failure.technicalDetail, mismatch)
+        }
+        try L10n.withLanguage("en") {
+            let info = BurnEngineError.presentable(from: BurnEngineError.burnFailed(rawErr))
+            try assertEqual(info.message, L10n.tr("error.burn_failed.fallback"), "Non-zh-Hans locales must not leak raw CJK into alert body")
+            try assertEqual(info.technicalDetail, rawErr, "Full diagnostic detail must still be preserved")
+            let mismatch = "光盘写入后校验失败（LBA 319 数据不一致）。"
+            let failure = BurnEngineError.burnFailed(mismatch).presentableInfo
+            try assertEqual(failure.message, L10n.tr("error.friendly.verify_mismatch"))
+            try assertTrue(!failure.message.contains("LBA"))
+            try assertEqual(failure.technicalDetail, mismatch)
+        }
     }
 
     private static func patchImage(_ discURL: URL, atLBA lba: UInt64, withContentsOf chunkURL: URL) throws {
@@ -3995,7 +4012,7 @@ extension DiscDeckSelfTest {
         try assertEqual(recovery.skippedSessions.map(\.evidence), [.emptyOrCorruptVerified, .unsupportedStructure])
         try requireReadOnly(recovery.strategy, "Any unsupported skipped session prevents recovery writes")
         let diagnosis = DiscDiagnosisEngine.diagnose(media: scanned, toolchain: ToolchainStatus())
-        try assertTrue(diagnosis.explanation.contains("连续 2 次"), "Diagnosis must disclose both failed sessions")
+        try assertTrue(diagnosis.explanation.contains(L10n.fmt("diag.recovery.skipped_many_format", Int64(2))), "Diagnosis must disclose both failed sessions")
 
         let short = RevivalBlockReader(Data(count: 1500 * revivalSectorSize), missingRanges: [600...600])
         try assertEqual(UDFSessionReader.assessFailedUDFSession(backend: short, startLBA: 0, endLBA: 1500),
@@ -4234,7 +4251,9 @@ extension DiscDeckSelfTest {
                 evidence: .emptyOrCorruptVerified, detail: "历史 VAT 之后的轨道尾部。")
         ])
         let diagnosis = DiscDiagnosisEngine.diagnose(media: open.media, toolchain: ToolchainStatus())
-        try assertTrue(diagnosis.explanation.contains("较早的版本") && diagnosis.explanation.contains("备份"))
+        try assertTrue(diagnosis.explanation.contains(L10n.tr("diag.recovery.detail_prefix"))
+                       && (diagnosis.explanation.contains(L10n.tr("diag.recovery.revivable.next"))
+                           || diagnosis.explanation.contains(L10n.tr("diag.recovery.earlier.next_rw"))))
         try assertTrue(!diagnosis.explanation.contains("LBA") && !diagnosis.headline.contains("VAT"))
         try assertEqual(open.recovery.baseline.content.pinnedVATLBA, 319)
 
@@ -5372,7 +5391,7 @@ extension DiscDeckSelfTest {
         let detail = BurnEngineError.mediaChanged(technicalDetail: unarmed.lastFailureReason)
         guard case .mediaChanged = detail else { throw AssertionFailure(description: "mediaChanged must remain matchable") }
         let presentable = BurnEngineError.presentable(from: detail)
-        try assertEqual(presentable.title, "无法确认光盘状态")
+        try assertEqual(presentable.title, L10n.tr("error.media_changed.title_state"))
         try assertTrue(presentable.technicalDetail?.contains("IOMedia") == true)
         try assertTrue(BurnEngineError.mediaChanged.presentableInfo.technicalDetail?.isEmpty == false)
 
