@@ -2,7 +2,7 @@
 
 **DiscDeck** 是一款面向 macOS 的原生光驱与光盘刻录工具（SwiftUI + Swift 6），无需安装内核扩展（kext）、无需关闭 SIP，支持一次写入光盘、可擦写光盘、ISO 镜像制作与刻录、多区段追加、UDF 2.01 U 盘模式以及受损区段只读回溯与恢复。
 
-> **English Summary:** DiscDeck is a native macOS 14+ optical disc burning and management app written in Swift 6 / SwiftUI. It supports standard ISO 9660 / Joliet / UDF 1.50 archival burning, multi-session appending, native pure-Swift UDF 2.01 + VAT ("USB-drive mode" for write-once media) and UDF 2.01 Sparable / Fixed-Packet initialization (for rewritable DVD±RW / BD-RE / CD-RW), image burning & backup, and damaged-session readback recovery—without kexts or disabling SIP.
+> **English Summary:** DiscDeck is a native macOS 14+ optical disc burning and management app written in Swift 6 / SwiftUI, localized into **10 languages** (`en`, `zh-Hans`, `zh-Hant`, `ja`, `ko`, `de`, `fr`, `es`, `pt-BR`, `ru`). It supports standard ISO 9660 / Joliet / UDF 1.50 archival burning, multi-session appending, native pure-Swift UDF 2.01 + VAT ("USB-drive mode" for write-once media) and UDF 2.01 Sparable / Fixed-Packet initialization (for rewritable DVD±RW / BD-RE / CD-RW), image burning & backup, and damaged-session readback recovery—without kexts or disabling SIP.
 
 ---
 
@@ -25,8 +25,36 @@
   - 写入前校验盘片身份与源文件版本；光驱断连、超时或状态丢失时明确区分“已停止 / 失败 / 结果未确认”，不盲目自动重试。
   - 遇到中断刻录造成的受损末区段时，支持只读回溯较早健康区段并优先引导备份，再按策略执行原地修复。
 - **内置命令行接口（CLI）**：支持 `--scan`、`--scsi-probe`、`--inspect-iso`、`--udf-inspect`、`--udf-init`、`--udf-append`。
+- **完整多语言支持（10 种语言）**：原生适配 macOS 系统语言与「按应用指定语言」，内置英语、简体中文、繁体中文、日语、韩语、德语、法语、西班牙语、巴西葡萄牙语与俄语。
 
 更多使用与排障说明见 [docs/start-here.md](docs/start-here.md)。
+
+---
+
+## 多语言支持 / Localization
+
+DiscDeck 默认自动跟随 macOS 语言设置，也可以在「系统设置 → 通用 → 语言与地区 → 应用程序」中为 DiscDeck 单独指定语言。
+
+| 语言代码 | 语言 | Native Name |
+| :--- | :--- | :--- |
+| `en` | 英语（基准回退） | English |
+| `zh-Hans` | 简体中文 | 简体中文 |
+| `zh-Hant` | 繁体中文（台湾） | 繁體中文（台灣） |
+| `ja` | 日语 | 日本語 |
+| `ko` | 韩语 | 한국어 |
+| `de` | 德语 | Deutsch |
+| `fr` | 法语 | Français |
+| `es` | 西班牙语 | Español |
+| `pt-BR` | 葡萄牙语（巴西） | Português (Brasil) |
+| `ru` | 俄语 | Русский |
+
+- **调试 / CLI 临时切换语言**：启动可执行文件或测试时可通过环境变量覆盖，例如：
+  ```sh
+  DISCDECK_LANG=ja swift run -c release DiscDeckSelfTest
+  DISCDECK_LANG=de /path/to/DiscDeck.app/Contents/MacOS/DiscDeck --udf-inspect
+  ```
+  > 注：`DISCDECK_LANG` 仅覆盖 DiscDeck 自身文案；文件选择框、标准系统菜单等 macOS 系统组件仍遵循系统或「按应用语言」设置。
+- **参与翻译贡献**：所有词条统一维护在 `Sources/DiscDeckCore/Resources/<lang>.lproj/`（`Localizable.strings` 与 `InfoPlist.strings`）。提交前运行 `swift run -c release DiscDeckSelfTest` 与 `zsh scripts/check-app-state.sh` 会自动校验全语种键值对齐、格式占位符一致性与语法合法性。
 
 ---
 
@@ -95,7 +123,7 @@ swift run -c release DiscDeckRWLab --profile dvd+rw --cycles 5 --seed 1
 ├── Info.plist                     # 应用元数据
 ├── Sources/
 │   ├── CSCSITaskBridge/           # IOKit / SCSITaskLib C 桥接层
-│   ├── DiscDeckCore/              # 光驱探测、DiscRecording、SCSI MMC、ISO/UDF 2.01 读写与恢复引擎
+│   ├── DiscDeckCore/              # 光驱探测、DiscRecording、SCSI MMC、ISO/UDF 2.01 读写、恢复引擎与多语言资源（Resources/*.lproj）
 │   └── DiscDeckApp/               # SwiftUI 界面、AppState 状态机与 CLI 入口
 ├── Tests/
 │   ├── DiscDeckCoreTests/         # 核心离线自检（DiscDeckSelfTest）
