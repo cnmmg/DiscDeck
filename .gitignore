@@ -1,0 +1,33 @@
+# SwiftPM / Xcode build products
+.build/
+.swiftpm/
+DerivedData/
+*.xcodeproj/
+*.xcworkspace/
+xcuserdata/
+Package.resolved
+
+# Local packaging & test outputs
+artifacts/
+backup/
+dist/
+research/
+*.app
+*.dmg
+*.iso
+*.udf
+*.img
+*.cdr
+*.raw
+*.bin
+*.zip
+*.tar.gz
+*.tgz
+*.sha256
+*.log
+
+# OS & editor junk
+.DS_Store
+._*
+.vscode/
+.idea/
