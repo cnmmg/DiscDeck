@@ -13,7 +13,10 @@
 "common.unknown" = "Inconnu";
 "common.unknown_speed" = "Vitesse inconnue";
 "common.bytes_format" = "%1$llu octets";
-"common.speed_label_format" = "%1$@ (%2$.1f MB/s)";
+"common.byte_one" = "1 octet";
+"common.usb_device" = "Périphérique USB";
+"common.optical_drive" = "Lecteur optique";
+"common.speed_label_format" = "%1$@ (%2$.1f Mo/s)";
 "common.save_to_mac" = "Enregistrer sur Mac";
 "common.open_in_finder" = "Ouvrir dans le Finder";
 "common.reveal_in_finder" = "Afficher dans le Finder";
@@ -121,7 +124,7 @@
 "workspace.install_guide_button" = "Guide d’installation…";
 "workspace.latest_session_incomplete" = "Impossible de lire tous les fichiers récemment écrits. Choisissez Redétecter les lecteurs dans « Plus ».";
 "workspace.finder_older_session" = "Le Finder affiche une session antérieure. DiscDeck affiche les derniers fichiers enregistrés.";
-"workspace.oversized_auto_finalize" = "Un fichier dépasse 4 GB. « Graver en une fois » a été présélectionné et peut être modifié à l’étape suivante.";
+"workspace.oversized_auto_finalize" = "Un fichier dépasse 4 Go. « Graver en une fois » a été présélectionné et peut être modifié à l’étape suivante.";
 "workspace.view_files_picker" = "Afficher les fichiers";
 "workspace.pane.on_disc" = "Sur le disque";
 "workspace.pane.on_disc_count_format" = "Sur le disque (%1$lld)";
@@ -169,7 +172,7 @@
 "staging.context.remove" = "Retirer de la liste";
 "staging.issue.missing" = "Fichier original introuvable";
 "staging.issue.conflict" = "Conflit de nom avec un fichier présent sur le disque";
-"staging.issue.oversized" = "Contient un fichier dépassant 4 GB";
+"staging.issue.oversized" = "Contient un fichier dépassant 4 Go";
 "staging.issue.filtered_junk" = "Métadonnées cachées macOS — ignorées";
 "staging.size_unconfirmed" = "Taille en attente";
 "staging.remove_item_a11y_format" = "Retirer %1$@ de la liste";
@@ -306,7 +309,7 @@
 "sheet.burn.action_burn" = "Lancer la gravure";
 "sheet.burn.recheck_drive_disc" = "Veuillez revérifier votre lecteur et votre disque.";
 "sheet.burn.destination_format" = "%1$@ · %2$@%3$@";
-"sheet.burn.blank_prefix" = "Vierge · ";
+"sheet.burn.blank_media_format" = "%1$@ vierge";
 "sheet.burn.available_suffix_format" = " · %1$@ disponibles";
 "sheet.burn.target_invalid" = "Le disque a été éjecté, remplacé ou est indisponible. Veuillez vérifier le disque inséré.";
 "sheet.burn.reconfirm_current" = "Revérifier le disque actuel";
@@ -323,11 +326,11 @@
 "sheet.burn.rw_whole_disc_notice" = "Le disque entier sera gravé. Effacez-le plus tard pour le réutiliser.";
 "sheet.burn.single_session_only" = "Ce disque ne prend en charge qu’une seule session. Aucun fichier ne pourra être ajouté ensuite.";
 "sheet.burn.question_blank" = "Comment souhaitez-vous utiliser ce disque par la suite ?";
-"sheet.burn.oversized_disabled" = "Contient un fichier supérieur à 4 GB ; ce mode n’est pas disponible.";
+"sheet.burn.oversized_disabled" = "Contient un fichier supérieur à 4 Go ; ce mode n’est pas disponible.";
 "sheet.burn.rw_usb_advanced_note" = "Après l’initialisation, DiscDeck vérifie le répertoire et garde le disque monté pour un accès direct aux fichiers.";
 "sheet.burn.format_picker" = "Format du disque";
 "sheet.burn.format_universal" = "Universel (recommandé)";
-"sheet.burn.format_legacy" = "Compatibilité étendue (max. 4 GB par fichier)";
+"sheet.burn.format_legacy" = "Compatibilité étendue (max. 4 Go par fichier)";
 "sheet.burn.format_help" = "Universel inclut UDF 1.50, ISO 9660 et Joliet. Compatibilité étendue utilise uniquement ISO 9660 et Joliet.";
 "sheet.burn.speed_label" = "Vitesse de gravure";
 "sheet.burn.speed_drive_auto" = "Automatique (par défaut du lecteur)";
@@ -395,7 +398,7 @@
 "sheet.progress.msg_delayed_file" = "La lecture des fichiers prend plus de temps que prévu. Vérifiez que les volumes source et cible sont toujours disponibles.";
 
 "sheet.image_burn.footer_test" = "La simulation n’écrit pas sur le disque.";
-"sheet.image_burn.footer_mac_only" = "Le disque sera finalisé après gravure. Cette image risque de ne s’ouvrir que sur macOS.";
+"sheet.image_burn.footer_mac_only" = "Le disque sera finalisé après gravure ; aucun autre fichier ne pourra être ajouté. Cette image risque de ne s’ouvrir que sur macOS.";
 "sheet.image_burn.footer_default" = "Le disque sera finalisé après gravure ; aucun autre fichier ne pourra être ajouté.";
 "sheet.image_burn.staged_ignored_suffix_format" = " Les %1$lld élément(s) de votre liste ne seront pas écrits.";
 "sheet.image_burn.title_test" = "Simuler la gravure de l’image";
@@ -434,12 +437,12 @@
 "sheet.guide.subtitle" = "Choisissez un sujet pour voir les étapes recommandées.";
 "sheet.guide.first_disc.q" = "Première gravure — quel mode choisir ?";
 "sheet.guide.first_disc.a" = "Insérez un disque vierge, ajoutez des fichiers et cliquez sur Suivant : choisissez « Ajouter plus tard » pour continuer à ajouter des fichiers ; « Mode clé USB (renommer et organiser) » pour réorganiser un disque inscriptible une fois ; ou « Graver en une fois » pour archiver. Les disques réinscriptibles peuvent choisir « Mode clé USB (lecture/écriture directe) » dans la feuille de vérification ou cliquer sur « Initialiser en mode clé USB… ».";
-"sheet.guide.existing.q" = "Ajouter des fichiers écrit-il immédiatement sur le disque ?";
+"sheet.guide.existing.q" = "Les fichiers ajoutés sont-ils immédiatement écrits sur le disque ?";
 "sheet.guide.existing.a" = "Les fichiers dans « À ajouter » restent en attente jusqu’à votre confirmation. Sur un disque réinscriptible déjà initialisé en mode clé USB direct, DiscDeck affiche d’abord le dossier cible puis écrit immédiatement dès que vous cliquez sur « Écrire sur le disque » (les noms en conflit sont renommés automatiquement). Préférez « Vérifier et éjecter » lorsqu’il est disponible.";
 "sheet.guide.missing.q" = "Lecteur introuvable ou déconnecté brusquement";
-"sheet.guide.missing.a" = "Vérifiez le câble USB et l’alimentation du lecteur. Après une déconnexion, DiscDeck attend un lien stable avant de redétecter. Les fichiers locaux en attente sont conservés, mais les renommages ou suppressions sur disque doivent être reconfirmés. Une fois aucune écriture ou effacement en cours, branchez directement sur votre Mac et appuyez sur ⌘R.";
+"sheet.guide.missing.a" = "Vérifiez le câble USB et l’alimentation du lecteur. Après une déconnexion, DiscDeck attend un lien stable avant de redétecter. Les fichiers locaux en attente sont conservés, mais les renommages ou suppressions sur disque doivent être reconfirmés. Lorsqu’aucune écriture ni aucun effacement n’est en cours, branchez le lecteur directement sur votre Mac et appuyez sur ⌘R.";
 "sheet.guide.waiting.q" = "La progression ne bouge plus — puis-je débrancher le lecteur ?";
-"sheet.guide.waiting.a" = "Laissez l’alimentation et les données connectées. Les lecteurs mettent souvent en pause la progression pendant la finalisation, la vérification ou l’effacement. N’arrêtez que si un bouton « Arrêter » est affiché — interrompre une gravure peut rendre le disque inutilisable. Attendez que le lecteur signale la fin.";
+"sheet.guide.waiting.a" = "Laissez l’alimentation et le câble de données branché. Les lecteurs mettent souvent en pause la progression pendant la finalisation, la vérification ou l’effacement. N’arrêtez que si un bouton « Arrêter » est affiché — interrompre une gravure peut rendre le disque inutilisable. Attendez que le lecteur signale la fin.";
 "sheet.guide.unknown.q" = "Résultat non confirmé ou fermeture inattendue de l’application";
 "sheet.guide.unknown.a" = "Conservez vos fichiers originaux et ne lancez ni gravure, ni effacement, ni initialisation pour l’instant. Laissez le lecteur connecté, laissez l’opération se terminer et rouvrez DiscDeck si besoin. Rechargez le disque, sauvegardez d’abord les fichiers lisibles et ouvrez vos fichiers importants pour les vérifier. Si votre Mac a redémarré, cessez d’utiliser cette configuration matérielle et conservez l’heure et le rapport système.";
 "sheet.guide.space.q" = "Pourquoi mes fichiers ne tiennent-ils pas alors qu’il reste de l’espace ?";
@@ -508,6 +511,7 @@
 "diag.empty.compat" = "Insérez un disque pour vérifier son format.";
 "diag.latest_failed.headline" = "Impossible de lire le dernier contenu enregistré";
 "diag.latest_failed.explanation" = "Aucune session antérieure lisible n’a été trouvée. Actualisez ou essayez un autre lecteur.";
+"diag.latest_failed.root_missing" = "Le disque indique des fichiers, mais son dossier racine est vide. Conservez vos fichiers originaux et n’écrivez pas sur ce disque pour l’instant.";
 "diag.loading.headline" = "Lecture du disque…";
 "diag.loading.explanation" = "Inspection des fichiers et de l’espace disponible sur le disque.";
 "diag.unreadable.headline" = "Impossible de lire ce disque";
@@ -570,10 +574,10 @@
 "block.missing_sources_format" = "%1$lld fichier(s) introuvable(s). Retirez-les de la liste et ajoutez-les à nouveau.";
 "block.missing_xorriso" = "L’utilitaire de gravure (xorriso) est manquant. Consultez le guide d’installation.";
 "block.name_conflicts_format" = "%1$lld élément(s) portent le même nom que des fichiers présents sur le disque. Renommez-les ou retirez-les.";
-"block.oversized_mode" = "Le mode d’écriture choisi ne prend pas en charge les fichiers individuels dépassant 4 GB.";
+"block.oversized_mode" = "Le mode d’écriture choisi ne prend pas en charge les fichiers individuels dépassant 4 Go.";
 "block.exceeds_capacity_format" = "Dépasse l’espace restant d’environ %1$@";
 "block.revive_missing_xorriso" = "L’utilitaire de gravure (xorriso) est requis pour réparer ce disque.";
-"block.revive_oversized" = "Impossible d’ajouter des fichiers de plus de 4 GB pendant la réparation.";
+"block.revive_oversized" = "Impossible d’ajouter des fichiers de plus de 4 Go pendant la réparation.";
 "block.format_unsupported" = "Insérez un disque réinscriptible compatible avec le mode clé USB.";
 "block.format_unidentified" = "Impossible de vérifier l’identité de ce disque réinscriptible. Attendez la stabilisation du lecteur puis redétectez.";
 "block.format_probing" = "Vérification du disque…";
@@ -591,7 +595,7 @@
 "toast.dropped_root_vat" = "Ajouté à la liste ; les nouveaux fichiers s’écrivent à la racine et pourront être déplacés après enregistrement.";
 "toast.dropped_root_append" = "Ajouté à la liste ; les nouveaux fichiers seront écrits à la racine du disque.";
 "toast.copy_files_first" = "Copiez d’abord des fichiers ou dossiers.";
-"toast.oversized_mode_hint_format" = "Les fichiers dépassant 4 GB nécessitent « %1$@ » ou « Graver en une fois ».";
+"toast.oversized_mode_hint_format" = "Les fichiers dépassant 4 Go nécessitent « %1$@ » ou « Graver en une fois ».";
 "toast.added_one_format" = "« %1$@ » ajouté";
 "toast.added_many_format" = "%1$lld éléments ajoutés";
 "toast.deleted_many_format" = "%1$lld élément(s) supprimé(s) du disque";
@@ -827,7 +831,7 @@
 "error.drive_busy.msg_format" = "Le lecteur est occupé (%1$@). Veuillez réessayer dans un instant.";
 "error.unconfirmed.title_written" = "Écrit, intégrité non confirmée";
 "error.unconfirmed.title_unknown" = "Résultat d’écriture non confirmé";
-"error.unconfirmed.msg" = "Conservez vos fichiers originaux. Attendez le rechargement du disque et vérifiez vos fichiers avant de réessayer.";
+"error.unconfirmed.msg" = "Conservez vos fichiers originaux. Attendez le rechargement du disque et vérifiez vos fichiers. N’écrivez pas à nouveau pour l’instant.";
 "error.disconnected.title" = "Lecteur déconnecté";
 "error.disconnected.msg" = "Vérifiez le câble USB et l’alimentation. Si une écriture ou un effacement était en cours, conservez les fichiers originaux et vérifiez le disque après reconnexion.";
 "error.readonly_drive.title" = "Le lecteur ne peut pas graver";
@@ -838,8 +842,8 @@
 "error.missing_xorriso.msg" = "xorriso est requis pour conserver les fichiers existants lors de l’ajout.";
 "error.offsets_unavailable.title" = "Ajout impossible pour le moment";
 "error.offsets_unavailable.msg" = "Impossible de déterminer où poursuivre la gravure. Actualisez ou réinsérez le disque.";
-"error.oversized_iso.title" = "Fichier dépassant la limite de 4 GB";
-"error.oversized_iso.msg_format" = "« %1$@ » dépasse 4 GB. Utilisez plutôt « Graver en une fois » ou « Mode clé USB » sur un disque vierge.";
+"error.oversized_iso.title" = "Fichier dépassant la limite de 4 Go";
+"error.oversized_iso.msg_format" = "« %1$@ » dépasse 4 Go. Utilisez plutôt « Graver en une fois » ou « Mode clé USB » sur un disque vierge.";
 "error.image_exceeds.title" = "L’image dépasse la capacité du disque";
 "error.image_exceeds.msg_format" = "L’image sélectionnée nécessite environ %1$@, ce qui dépasse l’espace disponible du disque vierge (%2$@).";
 "error.test_unsupported.title" = "Simulation non prise en charge sur ce disque";
@@ -856,6 +860,7 @@
 "error.source_changed.msg_format" = "« %1$@ » a été modifié pendant la copie. Attendez la fin de l’enregistrement ou du téléchargement et réessayez.";
 "error.source_unavailable.title" = "Fichier source introuvable";
 "error.source_unavailable.msg_format" = "« %1$@ » a peut-être été déplacé, renommé ou supprimé. Retirez-le de la liste et ajoutez-le à nouveau.";
+"error.source_not_found_format" = "Fichier ou dossier introuvable : %1$@";
 "error.invalid_name.title" = "Nom de fichier invalide";
 "error.invalid_name.msg_format" = "« %1$@ » utilise un format de nom non pris en charge. Renommez-le et réessayez.";
 "error.timeout.title" = "Délai d’attente du lecteur dépassé";
@@ -865,7 +870,7 @@
 "error.abort_pending.title" = "Arrêt de la gravure";
 "error.abort_pending.msg" = "En attente de confirmation d’annulation par le lecteur. Maintenez l’alimentation jusqu’à ce que DiscDeck redétecte le disque.";
 "error.mounted_pending.title" = "En attente de l’opération système sur le disque";
-"error.mounted_pending.msg" = "Le résultat n’est pas confirmé. Laissez le lecteur connecté et conservez les fichiers originaux jusqu’à la fin de la redétection.";
+"error.mounted_pending.msg" = "Le résultat n’est pas confirmé. Laissez le lecteur connecté et conservez les fichiers originaux jusqu’à la fin de la redétection. Ne relancez pas l’opération.";
 "error.command_failed.title" = "Échec de l’opération sur les fichiers";
 "error.command_failed.fallback" = "Vérifiez que les fichiers peuvent être ouverts et que votre Mac dispose d’assez d’espace libre.";
 "error.burn_failed.title" = "La gravure ne s’est pas terminée";
@@ -921,6 +926,28 @@
 "error.dvd_check.busy_unmount" = "Le disque est toujours utilisé ou l’enregistrement a expiré. Fermez les fichiers ouverts depuis le disque et réessayez.";
 "error.dvd_check.mismatch_format" = "Le disque a été démonté, mais la vérification du répertoire a échoué. Conservez vos fichiers originaux.\n%1$@";
 "error.dvd_check.eject_failed" = "La vérification du répertoire a réussi, mais le lecteur n’a pas éjecté le disque. Veuillez réessayer.";
+"error.dvd_check.udf_recognition" = "La séquence de reconnaissance UDF du disque est incomplète ; d’autres ordinateurs risquent de ne pas pouvoir lire ses fichiers.";
+"error.dvd_check.save_unconfirmed" = "Impossible de confirmer la fin de l’enregistrement sur le disque.";
+"error.dvd_check.dir_depth_or_loop" = "L’arborescence du disque est trop profonde ou contient une boucle ; la vérification n’a pas pu aboutir.";
+"error.dvd_check.entry_mismatch_format" = "« %1$@ » sur le disque ne correspond pas au Finder.";
+"error.dvd_check.entry_missing_format" = "« %1$@ » est introuvable sur le disque.";
+"error.scanner.open_dir_failed" = "Impossible d’ouvrir le dossier du disque. Vérifiez la connexion du lecteur et les autorisations d’accès aux fichiers.";
+"warning.scanner.usb_failed_format" = "Échec de l’analyse des périphériques USB (%1$@)";
+"warning.scanner.usb_msc_failed_format" = "Échec de l’analyse de l’interface de stockage de masse USB (%1$@)";
+"warning.scanner.service_failed_format" = "Échec de l’analyse %1$@ (%2$@)";
+"warning.scanner.da_unavailable" = "Disk Arbitration est indisponible ; impossible d’obtenir les informations sur les volumes montés.";
+"warning.scanner.media_failed_format" = "Échec de l’analyse des supports de stockage (%1$@)";
+"warning.scanner.drive_unresponsive_format" = "Le lecteur « %1$@ » ne répond pas ; la lecture automatique a été mise en pause. Vérifiez la connexion.";
+"warning.scanner.drive_finishing_format" = "Le lecteur « %1$@ » termine encore l’opération précédente. Attendez que son voyant s’éteigne.";
+"recovery.failure_summary_format" = "Impossible de lire entièrement la session %1$lld ; affichage des données précédentes de la session %2$lld.";
+"recovery.detail.missing_track_range" = "Le lecteur n’a pas signalé la plage de pistes de cette session.";
+"recovery.detail.track_gap" = "Le nombre ou la numérotation des pistes signalés par le lecteur ne correspondent pas aux pistes listées.";
+"recovery.detail.trailing_after_vat" = "Fin de piste située après la VAT précédente.";
+"recovery.detail.mmc_damaged" = "Le lecteur signale que cette piste est toujours endommagée.";
+"recovery.detail.empty_or_corrupt" = "Plage enregistrée vérifiée ; aucun nouveau système de fichiers valide trouvé.";
+"recovery.detail.read_io_error" = "Erreur d’E/S matérielle lors de la lecture de la plage enregistrée.";
+"recovery.detail.unsupported_structure" = "La plage enregistrée contient une structure que cette version ne peut pas récupérer en toute sécurité.";
+"recovery.detail.inconclusive" = "Plage enregistrée manquante ou preuves insuffisantes de dommages de session.";
 
 /* Diagnostics & Operation Kind Names */
 "op.burn_write_once" = "Gravure";

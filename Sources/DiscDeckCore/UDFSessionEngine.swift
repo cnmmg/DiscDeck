@@ -427,7 +427,7 @@ private struct ParsedPartitionMap {
 }
 
 struct MissingUDFRootEntries: LocalizedError {
-    var errorDescription: String? { "光盘记录有文件，但根目录为空。请保留原文件，先不要继续写入。" }
+    var errorDescription: String? { L10n.tr("diag.latest_failed.root_missing") }
 }
 
 private struct ParsedVolumeContext {
@@ -1872,11 +1872,11 @@ public enum UDFSessionReader {
     package static func checkDVDDirectory(_ expected: DVDDirectory, backend: any UDFBlockReadable) throws {
         let reader = UDFSectorReader(backend: backend)
         guard hasDVDRecognitionSequence(reader) else {
-            throw DVDCheckError("光盘的 UDF 识别信息不完整，其他电脑可能读不到文件。")
+            throw DVDCheckError(L10n.tr("error.dvd_check.udf_recognition"))
         }
         let ctx = try loadVolumeContext(reader: reader, sessionStartLBA: 0, lastRecordedLBA: nil)
         guard ctx.integrityClosed, !ctx.info.hasVirtualPartition else {
-            throw DVDCheckError("无法确认光盘已完成保存。")
+            throw DVDCheckError(L10n.tr("error.dvd_check.save_unconfirmed"))
         }
 
         // Removing matched paths detects both resurrected deletions and missing additions.
@@ -1884,20 +1884,20 @@ public enum UDFSessionReader {
         var visited = Set<UDFSpec.LBAddr>()
         func compare(_ icb: UDFSpec.LongAd, prefix: String, depth: Int) throws {
             guard depth < 64, visited.insert(icb.location).inserted else {
-                throw DVDCheckError("盘内目录层级过深或包含循环，无法完成核对。")
+                throw DVDCheckError(L10n.tr("error.dvd_check.dir_depth_or_loop"))
             }
             let entries = try readDirectoryChildren(reader: reader, ctx: ctx, dirICB: icb, parentPath: prefix)
             for entry in entries where !DVDDirectory.ignores(entry.name, atRoot: prefix.isEmpty) {
                 let actual: DVDDirectory.Item = entry.isDirectory ? .folder : .file(entry.sizeBytes)
                 guard !entry.isSymlink, pending.removeValue(forKey: entry.relativePath) == actual else {
-                    throw DVDCheckError("「\(entry.relativePath)」与访达中的记录不一致。")
+                    throw DVDCheckError(L10n.fmt("error.dvd_check.entry_mismatch_format", entry.relativePath))
                 }
                 if entry.isDirectory { try compare(entry.icb, prefix: entry.relativePath, depth: depth + 1) }
             }
         }
         try compare(ctx.info.rootDirectoryICB, prefix: "", depth: 0)
         if let missing = pending.keys.min() {
-            throw DVDCheckError("光盘上找不到「\(missing)」。")
+            throw DVDCheckError(L10n.fmt("error.dvd_check.entry_missing_format", missing))
         }
     }
 

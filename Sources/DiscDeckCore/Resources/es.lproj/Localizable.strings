@@ -13,6 +13,9 @@
 "common.unknown" = "Desconocido";
 "common.unknown_speed" = "Velocidad desconocida";
 "common.bytes_format" = "%1$llu bytes";
+"common.byte_one" = "1 byte";
+"common.usb_device" = "Dispositivo USB";
+"common.optical_drive" = "Unidad óptica";
 "common.speed_label_format" = "%1$@ (%2$.1f MB/s)";
 "common.save_to_mac" = "Guardar en Mac";
 "common.open_in_finder" = "Abrir en el Finder";
@@ -61,7 +64,7 @@
 "toolbar.burn_existing_image" = "Grabar imagen existente…";
 "toolbar.save_readable_to_mac" = "Guardar archivos legibles en Mac…";
 "toolbar.save_all_to_mac" = "Guardar todo en Mac…";
-"toolbar.backup_disc_to_iso" = "Respaldar disco en ISO…";
+"toolbar.backup_disc_to_iso" = "Copia de seguridad en ISO…";
 "toolbar.skip_check_and_eject" = "Omitir verificación y expulsar";
 "toolbar.init_usb_mode" = "Inicializar como modo unidad USB…";
 "toolbar.reinit_usb_mode" = "Reinicializar como modo unidad USB…";
@@ -176,8 +179,8 @@
 
 /* Recovery Workspace & Disc Browser */
 "recovery.subtitle" = "Grabación anterior interrumpida · Solo es legible una versión anterior";
-"recovery.backup_first" = "Respaldar primero en Mac…";
-"recovery.notice" = "La reparación vuelve a escribir el directorio anterior en el disco. Los archivos de la grabación inconclusa no se pueden recuperar. Respalda primero los archivos legibles.";
+"recovery.backup_first" = "Guardar copia en Mac primero…";
+"recovery.notice" = "La reparación vuelve a escribir el directorio anterior en el disco. Los archivos de la grabación inconclusa no se pueden recuperar. Haz primero una copia de seguridad de los archivos legibles.";
 "recovery.pane.readable" = "Archivos legibles";
 "recovery.changes_prefix_format" = "Al reparar: %1$@";
 "recovery.empty_changes_hint" = "Puedes reparar el disco tal como está o añadir archivos nuevos primero.";
@@ -187,12 +190,12 @@
 "browser.subtitle.unreadable_files" = "No se pueden leer archivos";
 "browser.subtitle.available_approx_format" = "Aprox. %1$@ disponibles · ";
 "browser.subtitle.direct_usb" = "Modo unidad USB · Lectura/escritura directa (se confirma destino antes de escribir)";
-"browser.subtitle.erasable_closed" = "Solo lectura · Se puede respaldar, borrar o inicializar como modo unidad USB";
+"browser.subtitle.erasable_closed" = "Solo lectura · Se puede hacer copia de seguridad, borrar o inicializar en modo unidad USB";
 "browser.subtitle.readonly_drive" = "La unidad actual es de solo lectura";
 "browser.subtitle.readonly_disc" = "Solo lectura · Los archivos se pueden guardar en tu Mac";
 "browser.default_title" = "Archivos del disco";
-"browser.notice.need_seal" = "Respalda primero los archivos legibles. Termina la sesión interrumpida antes de volver a revisar este disco; los archivos inconclusos podrían no recuperarse.";
-"browser.notice.incomplete_changes" = "Los cambios recientes podrían estar incompletos. Respalda primero los archivos legibles en tu Mac.";
+"browser.notice.need_seal" = "Haz primero una copia de seguridad de los archivos legibles. Termina la sesión interrumpida antes de volver a revisar este disco; los archivos inconclusos podrían no recuperarse.";
+"browser.notice.incomplete_changes" = "Los cambios recientes podrían estar incompletos. Haz primero una copia de seguridad de los archivos legibles en tu Mac.";
 "browser.unreadable_latest" = "No se pudieron leer todos los archivos guardados recientemente";
 "browser.no_visible_files" = "No se pueden mostrar archivos en este disco";
 "browser.reload_hint" = "Recarga el disco o expúlsalo para revisar la superficie.";
@@ -279,7 +282,7 @@
 "action.burn_data" = "Grabar disco de datos";
 "action.append" = "Añadir archivos";
 "action.burn_image" = "Grabar archivo de imagen";
-"action.backup_iso" = "Respaldar en ISO";
+"action.backup_iso" = "Copia de seguridad en ISO";
 "action.erase" = "Borrar disco";
 "action.install_xorriso" = "Instalar componente de grabación";
 "usb_mode.combo" = "Unidad óptica + almacenamiento genérico";
@@ -306,7 +309,7 @@
 "sheet.burn.action_burn" = "Iniciar grabación";
 "sheet.burn.recheck_drive_disc" = "Vuelve a comprobar la unidad y el disco.";
 "sheet.burn.destination_format" = "%1$@ · %2$@%3$@";
-"sheet.burn.blank_prefix" = "En blanco · ";
+"sheet.burn.blank_media_format" = "%1$@ en blanco";
 "sheet.burn.available_suffix_format" = " · %1$@ disponibles";
 "sheet.burn.target_invalid" = "El disco se expulsó, cambió o dejó de estar disponible. Verifica el disco insertado.";
 "sheet.burn.reconfirm_current" = "Volver a comprobar disco actual";
@@ -340,7 +343,7 @@
 "sheet.image_choice.as_disc.title" = "Grabar contenido de la imagen";
 "sheet.image_choice.as_disc.desc" = "Crea un instalador o restaura una imagen de disco. En el siguiente paso revisarás la imagen y el disco.";
 "sheet.image_choice.as_file.title" = "Añadir imagen como archivo normal";
-"sheet.image_choice.as_file.desc" = "Añádela a la lista actual para respaldarla junto con otros archivos.";
+"sheet.image_choice.as_file.desc" = "Añádela a la lista actual para guardarla junto con otros archivos.";
 "sheet.image_choice.staged_excluded_format" = "Grabar solo la imagen no incluirá los %1$lld elemento(s) de tu lista.";
 
 "sheet.import.title_loading" = "Revisar destino de escritura";
@@ -362,7 +365,7 @@
 "sheet.revive.title_seal" = "¿Finalizar grabación interrumpida?";
 "sheet.revive.title_repair" = "¿Reparar disco con el directorio anterior?";
 "sheet.revive.target_changed" = "El estado del disco cambió. Vuelve a comprobar el disco.";
-"sheet.revive.warning" = "Respalda primero los archivos legibles. Esta acción modifica el disco y no puede recuperar archivos inconclusos.";
+"sheet.revive.warning" = "Haz primero una copia de seguridad de los archivos legibles. Esta acción modifica el disco y no puede recuperar archivos inconclusos.";
 "sheet.revive.seal_note" = "No se añadirán archivos nuevos. Tu lista preparada se conserva en DiscDeck.";
 "sheet.revive.readable_count_format" = "La versión legible contiene %1$lld elemento(s) y conserva el nombre del disco.";
 "sheet.revive.no_changes" = "No se añadirán ni eliminarán archivos.";
@@ -395,7 +398,7 @@
 "sheet.progress.msg_delayed_file" = "La lectura de archivos tarda más de lo esperado. Verifica que los volúmenes de origen y destino sigan disponibles.";
 
 "sheet.image_burn.footer_test" = "La simulación no escribe en el disco.";
-"sheet.image_burn.footer_mac_only" = "El disco se finalizará tras grabar. Es posible que esta imagen solo se abra en macOS.";
+"sheet.image_burn.footer_mac_only" = "El disco se finalizará tras grabar y no se podrán añadir más archivos. Es posible que esta imagen solo se abra en macOS.";
 "sheet.image_burn.footer_default" = "El disco se finalizará tras grabar; no se podrán añadir más archivos.";
 "sheet.image_burn.staged_ignored_suffix_format" = " Los %1$lld elemento(s) de tu lista no se escribirán.";
 "sheet.image_burn.title_test" = "Simular grabación de imagen";
@@ -422,7 +425,7 @@
 
 "sheet.erase.title_format" = "¿Borrar “%1$@”?";
 "sheet.erase.disc_changed" = "El disco cambió";
-"sheet.erase.warning" = "Se borrarán todos los archivos del disco y no se puede deshacer. Respalda primero lo que necesites.";
+"sheet.erase.warning" = "Se borrarán todos los archivos del disco y no se puede deshacer. Haz primero una copia de seguridad de lo que necesites.";
 "sheet.erase.method" = "Método de borrado";
 "sheet.erase.quick" = "Borrado rápido";
 "sheet.erase.complete" = "Borrado completo (tarda más)";
@@ -434,14 +437,14 @@
 "sheet.guide.subtitle" = "Elige un tema para ver los pasos recomendados.";
 "sheet.guide.first_disc.q" = "Primera vez grabando: ¿qué modo debo elegir?";
 "sheet.guide.first_disc.a" = "Inserta un disco en blanco, añade archivos y haz clic en Siguiente: elige “Añadir más después” para seguir añadiendo; “Modo unidad USB (renombrar y organizar)” para reorganizar discos de una sola escritura; o “Grabar una vez” para archivar. En discos regrabables puedes elegir “Modo unidad USB (lectura/escritura directa)” en la ventana de revisión o hacer clic en “Inicializar como modo unidad USB…”.";
-"sheet.guide.existing.q" = "¿Añadir archivos escribe de inmediato en el disco?";
+"sheet.guide.existing.q" = "¿Los archivos añadidos se escriben de inmediato en el disco?";
 "sheet.guide.existing.a" = "Los archivos en “Por añadir” solo quedan preparados hasta que revisas y confirmas. En discos regrabables ya inicializados en modo unidad USB directo, DiscDeck muestra primero la carpeta de destino y escribe de inmediato al hacer clic en “Escribir en el disco” (los nombres repetidos se renombran automáticamente). Prefiere “Verificar y expulsar” cuando esté disponible.";
 "sheet.guide.missing.q" = "No se encuentra la unidad o se desconectó de repente";
-"sheet.guide.missing.a" = "Revisa el cable USB y la alimentación de la unidad. Tras una desconexión, DiscDeck espera un enlace estable antes de volver a detectar. Los archivos locales en lista se conservan, mientras que los cambios pendientes de renombrado o eliminación en el disco deben confirmarse de nuevo. Cuando no haya ninguna escritura ni borrado activo, conéctala directo al Mac y pulsa ⌘R.";
+"sheet.guide.missing.a" = "Revisa el cable USB y la alimentación de la unidad. Tras una desconexión, DiscDeck espera un enlace estable antes de volver a detectar. Los archivos locales en lista se conservan, mientras que los cambios pendientes de renombrado o eliminación en el disco deben confirmarse de nuevo. Cuando no haya ninguna escritura ni borrado activo, conéctala directamente al Mac y pulsa ⌘R.";
 "sheet.guide.waiting.q" = "El progreso no avanza: ¿puedo desconectar la unidad?";
 "sheet.guide.waiting.a" = "Mantén conectada la alimentación y el cable de datos. Las unidades suelen pausar el avance porcentual al finalizar, verificar o borrar. Detén la operación solo si aparece el botón “Detener”; detener a mitad de una grabación puede dañar el disco. Espera a que la unidad indique que terminó.";
 "sheet.guide.unknown.q" = "Resultado sin confirmar o la app se cerró inesperadamente";
-"sheet.guide.unknown.a" = "Conserva tus archivos originales y no vuelvas a grabar, borrar ni inicializar todavía. Mantén conectada la unidad, deja que termine la operación y vuelve a abrir DiscDeck si hace falta. Recarga el disco, respalda primero los archivos legibles y abre los importantes para comprobarlos. Si tu Mac se reinició, deja de usar esa configuración de hardware y guarda la hora y el informe del sistema.";
+"sheet.guide.unknown.a" = "Conserva tus archivos originales y no vuelvas a grabar, borrar ni inicializar todavía. Mantén conectada la unidad, deja que termine la operación y vuelve a abrir DiscDeck si hace falta. Recarga el disco, haz primero una copia de seguridad de los archivos legibles y abre los importantes para comprobarlos. Si tu Mac se reinició, deja de usar esa configuración de hardware y guarda la hora y el informe del sistema.";
 "sheet.guide.space.q" = "¿Por qué no caben mis archivos si queda espacio libre?";
 "sheet.guide.space.a" = "Los discos ópticos reservan espacio para metadatos del directorio y futuras multisesiones. Quita algunos archivos o usa un disco de mayor capacidad. Elige “Grabar una vez” solo si no añadirás archivos después. Eliminar entradas en discos de una sola escritura nunca libera espacio grabado.";
 "sheet.guide.diagnostics_note" = "El diagnóstico se copia en el Portapapeles local e incluye el modelo de la unidad, el nombre del disco y las rutas de montaje. Revísalo antes de compartir.";
@@ -492,7 +495,7 @@
 
 "sheet.format_udf.title_blank" = "¿Inicializar como modo unidad USB?";
 "sheet.format_udf.title_nonblank" = "¿Borrar e inicializar como modo unidad USB?";
-"sheet.format_udf.warning" = "La inicialización borra todo el disco y no se puede deshacer. Respalda primero los archivos que necesites.";
+"sheet.format_udf.warning" = "La inicialización borra todo el disco y no se puede deshacer. Haz primero una copia de seguridad de los archivos que necesites.";
 "sheet.format_udf.desc_cdrw" = "Inicializar un CD-RW en blanco en modo unidad USB puede tardar decenas de minutos. La edición directa depende de la unidad y del sistema.";
 "sheet.format_udf.desc_default" = "Tras inicializar, puedes añadir o eliminar archivos directamente como en una unidad USB (renombra y crea carpetas en el Finder).";
 "sheet.format_udf.include_staged_format" = "Escribir también %1$lld elemento(s) de la lista";
@@ -508,6 +511,7 @@
 "diag.empty.compat" = "Inserta un disco para inspeccionar su formato.";
 "diag.latest_failed.headline" = "No se puede leer el último contenido guardado";
 "diag.latest_failed.explanation" = "No se encontró ninguna sesión anterior legible. Actualiza o prueba con otra unidad.";
+"diag.latest_failed.root_missing" = "El disco registra archivos, pero su carpeta raíz está vacía. Conserva tus archivos originales y no escribas en este disco todavía.";
 "diag.loading.headline" = "Leyendo disco…";
 "diag.loading.explanation" = "Inspeccionando los archivos y el espacio disponible en el disco.";
 "diag.unreadable.headline" = "No se puede leer este disco";
@@ -535,25 +539,25 @@
 "diag.appendable.headline_format" = "Multisesión · Aprox. %1$@ libres";
 "diag.appendable.compat" = "Es posible que algunos equipos solo muestren sesiones anteriores.";
 "diag.erasable_closed.headline" = "Borrable para reutilizar";
-"diag.erasable_closed.explanation" = "No se pueden añadir más archivos a este disco. Respalda primero los archivos y luego inicialízalo como modo unidad USB o bórralo para reutilizarlo.";
+"diag.erasable_closed.explanation" = "No se pueden añadir más archivos a este disco. Haz primero una copia de seguridad de los archivos y luego inicialízalo como modo unidad USB o bórralo para reutilizarlo.";
 "diag.erasable_closed.compat" = "Inicializa como modo unidad USB o borra para reutilizar.";
 "diag.readonly.badge" = "Disco de solo lectura";
-"diag.readonly.headline" = "Solo ver y respaldar archivos";
+"diag.readonly.headline" = "Solo ver archivos y hacer copia de seguridad";
 "diag.readonly.explanation_ro_drive" = "Esta unidad solo puede leer discos. Conecta una unidad grabadora para añadir archivos.";
-"diag.readonly.explanation_disc" = "Puedes ver y respaldar archivos, pero no se pueden grabar más.";
+"diag.readonly.explanation_disc" = "Puedes ver archivos y hacer copias de seguridad, pero no se pueden grabar más.";
 "diag.readonly.compat_mac_only" = "Es posible que Windows no pueda abrir este disco.";
 "diag.readonly.compat_both" = "Se puede abrir tanto en Windows como en macOS.";
 "diag.recovery.seal.headline" = "Grabación anterior incompleta";
-"diag.recovery.seal.next" = "Respalda primero los archivos. Finaliza la grabación interrumpida antes de comprobar si es posible añadir más.";
+"diag.recovery.seal.next" = "Haz primero una copia de seguridad de los archivos. Finaliza la grabación interrumpida antes de comprobar si es posible añadir más.";
 "diag.recovery.revivable.headline" = "El disco podría repararse";
-"diag.recovery.revivable.next" = "Respalda los archivos legibles antes de intentar la reparación.";
+"diag.recovery.revivable.next" = "Haz una copia de seguridad de los archivos legibles antes de intentar la reparación.";
 "diag.recovery.earlier.headline" = "Solo archivos anteriores";
-"diag.recovery.earlier.next_rw" = "Respalda primero los archivos legibles.";
-"diag.recovery.earlier.next_ro" = "Esta unidad es de solo lectura. Respalda primero los archivos legibles.";
+"diag.recovery.earlier.next_rw" = "Haz primero una copia de seguridad de los archivos legibles.";
+"diag.recovery.earlier.next_ro" = "Esta unidad es de solo lectura. Haz primero una copia de seguridad de los archivos legibles.";
 "diag.recovery.skipped_many_format" = "No se pudieron leer por completo %1$lld escrituras recientes consecutivas. ";
 "diag.recovery.skipped_one" = "No se pudo leer por completo la escritura más reciente. ";
 "diag.recovery.detail_prefix" = "Mostrando una versión anterior; podrían faltar algunos cambios recientes. ";
-"diag.recovery.compat" = "Los respaldos solo incluyen los archivos legibles actualmente.";
+"diag.recovery.compat" = "Las copias de seguridad solo incluyen los archivos legibles actualmente.";
 
 /* AppState Actions, Blocking Reasons, Alerts & Toasts */
 "summary.staged_format" = "%1$lld elemento(s) por escribir%2$@";
@@ -617,7 +621,7 @@
 "alert.no_valid_export.message" = "Añade primero al menos un archivo o carpeta válidos.";
 "alert.missing_source_export.title" = "Algunos archivos de origen no están disponibles";
 "alert.missing_source_export.message" = "Algunos archivos de la lista se movieron o eliminaron. Quítalos antes de exportar.";
-"alert.backup_incomplete.title" = "No se puede respaldar ahora mismo";
+"alert.backup_incomplete.title" = "No se puede hacer la copia de seguridad ahora";
 "alert.backup_incomplete.message" = "No se pudieron leer todos los archivos del disco. Actualiza la unidad e inténtalo de nuevo.";
 "alert.disc_not_ready.title" = "El disco no está listo";
 "alert.disc_not_ready.message" = "No se puede leer el disco ahora mismo. Actualiza la unidad más tarde.";
@@ -634,7 +638,7 @@
 "panel.export_all.title" = "Elegir ubicación de exportación";
 "panel.save_iso.title" = "Guardar como imagen ISO";
 "panel.pick_image.title" = "Elegir imagen de disco para grabar";
-"panel.backup_iso.title" = "Respaldar disco como imagen ISO";
+"panel.backup_iso.title" = "Guardar copia de seguridad del disco como ISO";
 
 /* Operation Progress Phases & Completion Messages */
 "progress.prepare_files" = "Preparando archivos";
@@ -714,11 +718,11 @@
 "progress.image_burn.done_phase" = "Grabación de imagen completada";
 "progress.image_burn.done_test_msg" = "La simulación pasó sin escribir nada.";
 "progress.image_burn.done_msg_format" = "“%1$@” se ha grabado en el disco.";
-"progress.backup.msg_earlier" = "Respaldando archivos legibles de la sesión anterior…";
+"progress.backup.msg_earlier" = "Haciendo copia de seguridad de los archivos legibles de la sesión anterior…";
 "progress.backup.msg_raw" = "Leyendo archivos del disco…";
 "progress.backup.msg_default" = "Leyendo archivos del disco…";
-"progress.backup.phase" = "Respaldando disco";
-"progress.backup.done_phase" = "Respaldo completado";
+"progress.backup.phase" = "Haciendo copia de seguridad";
+"progress.backup.done_phase" = "Copia de seguridad completada";
 "progress.erase.complete_phase" = "Borrado completo";
 "progress.erase.quick_phase" = "Borrado rápido";
 "progress.erase.msg" = "Borrando disco regrabable; no desconectes la unidad…";
@@ -732,7 +736,7 @@
 "engine.progress.reading_disc_files" = "Leyendo archivos del disco";
 "engine.progress.copying_files" = "Copiando archivos…";
 "engine.progress.reading_entry_format" = "Leyendo “%1$@”…";
-"engine.progress.backup_done_msg_format" = "Respaldo del disco guardado como “%1$@”.";
+"engine.progress.backup_done_msg_format" = "Copia de seguridad del disco guardada como “%1$@”.";
 "engine.progress.exporting_disc_files" = "Exportando archivos del disco";
 "engine.progress.exporting_entry_format" = "Exportando “%1$@”…";
 "engine.progress.exporting_files" = "Exportando archivos…";
@@ -813,7 +817,7 @@
 "gate.add_files" = "añadiendo archivos al disco";
 "gate.delete_files" = "eliminando archivos del disco";
 "gate.extract" = "leyendo archivos del disco";
-"gate.backup" = "respaldando disco";
+"gate.backup" = "haciendo copia de seguridad del disco";
 "gate.in_use" = "en uso";
 
 "worker.timeout" = "La unidad dejó de responder y la lectura se pausó. Comprueba el cable y la alimentación, y haz clic en Volver a detectar.";
@@ -827,7 +831,7 @@
 "error.drive_busy.msg_format" = "La unidad está ocupada (%1$@). Inténtalo de nuevo en unos instantes.";
 "error.unconfirmed.title_written" = "Escrito, integridad sin confirmar";
 "error.unconfirmed.title_unknown" = "Resultado de escritura sin confirmar";
-"error.unconfirmed.msg" = "Conserva tus archivos originales. Espera a que el disco vuelva a cargarse y revisa tus archivos antes de intentarlo de nuevo.";
+"error.unconfirmed.msg" = "Conserva tus archivos originales. Espera a que el disco vuelva a cargarse y revisa tus archivos. No vuelvas a escribir todavía.";
 "error.disconnected.title" = "Unidad desconectada";
 "error.disconnected.msg" = "Comprueba el cable USB y la alimentación. Si había una escritura o borrado en curso, conserva los archivos originales y revisa el disco tras reconectar.";
 "error.readonly_drive.title" = "La unidad no puede grabar";
@@ -856,6 +860,7 @@
 "error.source_changed.msg_format" = "“%1$@” cambió mientras se copiaba. Espera a que termine de guardarse o descargarse e inténtalo de nuevo.";
 "error.source_unavailable.title" = "Archivo de origen no encontrado";
 "error.source_unavailable.msg_format" = "Es posible que “%1$@” se haya movido, renombrado o eliminado. Quítalo de la lista y vuelve a añadirlo.";
+"error.source_not_found_format" = "Archivo o carpeta no encontrados: %1$@";
 "error.invalid_name.title" = "Nombre de archivo no válido";
 "error.invalid_name.msg_format" = "“%1$@” usa un formato de nombre no compatible. Renómbralo e inténtalo de nuevo.";
 "error.timeout.title" = "Tiempo de espera de la unidad agotado";
@@ -865,7 +870,7 @@
 "error.abort_pending.title" = "Deteniendo grabación";
 "error.abort_pending.msg" = "Esperando confirmación de cancelación de la unidad. Mantén la alimentación conectada hasta que DiscDeck vuelva a detectar el disco.";
 "error.mounted_pending.title" = "Esperando operación de disco del sistema";
-"error.mounted_pending.msg" = "El resultado no está confirmado. Mantén conectada la unidad y conserva los archivos originales hasta que termine la nueva detección.";
+"error.mounted_pending.msg" = "El resultado no está confirmado. Mantén conectada la unidad y conserva los archivos originales hasta que termine la nueva detección. No repitas la operación.";
 "error.command_failed.title" = "Error en la operación de archivos";
 "error.command_failed.fallback" = "Comprueba que los archivos se puedan abrir y que tu Mac tenga suficiente espacio libre.";
 "error.burn_failed.title" = "La grabación no se completó";
@@ -882,9 +887,9 @@
 "error.friendly.write_error" = "Error de escritura. Comprueba si el disco está dañado e intenta conectar la unidad directamente a tu Mac.";
 "error.friendly.not_ready" = "La unidad no está lista o se retiró el disco. Vuelve a insertar el disco e inténtalo de nuevo.";
 "error.friendly.verify_mismatch" = "El contenido leído no coincide con lo escrito. Conserva los archivos originales y revisa el disco.";
-"error.friendly.destructive_blocked" = "No se pudo leer el disco por completo; se detuvo la operación. Respalda primero los archivos legibles.";
+"error.friendly.destructive_blocked" = "No se pudo leer el disco por completo; se detuvo la operación. Haz primero una copia de seguridad de los archivos legibles.";
 "error.friendly.latest_unreadable" = "No se puede verificar el contenido más reciente del disco. Actualiza o vuelve a insertar el disco.";
-"error.friendly.revival_failed" = "No se pudo completar la reparación. Respalda los archivos legibles y vuelve a comprobar el disco.";
+"error.friendly.revival_failed" = "No se pudo completar la reparación. Haz una copia de seguridad de los archivos legibles y vuelve a comprobar el disco.";
 "error.friendly.tray_open_failed" = "La unidad rechazó abrir la bandeja o no admite expulsión motorizada.";
 "error.friendly.tray_close_failed" = "La unidad no admite cierre automático de la bandeja. Ciérrala manualmente.";
 "error.friendly.disc_in_use" = "Otra app está usando el disco. Cierra las ventanas que accedan a él e inténtalo de nuevo.";
@@ -921,6 +926,28 @@
 "error.dvd_check.busy_unmount" = "El disco sigue en uso o el guardado agotó el tiempo. Cierra cualquier archivo abierto desde el disco e inténtalo de nuevo.";
 "error.dvd_check.mismatch_format" = "Se desmontó el disco, pero falló la verificación del directorio. Conserva tus archivos originales.\n%1$@";
 "error.dvd_check.eject_failed" = "La verificación del directorio pasó, pero la unidad no expulsó el disco. Inténtalo de nuevo.";
+"error.dvd_check.udf_recognition" = "La secuencia de reconocimiento UDF del disco está incompleta; es posible que otros ordenadores no puedan leer sus archivos.";
+"error.dvd_check.save_unconfirmed" = "No se pudo confirmar que se haya completado el guardado en el disco.";
+"error.dvd_check.dir_depth_or_loop" = "La jerarquía de carpetas del disco es demasiado profunda o contiene un bucle; no se pudo completar la verificación.";
+"error.dvd_check.entry_mismatch_format" = "“%1$@” en el disco no coincide con Finder.";
+"error.dvd_check.entry_missing_format" = "No se encontró “%1$@” en el disco.";
+"error.scanner.open_dir_failed" = "No se puede abrir la carpeta del disco. Comprueba la conexión de la unidad y los permisos de archivo.";
+"warning.scanner.usb_failed_format" = "Error al buscar dispositivos USB (%1$@)";
+"warning.scanner.usb_msc_failed_format" = "Error al buscar interfaces de almacenamiento masivo USB (%1$@)";
+"warning.scanner.service_failed_format" = "Error al analizar %1$@ (%2$@)";
+"warning.scanner.da_unavailable" = "Disk Arbitration no está disponible; no se puede obtener la información de los volúmenes montados.";
+"warning.scanner.media_failed_format" = "Error al buscar soportes de almacenamiento (%1$@)";
+"warning.scanner.drive_unresponsive_format" = "La unidad “%1$@” no responde; se ha pausado la lectura automática. Comprueba la conexión.";
+"warning.scanner.drive_finishing_format" = "La unidad “%1$@” aún está terminando la operación anterior. Espera a que se apague la luz de actividad.";
+"recovery.failure_summary_format" = "No se pudo leer por completo la sesión %1$lld; se muestran los datos anteriores de la sesión %2$lld.";
+"recovery.detail.missing_track_range" = "La unidad no informó del intervalo de pistas de esta sesión.";
+"recovery.detail.track_gap" = "El número o la numeración de pistas informados por la unidad no coinciden con las pistas listadas.";
+"recovery.detail.trailing_after_vat" = "Parte final de la pista posterior a la VAT anterior.";
+"recovery.detail.mmc_damaged" = "La unidad informa de que esta pista sigue dañada.";
+"recovery.detail.empty_or_corrupt" = "Se verificó el rango grabado; no se encontró ningún sistema de archivos nuevo válido.";
+"recovery.detail.read_io_error" = "Se produjo un error de E/S de hardware al leer el rango grabado.";
+"recovery.detail.unsupported_structure" = "El rango grabado contiene una estructura que esta versión no puede recuperar de forma segura.";
+"recovery.detail.inconclusive" = "Falta el rango grabado o pruebas suficientes de daños en la sesión.";
 
 /* Diagnostics & Operation Kind Names */
 "op.burn_write_once" = "Grabar";
@@ -929,7 +956,7 @@
 "op.test_burn" = "Simular grabación";
 "op.erase" = "Borrar";
 "op.build_iso" = "Crear ISO";
-"op.backup_iso" = "Respaldar disco";
+"op.backup_iso" = "Copia de seguridad del disco";
 "op.extract_files" = "Exportar";
 "op.clipboard_copy" = "Leer archivos seleccionados";
 "op.check_and_eject" = "Verificar y expulsar";

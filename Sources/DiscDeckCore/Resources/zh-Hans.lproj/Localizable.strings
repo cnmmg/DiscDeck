@@ -13,6 +13,9 @@
 "common.unknown" = "未知";
 "common.unknown_speed" = "未知速度";
 "common.bytes_format" = "%1$llu 字节";
+"common.byte_one" = "1 字节";
+"common.usb_device" = "USB 设备";
+"common.optical_drive" = "光驱";
 "common.speed_label_format" = "%1$@（%2$.1f MB/s）";
 "common.save_to_mac" = "存到 Mac";
 "common.open_in_finder" = "在访达中打开";
@@ -201,8 +204,8 @@
 "browser.direct_hint_plain" = "可将文件拖到这里，写入当前文件夹；改名或新建文件夹可在访达中操作。";
 "browser.write_files_button" = "写入文件…";
 "browser.finish_previous_burn" = "结束上次刻录…";
-"browser.init_usb_erasable_help" = "清空并初始化为 U 盘模式，像 U 盘一样直接添加或删除文件";
-"browser.erase_disc_help" = "清空整张可擦写光盘，恢复为空白光盘";
+"browser.init_usb_erasable_help" = "擦除并初始化为 U 盘模式，像 U 盘一样直接添加或删除文件";
+"browser.erase_disc_help" = "擦除整张可擦写光盘，恢复为空白光盘";
 "browser.export_all_to_mac" = "将整张盘的文件存到 Mac…";
 "browser.export_readable_to_mac" = "将可读文件存到 Mac…";
 "browser.export_selected_count_format" = "将所选 %1$lld 项存到 Mac…";
@@ -227,7 +230,7 @@
 "browser.empty_folder" = "此文件夹为空";
 "browser.column_title" = "光盘文件";
 "browser.badge.pending_delete" = "待删除";
-"browser.context.copy_one_format" = "拷贝「%1$@」(⌘C)";
+"browser.context.copy_one_format" = "拷贝“%1$@”(⌘C)";
 "browser.context.copy_many_format" = "拷贝选中的 %1$lld 项 (⌘C)";
 "browser.context.export_one" = "导出到本地…";
 "browser.context.export_many_format" = "导出选中的 %1$lld 项…";
@@ -306,7 +309,7 @@
 "sheet.burn.action_burn" = "开始刻录";
 "sheet.burn.recheck_drive_disc" = "请重新核对光驱和光盘。";
 "sheet.burn.destination_format" = "%1$@ · %2$@%3$@";
-"sheet.burn.blank_prefix" = "空白 ";
+"sheet.burn.blank_media_format" = "空白 %1$@";
 "sheet.burn.available_suffix_format" = " · 可用 %1$@";
 "sheet.burn.target_invalid" = "光盘已取出、更换或暂时无法使用。请确认光驱中的光盘。";
 "sheet.burn.reconfirm_current" = "重新核对当前光盘";
@@ -422,7 +425,7 @@
 
 "sheet.erase.title_format" = "擦除“%1$@”？";
 "sheet.erase.disc_changed" = "光盘已更换";
-"sheet.erase.warning" = "整张光盘上的文件都会被清空，无法撤销。请先备份需要的文件。";
+"sheet.erase.warning" = "整张光盘上的文件都会被擦除，无法撤销。请先备份需要的文件。";
 "sheet.erase.method" = "擦除方式";
 "sheet.erase.quick" = "快速擦除";
 "sheet.erase.complete" = "完全擦除（用时较长）";
@@ -485,22 +488,22 @@
 
 "sheet.xorriso.title" = "安装刻录组件";
 "sheet.xorriso.detail" = "DiscDeck 需要 xorriso 来保留盘内文件，并添加新文件。";
-"sheet.xorriso.step1" = "1. 打开 Mac 上的「终端」应用";
+"sheet.xorriso.step1" = "1. 打开 Mac 上的“终端”应用";
 "sheet.xorriso.step2" = "2. 粘贴命令，按回车键运行。安装完成后，回到这里点“重新检测”。";
 "sheet.xorriso.copy_cmd" = "拷贝命令";
 "sheet.xorriso.redetect" = "重新检测";
 
 "sheet.format_udf.title_blank" = "初始化为 U 盘模式？";
-"sheet.format_udf.title_nonblank" = "清空并初始化为 U 盘模式？";
-"sheet.format_udf.warning" = "初始化会清空整张光盘。请先备份需要的文件，此操作无法撤销。";
+"sheet.format_udf.title_nonblank" = "擦除并初始化为 U 盘模式？";
+"sheet.format_udf.warning" = "初始化会擦除整张光盘。请先备份需要的文件，此操作无法撤销。";
 "sheet.format_udf.desc_cdrw" = "空白 CD-RW 初始化为 U 盘模式可能需要几十分钟。能否直接增删文件取决于光驱和系统支持。";
 "sheet.format_udf.desc_default" = "初始化后，可像 U 盘一样直接添加或删除文件（改名和新建文件夹可在访达中操作）。";
 "sheet.format_udf.include_staged_format" = "同时写入列表中的 %1$lld 项";
 "sheet.format_udf.init_only_note" = "本次只初始化光盘，列表中的文件不会写入。";
 "sheet.format_udf.action_init_write" = "初始化并写入";
 "sheet.format_udf.action_init" = "初始化为 U 盘模式";
-"sheet.format_udf.action_wipe_write" = "清空并写入";
-"sheet.format_udf.action_wipe" = "清空并初始化";
+"sheet.format_udf.action_wipe_write" = "擦除并写入";
+"sheet.format_udf.action_wipe" = "擦除并初始化";
 
 /* Diagnosis Engine */
 "diag.empty.headline" = "请放入光盘";
@@ -508,6 +511,7 @@
 "diag.empty.compat" = "放入光盘后可查看格式。";
 "diag.latest_failed.headline" = "无法读取最近保存的内容";
 "diag.latest_failed.explanation" = "也没有找到能打开的旧版本。请刷新，或换一台光驱试试。";
+"diag.latest_failed.root_missing" = "光盘记录有文件，但根目录为空。请保留原文件，先不要继续写入。";
 "diag.loading.headline" = "正在读取光盘…";
 "diag.loading.explanation" = "正在检查光盘里的文件和可用空间。";
 "diag.unreadable.headline" = "无法读取此光盘";
@@ -629,8 +633,8 @@
 "panel.pick_write.message" = "下一步会显示写入位置，确认后才会写入光盘。";
 "panel.export_many.title_format" = "为选中的 %1$lld 项选择导出位置";
 "panel.export_here" = "导出到此处";
-"panel.export_folder.title_format" = "选择「%1$@」的导出位置";
-"panel.export_file.title_format" = "导出「%1$@」";
+"panel.export_folder.title_format" = "选择“%1$@”的导出位置";
+"panel.export_file.title_format" = "导出“%1$@”";
 "panel.export_all.title" = "选择导出位置";
 "panel.save_iso.title" = "保存为 ISO 镜像";
 "panel.pick_image.title" = "选择要刻录的光盘镜像";
@@ -647,7 +651,7 @@
 "progress.check_eject.done_phase" = "光盘已弹出";
 "progress.check_eject.done_msg" = "光盘上的文件名、文件夹和大小与访达一致。";
 "progress.copy.phase" = "正在准备拷贝";
-"progress.copy.reading_one_format" = "正在从%1$@读取「%2$@」…";
+"progress.copy.reading_one_format" = "正在从%1$@读取“%2$@”…";
 "progress.copy.reading_many_format" = "正在从%1$@读取选中的 %2$lld 项…";
 "progress.source.earlier" = "较早的版本";
 "progress.source.disc" = "光盘";
@@ -655,14 +659,14 @@
 "progress.copy.done_msg_format" = "已拷贝 %1$lld 项，在目标文件夹按 ⌘V 粘贴。";
 "progress.open.phase" = "正在打开文件";
 "progress.open.done_phase" = "已打开";
-"progress.open.done_msg_format" = "已打开「%1$@」。";
+"progress.open.done_msg_format" = "已打开“%1$@”。";
 "progress.export_selected.phase" = "正在导出选中的文件";
 "progress.export_selected.msg_format" = "正在导出选中的 %1$lld 项文件…";
 "progress.export.done_phase" = "导出完成";
-"progress.export_selected.done_msg_format" = "已将选中的 %1$lld 项导出到「%2$@」。";
+"progress.export_selected.done_msg_format" = "已将选中的 %1$lld 项导出到“%2$@”。";
 "progress.export_file.phase" = "正在导出文件";
-"progress.export_file.msg_format" = "正在从光盘导出「%1$@」…";
-"progress.export_file.done_msg_format" = "已导出为「%1$@」。";
+"progress.export_file.msg_format" = "正在从光盘导出“%1$@”…";
+"progress.export_file.done_msg_format" = "已导出为“%1$@”。";
 "progress.export_all.phase" = "正在导出全部文件";
 "progress.export_all.msg_format" = "正在从%1$@导出全部文件…";
 "progress.export_all.done_msg_format" = "已将文件导出到“%1$@”。";
@@ -709,11 +713,11 @@
 "progress.iso.done_phase" = "ISO 镜像已生成";
 "progress.iso.done_msg_format" = "已保存为“%1$@”。";
 "progress.image_burn.prepare" = "准备刻录镜像";
-"progress.image_burn.msg_test_format" = "正在模拟测试「%1$@」…";
-"progress.image_burn.msg_burn_format" = "正在准备刻录「%1$@」…";
+"progress.image_burn.msg_test_format" = "正在模拟测试“%1$@”…";
+"progress.image_burn.msg_burn_format" = "正在准备刻录“%1$@”…";
 "progress.image_burn.done_phase" = "镜像刻录完成";
 "progress.image_burn.done_test_msg" = "测试通过，未写入光盘。";
-"progress.image_burn.done_msg_format" = "「%1$@」已完整刻录到光盘。";
+"progress.image_burn.done_msg_format" = "“%1$@”已完整刻录到光盘。";
 "progress.backup.msg_earlier" = "正在备份较早版本中可读取的文件…";
 "progress.backup.msg_raw" = "正在读取盘内文件…";
 "progress.backup.msg_default" = "正在读取光盘文件…";
@@ -721,26 +725,26 @@
 "progress.backup.done_phase" = "光盘备份完成";
 "progress.erase.complete_phase" = "正在完全擦除";
 "progress.erase.quick_phase" = "正在快速擦除";
-"progress.erase.msg" = "正在清空可擦写光盘，请勿拔出光驱…";
+"progress.erase.msg" = "正在擦除可擦写光盘，请勿拔出光驱…";
 "progress.erase.done_phase" = "擦除完成";
-"progress.erase.done_msg" = "光盘已清空，可以重新刻录文件。";
+"progress.erase.done_msg" = "光盘已擦除，可以重新刻录文件。";
 "progress.interrupted_msg" = "请保留原文件并保持光驱供电。等重新读盘后核对内容，先不要重复操作。";
 
 /* BurnEngine Progress Updates */
 "engine.progress.organizing_files" = "整理文件";
-"engine.progress.iso_created_msg_format" = "已保存「%1$@」，Windows 与 Mac 均可直接打开。";
+"engine.progress.iso_created_msg_format" = "已保存“%1$@”，Windows 与 Mac 均可直接打开。";
 "engine.progress.reading_disc_files" = "读取光盘文件";
 "engine.progress.copying_files" = "正在复制文件…";
-"engine.progress.reading_entry_format" = "正在读取「%1$@」…";
-"engine.progress.backup_done_msg_format" = "光盘备份已保存为「%1$@」。";
+"engine.progress.reading_entry_format" = "正在读取“%1$@”…";
+"engine.progress.backup_done_msg_format" = "光盘备份已保存为“%1$@”。";
 "engine.progress.exporting_disc_files" = "导出光盘文件";
-"engine.progress.exporting_entry_format" = "正在导出「%1$@」…";
+"engine.progress.exporting_entry_format" = "正在导出“%1$@”…";
 "engine.progress.exporting_files" = "正在导出文件…";
-"engine.progress.export_entry_done_format" = "已将「%1$@」导出到「%2$@」。";
+"engine.progress.export_entry_done_format" = "已将“%1$@”导出到“%2$@”。";
 "engine.progress.export_selected_progress_format" = "导出选中的文件（%1$lld/%2$lld）";
 "engine.progress.clipboard_progress_format" = "正在拷贝到剪贴板（%1$lld/%2$lld）";
 "engine.progress.building_iso" = "生成 ISO 镜像";
-"engine.progress.packing_volume_format" = "正在打包「%1$@」…";
+"engine.progress.packing_volume_format" = "正在打包“%1$@”…";
 "engine.progress.verifying_iso" = "核对镜像";
 "engine.progress.verifying_iso_msg" = "正在检查生成的镜像完整性…";
 "engine.progress.prepare_write_disc" = "准备写入光盘";
@@ -839,7 +843,7 @@
 "error.offsets_unavailable.title" = "暂时无法添加文件";
 "error.offsets_unavailable.msg" = "无法确定从哪里继续刻录。请刷新，或重新放入光盘。";
 "error.oversized_iso.title" = "单个文件超过 4 GB 限制";
-"error.oversized_iso.msg_format" = "「%1$@」超过 4 GB。请改用「一次刻完」或「U 盘模式」在新光盘上刻录。";
+"error.oversized_iso.msg_format" = "“%1$@”超过 4 GB。请改用“一次刻完”或“U 盘模式”在新光盘上刻录。";
 "error.image_exceeds.title" = "镜像超出光盘容量";
 "error.image_exceeds.msg_format" = "所选镜像大小约 %1$@，大于当前空白光盘可用空间（%2$@）。";
 "error.test_unsupported.title" = "这张光盘不支持模拟刻录";
@@ -853,11 +857,12 @@
 "error.cannot_identify.title" = "无法识别光盘";
 "error.cannot_identify.msg" = "请重新放入光盘，再试一次。";
 "error.source_changed.title" = "源文件已更改";
-"error.source_changed.msg_format" = "复制期间「%1$@」发生变化。请等文件保存或下载完成后再试。";
+"error.source_changed.msg_format" = "复制期间“%1$@”发生变化。请等文件保存或下载完成后再试。";
 "error.source_unavailable.title" = "找不到源文件";
-"error.source_unavailable.msg_format" = "「%1$@」可能已被移动、重命名或删除，请将其移出列表后重新添加。";
+"error.source_unavailable.msg_format" = "“%1$@”可能已被移动、重命名或删除，请将其移出列表后重新添加。";
+"error.source_not_found_format" = "找不到文件或文件夹：%1$@";
 "error.invalid_name.title" = "文件名无效";
-"error.invalid_name.msg_format" = "「%1$@」包含不支持的名称格式，请重命名后再试。";
+"error.invalid_name.msg_format" = "“%1$@”包含不支持的名称格式，请重命名后再试。";
 "error.timeout.title" = "光驱长时间没有响应";
 "error.timeout.msg" = "请检查光驱连接，等指示灯熄灭后再操作。";
 "error.status_lost.title" = "暂时无法确认光盘操作结果";
@@ -910,17 +915,39 @@
 "error.mounted.add_interrupted" = "添加中断，光盘上可能有未完成的文件。请刷新后核对。";
 "error.mounted.create_failed_format" = "无法在光盘上创建“%1$@”（%2$@）。";
 
-"error.dvd_check.case_conflict_format" = "「%1$@」和另一个文件在 Windows 上重名。请先改名。";
-"error.dvd_check.name_too_long_format" = "文件名太长，请先缩短「%1$@」。";
-"error.dvd_check.windows_invalid_format" = "Windows 可能无法打开「%1$@」。请先改名。";
+"error.dvd_check.case_conflict_format" = "“%1$@”和另一个文件在 Windows 上重名。请先改名。";
+"error.dvd_check.name_too_long_format" = "文件名太长，请先缩短“%1$@”。";
+"error.dvd_check.windows_invalid_format" = "Windows 可能无法打开“%1$@”。请先改名。";
 "error.dvd_check.depth_limit" = "文件夹层级太深，无法核对。";
-"error.dvd_check.symlink_format" = "无法核对链接「%1$@」。";
-"error.dvd_check.stat_failed_format" = "无法读取「%1$@」的文件信息。";
+"error.dvd_check.symlink_format" = "无法核对链接“%1$@”。";
+"error.dvd_check.stat_failed_format" = "无法读取“%1$@”的文件信息。";
 "error.dvd_check.interrupted" = "检查已中断。请保留原文件，重新检测并核对光盘的挂载状态。";
 "error.dvd_check.mount_changed" = "光盘的挂载状态已改变。请刷新后重试。";
 "error.dvd_check.busy_unmount" = "光盘仍被占用或保存超时。请关闭正在使用光盘的文件，再试一次。";
 "error.dvd_check.mismatch_format" = "光盘已卸载，目录核对未通过。请保留原文件。\n%1$@";
 "error.dvd_check.eject_failed" = "目录核对通过，但光驱未弹出。请再试一次。";
+"error.dvd_check.udf_recognition" = "光盘的 UDF 识别信息不完整，其他电脑可能读不到文件。";
+"error.dvd_check.save_unconfirmed" = "无法确认光盘已完成保存。";
+"error.dvd_check.dir_depth_or_loop" = "盘内目录层级过深或包含循环，无法完成核对。";
+"error.dvd_check.entry_mismatch_format" = "“%1$@”与访达中的记录不一致。";
+"error.dvd_check.entry_missing_format" = "光盘上找不到“%1$@”。";
+"error.scanner.open_dir_failed" = "无法打开光盘目录。请检查光驱连接和文件访问权限。";
+"warning.scanner.usb_failed_format" = "USB 设备扫描失败（%1$@）";
+"warning.scanner.usb_msc_failed_format" = "USB 大容量存储接口扫描失败（%1$@）";
+"warning.scanner.service_failed_format" = "%1$@ 扫描失败（%2$@）";
+"warning.scanner.da_unavailable" = "Disk Arbitration 不可用，无法获取挂载卷信息";
+"warning.scanner.media_failed_format" = "存储介质扫描失败（%1$@）";
+"warning.scanner.drive_unresponsive_format" = "光驱“%1$@”没有响应，已暂停自动读取。请检查连接。";
+"warning.scanner.drive_finishing_format" = "光驱“%1$@”还在完成上一次操作，请等指示灯熄灭后再试。";
+"recovery.failure_summary_format" = "第 %1$lld 区段无法完整读取，当前显示第 %2$lld 区段的历史数据。";
+"recovery.detail.missing_track_range" = "光驱未报告此区段的轨道范围。";
+"recovery.detail.track_gap" = "光驱报告的轨道总数或轨号连续性与已列轨道不符。";
+"recovery.detail.trailing_after_vat" = "历史 VAT 之后的轨道尾部。";
+"recovery.detail.mmc_damaged" = "光驱报告该轨道尚受损。";
+"recovery.detail.empty_or_corrupt" = "已核验实录范围，没有有效的新文件系统。";
+"recovery.detail.read_io_error" = "读取实录范围时遇到硬件 I/O 错误。";
+"recovery.detail.unsupported_structure" = "实录范围含有当前版本无法安全恢复的结构。";
+"recovery.detail.inconclusive" = "缺少实录范围或足够的区段损坏证据。";
 
 /* Diagnostics & Operation Kind Names */
 "op.burn_write_once" = "刻录";

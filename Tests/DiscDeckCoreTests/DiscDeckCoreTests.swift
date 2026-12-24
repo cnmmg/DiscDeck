@@ -4249,7 +4249,7 @@ extension DiscDeckSelfTest {
         try assertEqual(recovered.vatICBLBA, 319)
         try assertEqual(open.recovery.skippedSessions, [
             SkippedSessionAssessment(sessionNumber: 1, trackNumbers: [1], startLBA: 320, endLBA: 383,
-                evidence: .emptyOrCorruptVerified, detail: "历史 VAT 之后的轨道尾部。")
+                evidence: .emptyOrCorruptVerified, detail: L10n.tr("recovery.detail.trailing_after_vat"))
         ])
         let diagnosis = DiscDiagnosisEngine.diagnose(media: open.media, toolchain: ToolchainStatus())
         try assertTrue(diagnosis.explanation.contains(L10n.tr("diag.recovery.detail_prefix"))

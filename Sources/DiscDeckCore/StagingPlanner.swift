@@ -110,7 +110,7 @@ public enum StagingPlanner {
             throw NSError(
                 domain: "DiscDeck",
                 code: 404,
-                userInfo: [NSLocalizedDescriptionKey: "找不到文件或文件夹：\(url.lastPathComponent)"]
+                userInfo: [NSLocalizedDescriptionKey: L10n.fmt("error.source_not_found_format", url.lastPathComponent)]
             )
         }
         let stats = measureStats(at: url, ignoreMacOSMetadata: ignoreMacOSMetadata, cancelHandle: cancelHandle)

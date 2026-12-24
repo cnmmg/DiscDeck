@@ -498,6 +498,28 @@ public struct DiscRevivalOutcome: Sendable, Equatable {
     public let verifiedTargetLBA: UInt64?
     public let warningMessage: String?
     public let technicalDetail: String?
+
+    public init(
+        completedStep: DiscRevivalCompletedStep,
+        shouldConsumeStagedItems: Bool,
+        mustForceRescan: Bool,
+        remountAttempted: Bool,
+        remountSucceeded: Bool,
+        ejectSucceeded: Bool?,
+        verifiedTargetLBA: UInt64?,
+        warningMessage: String?,
+        technicalDetail: String?
+    ) {
+        self.completedStep = completedStep
+        self.shouldConsumeStagedItems = shouldConsumeStagedItems
+        self.mustForceRescan = mustForceRescan
+        self.remountAttempted = remountAttempted
+        self.remountSucceeded = remountSucceeded
+        self.ejectSucceeded = ejectSucceeded
+        self.verifiedTargetLBA = verifiedTargetLBA
+        self.warningMessage = warningMessage
+        self.technicalDetail = technicalDetail
+    }
 }
 
 public enum DiscReadSource: Sendable, Equatable {
@@ -1316,10 +1338,12 @@ public struct OperationUpdate: Sendable, Equatable {
 
 public enum ByteFormatting {
     public static func string(from bytes: UInt64) -> String {
+        if bytes == 1 { return L10n.tr("common.byte_one") }
         if bytes < 1_000 { return L10n.fmt("common.bytes_format", bytes) }
-        let formatter = ByteCountFormatter()
-        formatter.countStyle = .file
-        formatter.allowedUnits = [.useBytes, .useKB, .useMB, .useGB]
-        return formatter.string(fromByteCount: Int64(min(bytes, UInt64(Int64.max))))
+        let clamped = Int64(min(bytes, UInt64(Int64.max)))
+        return clamped.formatted(
+            .byteCount(style: .file, allowedUnits: [.bytes, .kb, .mb, .gb])
+                .locale(Locale(identifier: L10n.activeLanguage))
+        )
     }
 }

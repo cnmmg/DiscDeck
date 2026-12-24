@@ -1176,8 +1176,19 @@ extension AppState {
                 precondition(summary.contains("2"))
                 let report = state.diagnosticsReport()
                 precondition(report.contains("Locale: \(lang)"))
+                let remountFail = DiscRevivalOutcome(
+                    completedStep: .sessionWrittenAndVerified, shouldConsumeStagedItems: true,
+                    mustForceRescan: true, remountAttempted: true, remountSucceeded: false,
+                    ejectSucceeded: nil, verifiedTargetLBA: 100,
+                    warningMessage: "操作已完成。访达暂时打不开光盘，请稍后刷新，不要重复写入。",
+                    technicalDetail: nil
+                )
+                let repairMsg = AppState.repairMessage(remountFail)
+                precondition(repairMsg.contains(L10n.tr("progress.repair_ok_msg"))
+                             && repairMsg.contains(L10n.tr("progress.remount_failed_note")),
+                             "repairMessage must preserve remount warning in \(lang): \(repairMsg)")
                 if nonCJK.contains(lang) {
-                    let hasHan = titles.joined().unicodeScalars.contains { (0x4E00...0x9FFF).contains($0.value) }
+                    let hasHan = (titles.joined() + repairMsg).unicodeScalars.contains { (0x4E00...0x9FFF).contains($0.value) }
                     precondition(!hasHan, "Unexpected Han character in \(lang): \(titles)")
                 }
             }

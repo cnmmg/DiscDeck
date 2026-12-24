@@ -2,7 +2,7 @@ import DiscDeckCore
 import Foundation
 
 extension DiscDeckSelfTest {
-    static func testLocalizationCatalogs() throws {
+    static func testLocalizationCatalogs() async throws {
         let expectedLanguages = ["en", "zh-Hans", "zh-Hant", "ja", "ko", "de", "fr", "es", "pt-BR", "ru"]
         try assertEqual(L10n.supportedLanguages, expectedLanguages, "Must ship all 10 supported languages")
         try assertTrue(L10n.resourceBundle != nil, "L10n resource bundle must resolve in test builds")
@@ -83,13 +83,37 @@ extension DiscDeckSelfTest {
                     try assertTrue(!resolved.isEmpty && resolved != key, "Unresolved key \(key) in \(lang)")
                 }
                 let formattedSpeed = BurnSpeedOption(speedKBps: 5540, mediaClass: .dvd).label
-                try assertTrue(formattedSpeed.contains("4x") && formattedSpeed.contains("MB/s"),
+                try assertTrue(formattedSpeed.contains("4x")
+                               && (formattedSpeed.contains("MB/s") || formattedSpeed.contains("Mo/s") || formattedSpeed.contains("МБ/с")),
                                "Malformed speed label in \(lang): \(formattedSpeed)")
                 let zeroBytes = ByteFormatting.string(from: 0)
+                let oneByte = ByteFormatting.string(from: 1)
+                let largeBytes = ByteFormatting.string(from: 2_500_000)
                 try assertTrue(zeroBytes.contains("0"), "Malformed zero-byte label in \(lang): \(zeroBytes)")
+                try assertTrue(oneByte.contains("1"), "Malformed one-byte label in \(lang): \(oneByte)")
+                try assertTrue(!largeBytes.isEmpty, "Malformed formatted byte count in \(lang)")
+                if lang == "fr" {
+                    try assertTrue(largeBytes.contains("Mo"), "French byte formatting should use Mo: \(largeBytes)")
+                } else if lang == "ru" {
+                    try assertTrue(largeBytes.contains("МБ"), "Russian byte formatting should use МБ: \(largeBytes)")
+                } else if lang == "en" {
+                    try assertEqual(oneByte, "1 byte")
+                    try assertTrue(largeBytes.contains("MB"), "English byte formatting should use MB: \(largeBytes)")
+                }
 
                 let diagnosis = DiscDiagnosisEngine.emptyDriveDiagnosis()
                 try assertTrue(!diagnosis.headline.isEmpty && !diagnosis.explanation.isEmpty)
+
+                // Verify MissingUDFRootEntries safety advice survives DiscDiagnosisEngine in all 10 languages (including zh-Hant & ja)
+                var missingRootMedia = MediaInfo(state: .present, mediaType: "DVD+R", mediaClass: .dvd,
+                                                 latestSessionReadFailed: true, deepProbeCompleted: true)
+                missingRootMedia.formatAnalysis = OpticalFormatAnalysis(
+                    hasUDF: true,
+                    inspectionError: L10n.tr("diag.latest_failed.root_missing")
+                )
+                let missingRootDiag = DiscDiagnosisEngine.diagnose(media: missingRootMedia, toolchain: ToolchainStatus())
+                try assertEqual(missingRootDiag.explanation, L10n.tr("diag.latest_failed.root_missing"),
+                                "Missing root safety warning must not be stripped in \(lang)")
 
                 // Verify raw Simplified Chinese engine diagnostics never leak into alert body for non-zh-Hans locales
                 let rawErr = "刻录中有错误数据。\nDRStatusError=0x80020062"
@@ -130,5 +154,23 @@ extension DiscDeckSelfTest {
                 try assertEqual(L10n.activeLanguage, expected, "Locale alias \(input)")
             }
         }
+
+        // Verify @TaskLocal isolation across concurrent tasks (no cross-task locale leakage)
+        let concurrentOK = await withTaskGroup(of: Bool.self) { group in
+            for lang in expectedLanguages {
+                group.addTask {
+                    await L10n.withLanguage(lang) {
+                        try? await Task.sleep(for: .milliseconds(5))
+                        return L10n.activeLanguage == lang
+                    }
+                }
+            }
+            var allMatched = true
+            for await ok in group {
+                allMatched = allMatched && ok
+            }
+            return allMatched
+        }
+        try assertTrue(concurrentOK, "Concurrent L10n.withLanguage tasks must remain isolated")
     }
 }

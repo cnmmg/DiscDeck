@@ -3054,6 +3054,9 @@ final class AppState {
         if let ejected = outcome.ejectSucceeded {
             return ejected ? L10n.tr("progress.repair_ejected_msg") : status + sep + ejectionMessage(false)
         }
+        if outcome.remountAttempted && !outcome.remountSucceeded {
+            return status + sep + L10n.tr("progress.remount_failed_note")
+        }
         if let raw = outcome.warningMessage {
             let hasCJK = raw.unicodeScalars.contains { (0x4E00...0x9FFF).contains($0.value) }
             if !hasCJK || L10n.activeLanguage == "zh-Hans" { return raw }

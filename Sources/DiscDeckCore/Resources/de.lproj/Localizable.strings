@@ -13,6 +13,9 @@
 "common.unknown" = "Unbekannt";
 "common.unknown_speed" = "Unbekannte Geschwindigkeit";
 "common.bytes_format" = "%1$llu Byte";
+"common.byte_one" = "1 Byte";
+"common.usb_device" = "USB-Gerät";
+"common.optical_drive" = "Optisches Laufwerk";
 "common.speed_label_format" = "%1$@ (%2$.1f MB/s)";
 "common.save_to_mac" = "Auf Mac sichern";
 "common.open_in_finder" = "Im Finder öffnen";
@@ -70,10 +73,10 @@
 /* Drive & Media Status Views */
 "status.disconnected.title" = "Laufwerk getrennt";
 "status.disconnected.detail" = "Prüfen Sie USB-Kabel und Stromversorgung und lassen Sie das Laufwerk angeschlossen.";
-"status.disconnected.waiting" = "Warte auf stabile Verbindung zur Erkennung…";
+"status.disconnected.waiting" = "Warten auf stabile Verbindung zur Erkennung…";
 "status.busy.title" = "Laufwerk ist beschäftigt";
 "status.read_failed.title" = "Laufwerk nicht lesbar";
-"status.busy.waiting" = "Warte auf Abschluss des Laufwerksvorgangs…";
+"status.busy.waiting" = "Warten auf Abschluss des Laufwerksvorgangs…";
 "status.scanning.title" = "Optisches Laufwerk wird gesucht";
 "status.reading_disc.title" = "Disc wird gelesen";
 "status.keep_connected" = "Lassen Sie das Laufwerk angeschlossen.";
@@ -205,7 +208,7 @@
 "browser.erase_disc_help" = "Löscht die gesamte wiederbeschreibbare Disc zurück in den Leerzustand";
 "browser.export_all_to_mac" = "Ganze Disc auf Mac sichern…";
 "browser.export_readable_to_mac" = "Lesbare Dateien sichern…";
-"browser.export_selected_count_format" = "%1$lld auf Mac sichern…";
+"browser.export_selected_count_format" = "%1$lld Objekte auf Mac sichern…";
 "browser.nav.up_a11y" = "Übergeordneter Ordner";
 "browser.nav.up_help" = "Zum übergeordneten Ordner (⌘↑)";
 "browser.root_appendable" = "Vorhandene Dateien auf Disc (bleiben erhalten)";
@@ -247,7 +250,7 @@
 /* Burn Modes, Presets, Disc States, USB Modes */
 "mode.blank.multi_session.title" = "Später erweitern";
 "mode.blank.multi_session.desc" = "Vorhandene Dateien bleiben erhalten; weitere lassen sich später hinzufügen, solange Platz ist.";
-"mode.blank.vat.title" = "USB-Stick-Modus (Organisieren)";
+"mode.blank.vat.title" = "USB-Stick-Modus (Umbenennen & Organisieren)";
 "mode.blank.vat.desc" = "Dateien wie auf einem USB-Stick hinzufügen, umbenennen, bewegen oder löschen; Löschen gibt keinen Platz frei.";
 "mode.blank.finalize.title" = "Einmalig brennen";
 "mode.blank.finalize.desc" = "Ideal zum Archivieren oder Teilen. Schließt die Disc ab – späteres Hinzufügen ist nicht möglich.";
@@ -293,7 +296,7 @@
 "sheet.burn.summary_test" = "Nur Simulation, kein Schreiben";
 "sheet.burn.summary_verify" = "Nach Brennen prüfen";
 "sheet.burn.summary_no_verify" = "Ohne optionale Prüfung";
-"sheet.burn.summary_auto_eject_suffix" = " · Auswerfen";
+"sheet.burn.summary_auto_eject_suffix" = " · Automatisch auswerfen";
 "sheet.burn.title_test" = "Brennsimulation prüfen";
 "sheet.burn.title_live_sync" = "Disc-Änderungen prüfen";
 "sheet.burn.title_default" = "Brennvorgang prüfen";
@@ -306,7 +309,7 @@
 "sheet.burn.action_burn" = "Brennen starten";
 "sheet.burn.recheck_drive_disc" = "Bitte prüfen Sie Laufwerk und Disc erneut.";
 "sheet.burn.destination_format" = "%1$@ · %2$@%3$@";
-"sheet.burn.blank_prefix" = "Leere ";
+"sheet.burn.blank_media_format" = "Leere %1$@";
 "sheet.burn.available_suffix_format" = " · %1$@ frei";
 "sheet.burn.target_invalid" = "Die Disc wurde ausgeworfen, gewechselt oder ist nicht verfügbar. Bitte prüfen Sie die eingelegte Disc.";
 "sheet.burn.reconfirm_current" = "Aktuelle Disc prüfen";
@@ -369,7 +372,7 @@
 "sheet.revive.view_deletes" = "Zu löschende Objekte zeigen (gibt keinen Platz frei)";
 "sheet.revive.session_read_format" = "Session %1$lld wird gelesen";
 "sheet.revive.skipped_session_format" = "Session %1$lld übersprungen (LBA %2$llu…%3$llu) · %4$@";
-"sheet.revive.action_seal" = "Vorgang abschließen";
+"sheet.revive.action_seal" = "Brennvorgang abschließen";
 "sheet.revive.action_repair" = "Disc reparieren";
 
 "sheet.conflicts.title_format" = "%1$lld gleichnamige Dateien existieren bereits auf der Disc";
@@ -381,7 +384,7 @@
 "sheet.progress.please_wait" = "Bitte warten…";
 "sheet.progress.staged_retained_format" = "%1$lld vorgemerkte Objekte in Liste behalten.";
 "sheet.progress.stopping" = "Vorgang wird gestoppt";
-"sheet.progress.still_waiting" = "Warte weiter auf Antwort";
+"sheet.progress.still_waiting" = "Weiterhin keine Antwort";
 "sheet.progress.stop_check" = "Prüfung stoppen";
 "sheet.progress.stop" = "Stoppen";
 "sheet.progress.cancel_burn_title" = "Brennvorgang stoppen?";
@@ -389,13 +392,13 @@
 "sheet.progress.cancel_burn_keep" = "Weiterbrennen";
 "sheet.progress.cancel_burn_message" = "Wenn das Schreiben bereits begonnen hat, kann ein Abbruch die Disc unbrauchbar machen.";
 "sheet.progress.msg_disconnected" = "Ergebnis dieses Vorgangs wird geprüft. Kontrollieren Sie Kabel und Stromversorgung, behalten Sie Originaldateien und wiederholen Sie den Vorgang noch nicht.";
-"sheet.progress.msg_stopping_iso" = "Warte auf das Beenden des Dateivorgangs.";
+"sheet.progress.msg_stopping_iso" = "Warten auf das Beenden des Dateivorgangs.";
 "sheet.progress.msg_stopping_drive" = "Lassen Sie das Laufwerk angeschlossen, bis macOS den Abbruch bestätigt.";
 "sheet.progress.msg_delayed_drive" = "Das Laufwerk hat noch keinen neuen Fortschritt gemeldet. Halten Sie die Stromversorgung stabil und warten Sie auf Antwort.";
 "sheet.progress.msg_delayed_file" = "Das Lesen dauert länger als erwartet. Prüfen Sie, ob Quell- und Zielvolumes noch verfügbar sind.";
 
 "sheet.image_burn.footer_test" = "Die Simulation schreibt nichts auf die Disc.";
-"sheet.image_burn.footer_mac_only" = "Die Disc wird nach dem Brennen abgeschlossen. Dieses Image lässt sich ggf. nur unter macOS öffnen.";
+"sheet.image_burn.footer_mac_only" = "Die Disc wird nach dem Brennen abgeschlossen; weitere Dateien können nicht hinzugefügt werden. Dieses Image lässt sich ggf. nur unter macOS öffnen.";
 "sheet.image_burn.footer_default" = "Die Disc wird nach dem Brennen abgeschlossen; weitere Dateien können nicht hinzugefügt werden.";
 "sheet.image_burn.staged_ignored_suffix_format" = " Die %1$lld vorgemerkten Objekte in Ihrer Liste werden nicht geschrieben.";
 "sheet.image_burn.title_test" = "Image-Brennen simulieren";
@@ -405,7 +408,7 @@
 "sheet.image_burn.inspecting" = "Image wird geprüft…";
 "sheet.image_burn.target_drive" = "Ziellaufwerk";
 "sheet.image_burn.blank_disc" = "Leere Disc";
-"sheet.image_burn.nonblank_rw_format" = "%1$@ enthält bereits Daten. Löschen Sie die Disc zuerst, um dieses Image zu brennen.";
+"sheet.image_burn.nonblank_rw_format" = "Die Disc (%1$@) enthält bereits Daten. Löschen Sie sie zuerst, um dieses Image zu brennen.";
 "sheet.image_burn.go_erase" = "Disc löschen…";
 "sheet.image_burn.target_invalidated" = "Die Disc wurde ausgeworfen oder gewechselt. Bitte erneut prüfen.";
 "sheet.image_burn.connect_and_insert" = "Schließen Sie ein optisches Laufwerk an und legen Sie eine leere Disc ein.";
@@ -433,7 +436,7 @@
 "sheet.guide.title" = "Brenn- & Fehlerhilfe";
 "sheet.guide.subtitle" = "Wählen Sie ein Thema für empfohlene Schritte.";
 "sheet.guide.first_disc.q" = "Erstes Brennen – welchen Modus soll ich wählen?";
-"sheet.guide.first_disc.a" = "Legen Sie eine leere Disc ein, fügen Sie Dateien hinzu und klicken Sie auf „Weiter“: Wählen Sie „Später erweitern“ zum Nachbrennen, „USB-Stick-Modus (Organisieren)“ zum Umorganisieren einmal beschreibbarer Discs oder „Einmalig brennen“ für Archive. Wiederbeschreibbare Discs können direkt im Prüfdialog „USB-Stick-Modus (Direkt lesen/schreiben)“ nutzen oder über „Für USB-Stick-Modus initialisieren…“ vorbereitet werden.";
+"sheet.guide.first_disc.a" = "Legen Sie eine leere Disc ein, fügen Sie Dateien hinzu und klicken Sie auf „Weiter“: Wählen Sie „Später erweitern“ zum Nachbrennen, „USB-Stick-Modus (Umbenennen & Organisieren)“ zum Umorganisieren einmal beschreibbarer Discs oder „Einmalig brennen“ für Archive. Wiederbeschreibbare Discs können direkt im Prüfdialog „USB-Stick-Modus (Direkt lesen/schreiben)“ nutzen oder über „Für USB-Stick-Modus initialisieren…“ vorbereitet werden.";
 "sheet.guide.existing.q" = "Werden hinzugefügte Dateien sofort auf die Disc geschrieben?";
 "sheet.guide.existing.a" = "Dateien unter „Hinzufügen“ sind nur vorgemerkt, bis Sie prüfen und bestätigen. Auf wiederbeschreibbaren Discs im direkten USB-Stick-Modus zeigt DiscDeck zuerst den Zielordner und schreibt sofort nach „Auf Disc schreiben“ (Namenskonflikte werden automatisch umbenannt). Nutzen Sie nach Möglichkeit „Prüfen & Auswerfen“.";
 "sheet.guide.missing.q" = "Laufwerk nicht gefunden oder Verbindung plötzlich getrennt";
@@ -498,7 +501,7 @@
 "sheet.format_udf.include_staged_format" = "Auch %1$lld vorgemerkte Objekte schreiben";
 "sheet.format_udf.init_only_note" = "Initialisiert nur die Disc; vorgemerkte Dateien in der Liste werden nicht geschrieben.";
 "sheet.format_udf.action_init_write" = "Initialisieren & schreiben";
-"sheet.format_udf.action_init" = "Als USB-Stick initialisieren";
+"sheet.format_udf.action_init" = "Für USB-Stick-Modus initialisieren";
 "sheet.format_udf.action_wipe_write" = "Löschen & schreiben";
 "sheet.format_udf.action_wipe" = "Löschen & initialisieren";
 
@@ -508,6 +511,7 @@
 "diag.empty.compat" = "Legen Sie eine Disc ein, um ihr Format zu prüfen.";
 "diag.latest_failed.headline" = "Zuletzt gesicherte Daten nicht lesbar";
 "diag.latest_failed.explanation" = "Es wurde keine lesbare frühere Session gefunden. Aktualisieren Sie oder testen Sie ein anderes Laufwerk.";
+"diag.latest_failed.root_missing" = "Auf der Disc sind Dateien verzeichnet, aber der Stammordner ist leer. Behalten Sie Ihre Originaldateien und schreiben Sie vorerst nicht weiter auf diese Disc.";
 "diag.loading.headline" = "Disc wird gelesen…";
 "diag.loading.explanation" = "Dateien und freier Speicherplatz der Disc werden geprüft.";
 "diag.unreadable.headline" = "Diese Disc kann nicht gelesen werden";
@@ -732,7 +736,7 @@
 "engine.progress.reading_disc_files" = "Disc-Dateien lesen";
 "engine.progress.copying_files" = "Dateien werden kopiert…";
 "engine.progress.reading_entry_format" = "„%1$@“ wird gelesen…";
-"engine.progress.backup_done_msg_format" = "Disc-Sicherung gespeichert als „%1$@“.";
+"engine.progress.backup_done_msg_format" = "Disc-Sicherung gesichert als „%1$@“.";
 "engine.progress.exporting_disc_files" = "Disc-Dateien exportieren";
 "engine.progress.exporting_entry_format" = "„%1$@“ wird exportiert…";
 "engine.progress.exporting_files" = "Dateien werden exportiert…";
@@ -786,9 +790,9 @@
 "engine.progress.reading_existing_files" = "Vorhandene Dateien auf Disc lesen…";
 "engine.progress.preparing_drive_files" = "Laufwerk und Dateien vorbereiten…";
 "engine.progress.verifying_new_dir" = "Aktualisiertes Verzeichnis auf Disc prüfen…";
-"engine.progress.waiting_drive_progress" = "Warte auf Laufwerksfortschritt";
+"engine.progress.waiting_drive_progress" = "Warten auf Laufwerksfortschritt";
 "engine.progress.waiting_burn_status" = "Schreibstatus wird weiter geprüft. Stromversorgung belassen und nicht erneut brennen.";
-"engine.progress.waiting_drive_response" = "Warte auf Laufwerksantwort";
+"engine.progress.waiting_drive_response" = "Warten auf Laufwerksantwort";
 "engine.progress.starting_write" = "Schreiben starten";
 "engine.progress.preparing_write_pos" = "Schreibposition auf Disc vorbereiten…";
 "engine.progress.burning" = "Brennvorgang läuft";
@@ -827,7 +831,7 @@
 "error.drive_busy.msg_format" = "Das Laufwerk ist derzeit belegt (%1$@). Bitte versuchen Sie es gleich erneut.";
 "error.unconfirmed.title_written" = "Geschrieben, Integrität unbestätigt";
 "error.unconfirmed.title_unknown" = "Schreibergebnis unbestätigt";
-"error.unconfirmed.msg" = "Behalten Sie Ihre Originaldateien. Warten Sie auf das Neuladen der Disc und prüfen Sie die Dateien vor einem neuen Versuch.";
+"error.unconfirmed.msg" = "Behalten Sie Ihre Originaldateien. Warten Sie auf das Neuladen der Disc und prüfen Sie die Dateien. Noch nicht erneut schreiben.";
 "error.disconnected.title" = "Laufwerk getrennt";
 "error.disconnected.msg" = "Prüfen Sie USB-Kabel und Stromversorgung. Falls ein Schreib- oder Löschvorgang lief, behalten Sie Originaldateien und prüfen Sie die Disc nach dem erneuten Anschließen.";
 "error.readonly_drive.title" = "Laufwerk kann nicht brennen";
@@ -856,6 +860,7 @@
 "error.source_changed.msg_format" = "„%1$@“ wurde beim Kopieren geändert. Warten Sie, bis Speichern oder Laden beendet ist, und versuchen Sie es erneut.";
 "error.source_unavailable.title" = "Quelldatei nicht gefunden";
 "error.source_unavailable.msg_format" = "„%1$@“ wurde ggf. bewegt, umbenannt oder gelöscht. Entfernen Sie sie aus der Liste und fügen Sie sie erneut hinzu.";
+"error.source_not_found_format" = "Datei oder Ordner nicht gefunden: %1$@";
 "error.invalid_name.title" = "Ungültiger Dateiname";
 "error.invalid_name.msg_format" = "„%1$@“ verwendet ein nicht unterstütztes Dateinamenformat. Benennen Sie die Datei um und versuchen Sie es erneut.";
 "error.timeout.title" = "Laufwerk-Zeitüberschreitung";
@@ -863,9 +868,9 @@
 "error.status_lost.title" = "Ergebnis unbestätigt";
 "error.status_lost.msg" = "Das Laufwerk schreibt oder löscht möglicherweise noch. Lassen Sie es angeschlossen und wiederholen Sie den Vorgang nicht. DiscDeck sucht automatisch erneut.";
 "error.abort_pending.title" = "Brennvorgang wird gestoppt";
-"error.abort_pending.msg" = "Warte auf Bestätigung des Abbruchs durch das Laufwerk. Stromversorgung belassen, bis DiscDeck die Disc erneut erkennt.";
-"error.mounted_pending.title" = "Warte auf System-Disc-Vorgang";
-"error.mounted_pending.msg" = "Das Ergebnis ist unbestätigt. Lassen Sie das Laufwerk angeschlossen und behalten Sie Originaldateien bis zur erneuten Erkennung.";
+"error.abort_pending.msg" = "Warten auf Bestätigung des Abbruchs durch das Laufwerk. Stromversorgung belassen, bis DiscDeck die Disc erneut erkennt.";
+"error.mounted_pending.title" = "Warten auf System-Disc-Vorgang";
+"error.mounted_pending.msg" = "Das Ergebnis ist unbestätigt. Lassen Sie das Laufwerk angeschlossen und behalten Sie Originaldateien bis zur erneuten Erkennung. Wiederholen Sie den Vorgang nicht.";
 "error.command_failed.title" = "Dateivorgang fehlgeschlagen";
 "error.command_failed.fallback" = "Prüfen Sie, ob die Dateien geöffnet werden können und Ihr Mac genug freien Speicher hat.";
 "error.burn_failed.title" = "Brennen nicht abgeschlossen";
@@ -885,7 +890,7 @@
 "error.friendly.destructive_blocked" = "Die Disc konnte nicht vollständig gelesen werden; Vorgang gestoppt. Sichern Sie zuerst lesbare Dateien.";
 "error.friendly.latest_unreadable" = "Der aktuelle Disc-Inhalt lässt sich nicht prüfen. Aktualisieren oder Disc neu einlegen.";
 "error.friendly.revival_failed" = "Reparatur konnte nicht abgeschlossen werden. Sichern Sie lesbare Dateien und prüfen Sie die Disc erneut.";
-"error.friendly.tray_open_failed" = "Das Laufwerk hat das Öffnen verweigert oder unterstützt keinen motorisierten Auswurf.";
+"error.friendly.tray_open_failed" = "Das Laufwerk hat das Öffnen der Schublade verweigert oder unterstützt keinen motorisierten Auswurf.";
 "error.friendly.tray_close_failed" = "Das Laufwerk unterstützt kein automatisches Schließen. Schieben Sie die Schublade manuell zu.";
 "error.friendly.disc_in_use" = "Die Disc wird von einer anderen App verwendet. Schließen Sie offene Fenster mit Disc-Zugriff und versuchen Sie es erneut.";
 "error.friendly.cannot_unmount" = "Disc konnte nicht ausgeworfen werden (ggf. durch Finder oder eine andere App belegt). Schließen Sie geöffnete Dateien und versuchen Sie es erneut.";
@@ -921,6 +926,28 @@
 "error.dvd_check.busy_unmount" = "Disc wird noch verwendet oder Zeitüberschreitung beim Sichern. Schließen Sie offene Disc-Dateien und versuchen Sie es erneut.";
 "error.dvd_check.mismatch_format" = "Disc wurde deaktiviert, aber die Verzeichnisprüfung ist fehlgeschlagen. Behalten Sie Ihre Originaldateien.\n%1$@";
 "error.dvd_check.eject_failed" = "Verzeichnisprüfung bestanden, aber die Disc wurde nicht ausgeworfen. Bitte erneut versuchen.";
+"error.dvd_check.udf_recognition" = "Die UDF-Erkennungssequenz der Disc ist unvollständig; andere Computer können die Dateien ggf. nicht lesen.";
+"error.dvd_check.save_unconfirmed" = "Es konnte nicht bestätigt werden, dass das Sichern auf die Disc abgeschlossen wurde.";
+"error.dvd_check.dir_depth_or_loop" = "Die Verzeichnisstruktur der Disc ist zu tief verschachtelt oder enthält eine Schleife; die Prüfung konnte nicht abgeschlossen werden.";
+"error.dvd_check.entry_mismatch_format" = "„%1$@“ auf der Disc stimmt nicht mit dem Finder überein.";
+"error.dvd_check.entry_missing_format" = "„%1$@“ wurde auf der Disc nicht gefunden.";
+"error.scanner.open_dir_failed" = "Der Disc-Ordner konnte nicht geöffnet werden. Prüfen Sie die Laufwerksverbindung und die Dateizugriffsrechte.";
+"warning.scanner.usb_failed_format" = "USB-Gerätesuche fehlgeschlagen (%1$@)";
+"warning.scanner.usb_msc_failed_format" = "Suche nach USB-Massenspeicherschnittstellen fehlgeschlagen (%1$@)";
+"warning.scanner.service_failed_format" = "%1$@-Suche fehlgeschlagen (%2$@)";
+"warning.scanner.da_unavailable" = "Disk Arbitration ist nicht verfügbar; Informationen zu aktivierten Volumes können nicht abgerufen werden.";
+"warning.scanner.media_failed_format" = "Suche nach Speichermedien fehlgeschlagen (%1$@)";
+"warning.scanner.drive_unresponsive_format" = "Das Laufwerk „%1$@“ reagiert nicht; das automatische Lesen wurde angehalten. Prüfen Sie die Verbindung.";
+"warning.scanner.drive_finishing_format" = "Das Laufwerk „%1$@“ schließt noch den vorherigen Vorgang ab. Warten Sie, bis die Aktivitätsanzeige erlischt.";
+"recovery.failure_summary_format" = "Session %1$lld konnte nicht vollständig gelesen werden; es werden frühere Daten aus Session %2$lld angezeigt.";
+"recovery.detail.missing_track_range" = "Das Laufwerk hat keinen Track-Bereich für diese Session gemeldet.";
+"recovery.detail.track_gap" = "Die vom Laufwerk gemeldete Track-Anzahl oder -Nummerierung stimmt nicht mit den aufgelisteten Tracks überein.";
+"recovery.detail.trailing_after_vat" = "Nachfolgender Track-Bereich hinter der vorherigen VAT.";
+"recovery.detail.mmc_damaged" = "Das Laufwerk meldet, dass dieser Track weiterhin beschädigt ist.";
+"recovery.detail.empty_or_corrupt" = "Der aufgezeichnete Bereich wurde geprüft; kein gültiges neues Dateisystem gefunden.";
+"recovery.detail.read_io_error" = "Hardware-E/A-Fehler beim Lesen des aufgezeichneten Bereichs.";
+"recovery.detail.unsupported_structure" = "Der aufgezeichnete Bereich enthält eine Struktur, die diese Version nicht sicher wiederherstellen kann.";
+"recovery.detail.inconclusive" = "Aufgezeichneter Bereich oder ausreichende Nachweise für eine beschädigte Session fehlen.";
 
 /* Diagnostics & Operation Kind Names */
 "op.burn_write_once" = "Brennen";

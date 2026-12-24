@@ -24,59 +24,65 @@ public enum L10n {
 
     private static let lock = NSLock()
     private static let missingSentinel = "\u{0000}__DISCDECK_L10N_MISSING__\u{0000}"
+    @TaskLocal private static var taskLanguageOverride: String?
     nonisolated(unsafe) private static var overrideLanguageCode: String?
+    nonisolated(unsafe) private static var cachedDefaultLanguage: String?
+    nonisolated(unsafe) private static var localeObserverInstalled = false
     nonisolated(unsafe) private static var cachedBaseBundle: Bundle?
     nonisolated(unsafe) private static var cachedBaseResolved = false
     nonisolated(unsafe) private static var cachedLanguageBundles: [String: Bundle] = [:]
 
-    /// Explicitly overrides the active language (primarily for tests or previews). Pass `nil` to restore system preference.
+    /// Explicitly overrides the active language process-wide (primarily for tests or previews). Pass `nil` to restore system preference.
     public static func setOverrideLanguage(_ code: String?) {
         lock.withLock {
             overrideLanguageCode = code
         }
     }
 
-    /// Executes `body` with a temporary active language override, restoring the previous override on exit.
+    /// Executes `body` with a task-local active language override (safe under concurrent tasks).
     @discardableResult
     public static func withLanguage<T>(_ code: String?, perform body: () throws -> T) rethrows -> T {
-        let previous = lock.withLock { () -> String? in
-            let old = overrideLanguageCode
-            overrideLanguageCode = code
-            return old
-        }
-        defer {
-            lock.withLock {
-                overrideLanguageCode = previous
-            }
-        }
-        return try body()
+        try $taskLanguageOverride.withValue(code, operation: body)
     }
 
-    /// Async counterpart to `withLanguage(_:perform:)`.
+    /// Async counterpart to `withLanguage(_:perform:)` using task-local isolation.
     @discardableResult
     public static func withLanguage<T>(_ code: String?, perform body: () async throws -> T) async rethrows -> T {
-        let previous = lock.withLock { () -> String? in
-            let old = overrideLanguageCode
-            overrideLanguageCode = code
-            return old
-        }
-        defer {
-            lock.withLock {
-                overrideLanguageCode = previous
-            }
-        }
-        return try await body()
+        try await $taskLanguageOverride.withValue(code, operation: body)
     }
 
-    /// Active language code resolved from override, `DISCDECK_LANG` environment variable, or macOS user preferences.
+    /// Active language code resolved from task-local override, process override, `DISCDECK_LANG`, or cached macOS user preferences.
     public static var activeLanguage: String {
-        let explicit = lock.withLock { overrideLanguageCode }
-            ?? ProcessInfo.processInfo.environment["DISCDECK_LANG"]?
-                .trimmingCharacters(in: .whitespacesAndNewlines)
-        if let explicit, !explicit.isEmpty {
-            return matchSupportedLanguage(for: [explicit])
+        if let scoped = taskLanguageOverride?.trimmingCharacters(in: .whitespacesAndNewlines), !scoped.isEmpty {
+            return matchSupportedLanguage(for: [scoped])
         }
-        return matchSupportedLanguage(for: Locale.preferredLanguages)
+        return lock.withLock {
+            if let explicit = overrideLanguageCode?.trimmingCharacters(in: .whitespacesAndNewlines), !explicit.isEmpty {
+                return matchSupportedLanguage(for: [explicit])
+            }
+            if let cached = cachedDefaultLanguage {
+                return cached
+            }
+            if !localeObserverInstalled {
+                localeObserverInstalled = true
+                NotificationCenter.default.addObserver(
+                    forName: NSLocale.currentLocaleDidChangeNotification,
+                    object: nil,
+                    queue: nil
+                ) { _ in
+                    lock.withLock { cachedDefaultLanguage = nil }
+                }
+            }
+            let resolved: String
+            if let env = ProcessInfo.processInfo.environment["DISCDECK_LANG"]?
+                .trimmingCharacters(in: .whitespacesAndNewlines), !env.isEmpty {
+                resolved = matchSupportedLanguage(for: [env])
+            } else {
+                resolved = matchSupportedLanguage(for: Locale.preferredLanguages)
+            }
+            cachedDefaultLanguage = resolved
+            return resolved
+        }
     }
 
     /// True when the active localization is Simplified or Traditional Chinese.

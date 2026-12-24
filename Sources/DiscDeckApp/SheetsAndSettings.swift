@@ -97,11 +97,19 @@ struct BurnConfirmSheet: View {
 
     private var destination: String {
         guard let drive = liveMatchedDrive else { return L10n.tr("sheet.burn.recheck_drive_disc") }
-        let label = drive.media.mediaType ?? L10n.tr("common.disc")
+        let mediaText: String
+        if boundTarget.isBlank {
+            if let type = drive.media.mediaType {
+                mediaText = L10n.fmt("sheet.burn.blank_media_format", type)
+            } else {
+                mediaText = L10n.tr("disc_state.blank_writable")
+            }
+        } else {
+            mediaText = drive.media.mediaType ?? L10n.tr("common.disc")
+        }
         let cap = drive.media.availableWritableBytes
-        let prefix = boundTarget.isBlank ? L10n.tr("sheet.burn.blank_prefix") : ""
         let suffix = cap > 0 ? L10n.fmt("sheet.burn.available_suffix_format", ByteFormatting.string(from: cap)) : ""
-        return L10n.fmt("sheet.burn.destination_format", drive.name, prefix + label, suffix)
+        return L10n.fmt("sheet.burn.destination_format", drive.name, mediaText, suffix)
     }
 
     var body: some View {

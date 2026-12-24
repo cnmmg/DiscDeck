@@ -13,6 +13,9 @@
 "common.unknown" = "未知";
 "common.unknown_speed" = "未知速度";
 "common.bytes_format" = "%1$llu 位元組";
+"common.byte_one" = "1 位元組";
+"common.usb_device" = "USB 裝置";
+"common.optical_drive" = "光碟機";
 "common.speed_label_format" = "%1$@（%2$.1f MB/s）";
 "common.save_to_mac" = "儲存到 Mac";
 "common.open_in_finder" = "在 Finder 中打開";
@@ -306,7 +309,7 @@
 "sheet.burn.action_burn" = "開始燒錄";
 "sheet.burn.recheck_drive_disc" = "請重新確認光碟機與光碟。";
 "sheet.burn.destination_format" = "%1$@ · %2$@%3$@";
-"sheet.burn.blank_prefix" = "空白 ";
+"sheet.burn.blank_media_format" = "空白 %1$@";
 "sheet.burn.available_suffix_format" = " · 可用 %1$@";
 "sheet.burn.target_invalid" = "光碟已退出、更換或無法使用。請確認放入的光碟。";
 "sheet.burn.reconfirm_current" = "重新確認目前光碟";
@@ -395,7 +398,7 @@
 "sheet.progress.msg_delayed_file" = "檔案讀取時間比預期久。請確認來源與目標卷宗仍可存取。";
 
 "sheet.image_burn.footer_test" = "模擬不會寫入光碟。";
-"sheet.image_burn.footer_mac_only" = "燒錄完成後會封盤。此映像檔可能只能在 macOS 上打開。";
+"sheet.image_burn.footer_mac_only" = "燒錄完成後會封盤，無法再加入檔案。此映像檔可能只能在 macOS 上打開。";
 "sheet.image_burn.footer_default" = "燒錄完成後會封盤，無法再新增檔案。";
 "sheet.image_burn.staged_ignored_suffix_format" = "清單中的 %1$lld 個待寫入項目不會一起寫入。";
 "sheet.image_burn.title_test" = "模擬燒錄映像檔";
@@ -508,6 +511,7 @@
 "diag.empty.compat" = "放入光碟即可檢視其格式。";
 "diag.latest_failed.headline" = "無法讀取最近儲存的內容";
 "diag.latest_failed.explanation" = "找不到可讀取的較早區段。請重新整理，或改用其他光碟機重試。";
+"diag.latest_failed.root_missing" = "光碟記錄有檔案，但根目錄為空。請保留原始檔案，暫時不要繼續寫入。";
 "diag.loading.headline" = "正在讀取光碟…";
 "diag.loading.explanation" = "正在檢查光碟上的檔案與可用空間。";
 "diag.unreadable.headline" = "無法讀取此光碟";
@@ -730,7 +734,7 @@
 "engine.progress.organizing_files" = "正在整理檔案";
 "engine.progress.iso_created_msg_format" = "已儲存「%1$@」（相容於 Windows 與 macOS）。";
 "engine.progress.reading_disc_files" = "正在讀取光碟檔案";
-"engine.progress.copying_files" = "正在複製檔案…";
+"engine.progress.copying_files" = "正在拷貝檔案…";
 "engine.progress.reading_entry_format" = "正在讀取「%1$@」…";
 "engine.progress.backup_done_msg_format" = "光碟備份已儲存為「%1$@」。";
 "engine.progress.exporting_disc_files" = "正在輸出光碟檔案";
@@ -827,7 +831,7 @@
 "error.drive_busy.msg_format" = "光碟機目前%1$@，請稍後再試。";
 "error.unconfirmed.title_written" = "已寫入，尚未確認檔案完整性";
 "error.unconfirmed.title_unknown" = "無法確認寫入結果";
-"error.unconfirmed.msg" = "請保留原始檔案。等待光碟重新載入並檢查檔案後，再決定是否重試。";
+"error.unconfirmed.msg" = "請保留原始檔案。等待光碟重新載入並檢查檔案，暫時不要重複寫入。";
 "error.disconnected.title" = "光碟機連線中斷";
 "error.disconnected.msg" = "請檢查 USB 連接線與電源。若當時正在寫入或抹除，請保留原始檔案，重新連線後再檢查光碟。";
 "error.readonly_drive.title" = "光碟機無法燒錄";
@@ -853,9 +857,10 @@
 "error.cannot_identify.title" = "無法識別光碟";
 "error.cannot_identify.msg" = "請重新放入光碟再試一次。";
 "error.source_changed.title" = "來源檔案已變更";
-"error.source_changed.msg_format" = "複製期間「%1$@」發生變更。請待檔案儲存或下載完成後再試。";
+"error.source_changed.msg_format" = "拷貝期間「%1$@」發生變更。請待檔案儲存或下載完成後再試。";
 "error.source_unavailable.title" = "找不到來源檔案";
 "error.source_unavailable.msg_format" = "「%1$@」可能已被移動、重新命名或刪除。請從清單移除後重新加入。";
+"error.source_not_found_format" = "找不到檔案或檔案夾：%1$@";
 "error.invalid_name.title" = "檔案名稱無效";
 "error.invalid_name.msg_format" = "「%1$@」使用了不支援的檔案名稱格式，請重新命名後再試。";
 "error.timeout.title" = "光碟機逾時";
@@ -865,7 +870,7 @@
 "error.abort_pending.title" = "正在停止燒錄";
 "error.abort_pending.msg" = "正在等待光碟機確認取消。請保持供電，直到 DiscDeck 重新偵測光碟。";
 "error.mounted_pending.title" = "正在等待系統完成光碟作業";
-"error.mounted_pending.msg" = "操作結果尚未確認。請保持光碟機連線並保留原始檔案，直到重新偵測完成。";
+"error.mounted_pending.msg" = "操作結果尚未確認。請保持光碟機連線並保留原始檔案，直到重新偵測完成。請勿重複操作。";
 "error.command_failed.title" = "檔案操作失敗";
 "error.command_failed.fallback" = "請確認檔案可正常開啟，且 Mac 有足夠的可用空間。";
 "error.burn_failed.title" = "燒錄未完成";
@@ -921,6 +926,28 @@
 "error.dvd_check.busy_unmount" = "光碟仍在使用中或儲存逾時。請關閉所有從光碟開啟的檔案後重試。";
 "error.dvd_check.mismatch_format" = "光碟已卸除，但目錄驗證失敗。請保留原始檔案。\n%1$@";
 "error.dvd_check.eject_failed" = "目錄驗證通過，但光碟機未退出，請再試一次。";
+"error.dvd_check.udf_recognition" = "光碟的 UDF 識別資訊不完整，其他電腦可能無法讀取檔案。";
+"error.dvd_check.save_unconfirmed" = "無法確認光碟已完成儲存。";
+"error.dvd_check.dir_depth_or_loop" = "光碟目錄層級過深或包含迴圈，無法完成核對。";
+"error.dvd_check.entry_mismatch_format" = "「%1$@」與 Finder 中的記錄不一致。";
+"error.dvd_check.entry_missing_format" = "光碟上找不到「%1$@」。";
+"error.scanner.open_dir_failed" = "無法打開光碟目錄。請檢查光碟機連線與檔案存取權限。";
+"warning.scanner.usb_failed_format" = "USB 裝置掃描失敗（%1$@）";
+"warning.scanner.usb_msc_failed_format" = "USB 大容量儲存介面掃描失敗（%1$@）";
+"warning.scanner.service_failed_format" = "%1$@ 掃描失敗（%2$@）";
+"warning.scanner.da_unavailable" = "Disk Arbitration 無法使用，無法取得裝載卷宗資訊";
+"warning.scanner.media_failed_format" = "儲存媒體掃描失敗（%1$@）";
+"warning.scanner.drive_unresponsive_format" = "光碟機「%1$@」沒有回應，已暫停自動讀取。請檢查連線。";
+"warning.scanner.drive_finishing_format" = "光碟機「%1$@」仍在完成上一次操作，請等指示燈熄滅後再試。";
+"recovery.failure_summary_format" = "第 %1$lld 區段無法完整讀取，目前顯示第 %2$lld 區段的歷史資料。";
+"recovery.detail.missing_track_range" = "光碟機未回報此區段的軌道範圍。";
+"recovery.detail.track_gap" = "光碟機回報的軌道總數或軌號連續性與已列軌道不符。";
+"recovery.detail.trailing_after_vat" = "歷史 VAT 之後的軌道尾部。";
+"recovery.detail.mmc_damaged" = "光碟機回報該軌道仍受損。";
+"recovery.detail.empty_or_corrupt" = "已核驗實錄範圍，沒有有效的新檔案系統。";
+"recovery.detail.read_io_error" = "讀取實錄範圍時遇到硬體 I/O 錯誤。";
+"recovery.detail.unsupported_structure" = "實錄範圍含有目前版本無法安全復原的結構。";
+"recovery.detail.inconclusive" = "缺少實錄範圍或足夠的區段受損證據。";
 
 /* Diagnostics & Operation Kind Names */
 "op.burn_write_once" = "燒錄";

@@ -102,8 +102,10 @@ public enum DiscDiagnosisEngine {
             let rawInspection = analysis?.inspectionError
             let localizedInspection: String?
             if let raw = rawInspection, !raw.isEmpty {
+                let isKnownLocalized = raw == L10n.tr("diag.latest_failed.root_missing")
+                    || raw == L10n.tr("error.scanner.open_dir_failed")
                 let containsCJK = raw.unicodeScalars.contains { (0x4E00...0x9FFF).contains($0.value) }
-                localizedInspection = (!containsCJK || L10n.activeLanguage == "zh-Hans") ? raw : nil
+                localizedInspection = (isKnownLocalized || !containsCJK || L10n.activeLanguage == "zh-Hans") ? raw : nil
             } else {
                 localizedInspection = nil
             }

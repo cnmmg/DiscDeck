@@ -13,6 +13,9 @@
 "common.unknown" = "알 수 없음";
 "common.unknown_speed" = "속도 알 수 없음";
 "common.bytes_format" = "%1$llu바이트";
+"common.byte_one" = "1바이트";
+"common.usb_device" = "USB 기기";
+"common.optical_drive" = "광학 드라이브";
 "common.speed_label_format" = "%1$@ (%2$.1f MB/s)";
 "common.save_to_mac" = "Mac에 저장";
 "common.open_in_finder" = "Finder에서 열기";
@@ -124,7 +127,7 @@
 "workspace.oversized_auto_finalize" = "4 GB를 초과하는 파일이 있습니다. \"한 번에 굽기\"가 미리 선택되었으며 다음 단계에서 변경할 수 있습니다.";
 "workspace.view_files_picker" = "파일 보기";
 "workspace.pane.on_disc" = "디스크 항목";
-"workspace.pane.on_disc_count_format" = "디스크 (%1$lld)";
+"workspace.pane.on_disc_count_format" = "디스크 항목 (%1$lld)";
 "workspace.pane.to_add_count_format" = "추가할 항목 (%1$lld)";
 "workspace.add_new_files" = "파일 추가…";
 "workspace.disc_name" = "디스크 이름";
@@ -253,7 +256,7 @@
 "mode.blank.finalize.desc" = "보관이나 공유에 적합합니다. 디스크를 닫아 이후에는 파일을 추가할 수 없습니다.";
 "mode.blank.rw_direct.title" = "USB 드라이브 모드(직접 읽기/쓰기)";
 "mode.blank.rw_direct.desc" = "초기화 후 USB 드라이브처럼 파일을 직접 추가하거나 삭제할 수 있으며 삭제 시 공간이 확보됩니다.";
-"mode.blank.cdrw_direct.desc" = "직접 읽기/쓰기 USB 모드로 초기화합니다 (시간이 오래 걸리며 쓰기 가능 여부는 드라이브에 따라 다릅니다).";
+"mode.blank.cdrw_direct.desc" = "직접 읽기/쓰기 USB 드라이브 모드로 초기화합니다 (시간이 오래 걸리며 쓰기 가능 여부는 드라이브에 따라 다릅니다).";
 "mode.blank.rw_finalize.desc" = "보관이나 공유에 적합합니다. 디스크를 닫으며 나중에 지워서 재사용할 수 있습니다.";
 "mode.rw.archive.title" = "한 번에 굽기(보관용)";
 "mode.rw.archive.desc" = "폭넓은 호환성을 위해 디스크 전체를 굽습니다. 나중에 재사용하려면 디스크를 지워야 합니다.";
@@ -306,7 +309,7 @@
 "sheet.burn.action_burn" = "굽기 시작";
 "sheet.burn.recheck_drive_disc" = "드라이브와 디스크를 다시 확인하세요.";
 "sheet.burn.destination_format" = "%1$@ · %2$@%3$@";
-"sheet.burn.blank_prefix" = "빈 ";
+"sheet.burn.blank_media_format" = "빈 %1$@";
 "sheet.burn.available_suffix_format" = " · %1$@ 사용 가능";
 "sheet.burn.target_invalid" = "디스크가 추출되었거나 교체되어 사용할 수 없습니다. 삽입된 디스크를 확인하세요.";
 "sheet.burn.reconfirm_current" = "현재 디스크 다시 확인";
@@ -395,7 +398,7 @@
 "sheet.progress.msg_delayed_file" = "파일 읽기가 예상보다 오래 걸리고 있습니다. 원본 및 대상 볼륨을 계속 사용할 수 있는지 확인하세요.";
 
 "sheet.image_burn.footer_test" = "시뮬레이션은 디스크에 기록하지 않습니다.";
-"sheet.image_burn.footer_mac_only" = "굽기 완료 후 디스크가 닫힙니다. 이 이미지는 macOS에서만 열릴 수 있습니다.";
+"sheet.image_burn.footer_mac_only" = "굽기 완료 후 디스크가 닫히며 더 이상 파일을 추가할 수 없습니다. 이 이미지는 macOS에서만 열릴 수 있습니다.";
 "sheet.image_burn.footer_default" = "굽기 완료 후 디스크가 닫히며 이후 파일을 추가할 수 없습니다.";
 "sheet.image_burn.staged_ignored_suffix_format" = " 목록에 준비된 %1$lld개 항목은 기록되지 않습니다.";
 "sheet.image_burn.title_test" = "이미지 굽기 시뮬레이션";
@@ -438,7 +441,7 @@
 "sheet.guide.existing.a" = "\"추가할 항목\"에 있는 파일은 검토 후 확인하기 전까지 목록에만 준비됩니다. 이미 직접 읽기/쓰기 USB 드라이브 모드로 초기화된 재기록 가능 디스크에서는 DiscDeck이 대상 폴더를 먼저 표시하며, \"디스크에 쓰기\"를 클릭하면 즉시 기록됩니다(이름이 충돌하는 파일은 자동으로 이름이 변경됩니다). 가능하면 \"확인 후 추출\"을 사용하세요.";
 "sheet.guide.missing.q" = "드라이브를 찾을 수 없거나 갑자기 연결이 끊겼어요";
 "sheet.guide.missing.a" = "드라이브의 USB 케이블과 전원 공급을 확인하세요. 연결이 끊어지면 DiscDeck은 연결이 안정될 때까지 기다린 후 자동으로 다시 감지합니다. 로컬에 준비된 파일은 유지되지만 디스크의 이름 변경이나 삭제 예정 항목은 다시 확인해야 합니다. 진행 중인 쓰기나 지우기 작업이 없다면 Mac에 직접 연결한 뒤 ⌘R을 눌러 보세요.";
-"sheet.guide.waiting.q" = "진행률이 멈춰 있는데 드라이브 연결을 뽑아도 되나요?";
+"sheet.guide.waiting.q" = "진행률이 멈춰 있는데 드라이브를 분리해도 되나요?";
 "sheet.guide.waiting.a" = "전원과 데이터 케이블을 계속 연결해 두세요. 디스크 닫기, 확인 또는 지우기 중에는 진행률 표시가 한동안 멈출 수 있습니다. \"중단\" 버튼이 표시될 때만 중단할 수 있으며, 굽기 도중 중단하면 디스크가 손상될 수 있습니다. 드라이브가 완료를 보고할 때까지 기다리세요.";
 "sheet.guide.unknown.q" = "결과가 확인되지 않았거나 앱이 예기치 않게 종료되었어요";
 "sheet.guide.unknown.a" = "원본 파일을 보관하고 아직 다시 굽거나 지우거나 초기화하지 마세요. 드라이브를 연결한 채 작업이 끝나기를 기다린 뒤 필요하면 DiscDeck을 다시 여세요. 디스크를 다시 불러오고 읽을 수 있는 파일을 먼저 백업한 다음 중요한 파일을 직접 열어 확인하세요. Mac이 재시동되었다면 해당 하드웨어 조합 사용을 중단하고 발생 시각과 시스템 리포트를 저장해 두세요.";
@@ -508,6 +511,7 @@
 "diag.empty.compat" = "디스크를 넣어 포맷을 확인하세요.";
 "diag.latest_failed.headline" = "최근 저장된 내용을 읽을 수 없음";
 "diag.latest_failed.explanation" = "읽을 수 있는 이전 세션을 찾지 못했습니다. 새로 고치거나 다른 드라이브를 사용해 보세요.";
+"diag.latest_failed.root_missing" = "디스크에 파일이 기록되어 있지만 루트 폴더가 비어 있습니다. 원본 파일을 보관하고 아직 이 디스크에 쓰지 마세요.";
 "diag.loading.headline" = "디스크 읽는 중…";
 "diag.loading.explanation" = "디스크의 파일과 사용 가능한 공간을 확인하고 있습니다.";
 "diag.unreadable.headline" = "이 디스크를 읽을 수 없음";
@@ -827,7 +831,7 @@
 "error.drive_busy.msg_format" = "드라이브가 현재 %1$@입니다. 잠시 후 다시 시도하세요.";
 "error.unconfirmed.title_written" = "쓰기 완료, 무결성 미확인";
 "error.unconfirmed.title_unknown" = "쓰기 결과 미확인";
-"error.unconfirmed.msg" = "원본 파일을 보관하세요. 다시 시도하기 전에 디스크가 다시 로드될 때까지 기다린 후 파일을 확인하세요.";
+"error.unconfirmed.msg" = "원본 파일을 보관하세요. 디스크가 다시 로드될 때까지 기다린 후 파일을 확인하세요. 아직 다시 쓰지 마세요.";
 "error.disconnected.title" = "드라이브 연결이 끊어짐";
 "error.disconnected.msg" = "USB 케이블과 전원 공급을 확인하세요. 쓰기 또는 지우기가 진행 중이었다면 원본 파일을 보관하고 다시 연결한 후 디스크를 점검하세요.";
 "error.readonly_drive.title" = "구울 수 없는 드라이브";
@@ -856,6 +860,7 @@
 "error.source_changed.msg_format" = "복사하는 동안 \"%1$@\" 파일이 변경되었습니다. 저장이나 다운로드가 완료된 후 다시 시도하세요.";
 "error.source_unavailable.title" = "원본 파일을 찾을 수 없음";
 "error.source_unavailable.msg_format" = "\"%1$@\" 파일이 이동되었거나 이름이 변경 또는 삭제되었을 수 있습니다. 목록에서 제거한 뒤 다시 추가하세요.";
+"error.source_not_found_format" = "파일 또는 폴더를 찾을 수 없습니다: %1$@";
 "error.invalid_name.title" = "유효하지 않은 파일 이름";
 "error.invalid_name.msg_format" = "\"%1$@\" 항목에 지원되지 않는 파일 이름 형식이 사용되었습니다. 이름을 변경한 뒤 다시 시도하세요.";
 "error.timeout.title" = "드라이브 응답 시간 초과";
@@ -865,7 +870,7 @@
 "error.abort_pending.title" = "굽기 중단 중";
 "error.abort_pending.msg" = "드라이브의 취소 확인을 기다리고 있습니다. DiscDeck이 디스크를 다시 감지할 때까지 전원을 유지하세요.";
 "error.mounted_pending.title" = "시스템 디스크 작업 대기 중";
-"error.mounted_pending.msg" = "결과가 확인되지 않았습니다. 다시 감지가 완료될 때까지 드라이브를 연결하고 원본 파일을 보관하세요.";
+"error.mounted_pending.msg" = "결과가 확인되지 않았습니다. 다시 감지가 완료될 때까지 드라이브를 연결하고 원본 파일을 보관하세요. 작업을 반복하지 마세요.";
 "error.command_failed.title" = "파일 작업 실패";
 "error.command_failed.fallback" = "파일을 열 수 있는지와 Mac에 여유 공간이 충분한지 확인하세요.";
 "error.burn_failed.title" = "굽기를 완료하지 못함";
@@ -921,6 +926,28 @@
 "error.dvd_check.busy_unmount" = "디스크가 여전히 사용 중이거나 저장 시간이 초과되었습니다. 디스크에서 연 파일을 모두 닫고 다시 시도하세요.";
 "error.dvd_check.mismatch_format" = "디스크가 마운트 해제되었지만 디렉터리 확인에 실패했습니다. 원본 파일을 보관하세요.\n%1$@";
 "error.dvd_check.eject_failed" = "디렉터리 확인은 통과했지만 드라이브가 추출되지 않았습니다. 다시 시도하세요.";
+"error.dvd_check.udf_recognition" = "디스크의 UDF 인식 정보가 불완전하여 다른 컴퓨터에서 파일을 읽지 못할 수 있습니다.";
+"error.dvd_check.save_unconfirmed" = "디스크 저장이 완료되었는지 확인할 수 없습니다.";
+"error.dvd_check.dir_depth_or_loop" = "디스크 디렉터리 깊이가 너무 깊거나 순환 구조가 있어 확인을 완료할 수 없습니다.";
+"error.dvd_check.entry_mismatch_format" = "디스크의 “%1$@” 항목이 Finder 기록과 일치하지 않습니다.";
+"error.dvd_check.entry_missing_format" = "디스크에서 “%1$@” 항목을 찾을 수 없습니다.";
+"error.scanner.open_dir_failed" = "디스크 폴더를 열 수 없습니다. 드라이브 연결과 파일 접근 권한을 확인하세요.";
+"warning.scanner.usb_failed_format" = "USB 기기 검색 실패 (%1$@)";
+"warning.scanner.usb_msc_failed_format" = "USB 대용량 저장 인터페이스 검색 실패 (%1$@)";
+"warning.scanner.service_failed_format" = "%1$@ 검색 실패 (%2$@)";
+"warning.scanner.da_unavailable" = "Disk Arbitration을 사용할 수 없어 마운트된 볼륨 정보를 가져올 수 없습니다";
+"warning.scanner.media_failed_format" = "저장 미디어 검색 실패 (%1$@)";
+"warning.scanner.drive_unresponsive_format" = "드라이브 “%1$@”이(가) 응답하지 않아 자동 읽기가 일시 중지되었습니다. 연결을 확인하세요.";
+"warning.scanner.drive_finishing_format" = "드라이브 “%1$@”이(가) 이전 작업을 완료하는 중입니다. 표시등이 꺼진 후 다시 시도하세요.";
+"recovery.failure_summary_format" = "세션 %1$lld을(를) 완전히 읽을 수 없어 세션 %2$lld의 이전 데이터를 표시합니다.";
+"recovery.detail.missing_track_range" = "드라이브가 이 세션의 트랙 범위를 보고하지 않았습니다.";
+"recovery.detail.track_gap" = "드라이브가 보고한 트랙 수 또는 번호 연속성이 나열된 트랙과 일치하지 않습니다.";
+"recovery.detail.trailing_after_vat" = "이전 VAT 이후의 트랙 끝부분입니다.";
+"recovery.detail.mmc_damaged" = "드라이브가 이 트랙이 아직 손상되었다고 보고합니다.";
+"recovery.detail.empty_or_corrupt" = "기록된 범위를 확인했으나 유효한 새 파일 시스템이 없습니다.";
+"recovery.detail.read_io_error" = "기록된 범위를 읽는 중 하드웨어 I/O 오류가 발생했습니다.";
+"recovery.detail.unsupported_structure" = "기록된 범위에 이 버전에서 안전하게 복구할 수 없는 구조가 포함되어 있습니다.";
+"recovery.detail.inconclusive" = "기록된 범위 또는 충분한 세션 손상 증거가 부족합니다.";
 
 /* Diagnostics & Operation Kind Names */
 "op.burn_write_once" = "굽기";

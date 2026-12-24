@@ -147,13 +147,13 @@ public enum HardwareScanner {
         // 1. Scan USB host devices (pure IOKit metadata — zero device I/O)
         if let err = Registry.visit("IOUSBHostDevice", { entry in
             guard let id = Registry.id(entry), Registry.number(entry, "bDeviceClass") != 9 else { return }
-            let name = Registry.value(entry, "USB Product Name") as? String ?? Registry.name(entry) ?? "USB 设备"
+            let name = Registry.value(entry, "USB Product Name") as? String ?? Registry.name(entry) ?? L10n.tr("common.usb_device")
             let vendor = Registry.number(entry, "idVendor")
             let product = Registry.number(entry, "idProduct")
             let vidpid = vendor.flatMap { v in product.map { String(format: "%04X:%04X", v, $0) } }
             usbDevices[id] = USBDeviceSummary(id: id, name: name, vendorProductID: vidpid)
         }) {
-            snapshot.warnings.append("USB 设备扫描失败（\(err)）")
+            snapshot.warnings.append(L10n.fmt("warning.scanner.usb_failed_format", String(err)))
         }
 
         if let err = Registry.visit("IOUSBHostInterface", { entry in
@@ -163,7 +163,7 @@ public enum HardwareScanner {
                 usbDevices[usbID]?.hasOpticalSubClass = true
             }
         }) {
-            snapshot.warnings.append("USB 大容量存储接口扫描失败（\(err)）")
+            snapshot.warnings.append(L10n.fmt("warning.scanner.usb_msc_failed_format", String(err)))
         }
 
         // Mark generic block storage & empty USB card readers (SCSI Type 00 / IOBlockStorageServices)
@@ -173,7 +173,7 @@ public enum HardwareScanner {
                 guard let usbID = Registry.usbID(entry), Registry.opticalDriveID(entry) == nil else { return }
                 usbDevices[usbID]?.hasGenericStorage = true
             }) {
-                snapshot.warnings.append("\(service) 扫描失败（\(err)）")
+                snapshot.warnings.append(L10n.fmt("warning.scanner.service_failed_format", service, String(err)))
             }
         }
 
@@ -231,7 +231,7 @@ public enum HardwareScanner {
 
             drives[id] = DriveInfo(
                 id: id,
-                name: displayName.isEmpty ? (device.displayName() ?? "光驱") : displayName,
+                name: displayName.isEmpty ? (device.displayName() ?? L10n.tr("common.optical_drive")) : displayName,
                 vendor: vendor,
                 product: product,
                 firmwareRevision: firmware,
@@ -255,21 +255,21 @@ public enum HardwareScanner {
                 if let usbID { usbDevices[usbID]?.hasOpticalStorage = true }
                 drives[id] = DriveInfo(
                     id: id,
-                    name: usbID.flatMap { usbDevices[$0]?.name } ?? Registry.name(entry) ?? "光驱",
+                    name: usbID.flatMap { usbDevices[$0]?.name } ?? Registry.name(entry) ?? L10n.tr("common.optical_drive"),
                     interconnect: usbID == nil ? nil : "USB",
                     usbID: usbID,
                     source: "IOKit",
                     media: MediaInfo(state: .unknown)
                 )
             }) {
-                snapshot.warnings.append("\(service) 扫描失败（\(err)）")
+                snapshot.warnings.append(L10n.fmt("warning.scanner.service_failed_format", service, String(err)))
             }
         }
 
         // 4a. Match IOMedia + DiskArbitration volume metadata ONLY (never opens /dev/rdisk* or lists files here)
         let session = DASessionCreate(kCFAllocatorDefault)
         if session == nil {
-            snapshot.warnings.append("Disk Arbitration 不可用，无法获取挂载卷信息")
+            snapshot.warnings.append(L10n.tr("warning.scanner.da_unavailable"))
         }
 
         if let err = Registry.visit("IOMedia", { entry in
@@ -340,7 +340,7 @@ public enum HardwareScanner {
                 )
             }
         }) {
-            snapshot.warnings.append("存储介质扫描失败（\(err)）")
+            snapshot.warnings.append(L10n.fmt("warning.scanner.media_failed_format", String(err)))
         }
 
         // 4b. Gated & cached deep disc probe ONLY for present, non-blank discs.
@@ -368,9 +368,9 @@ public enum HardwareScanner {
 
             guard let lease = DriveIOGate.shared.tryAcquire(driveID: id, kind: .probe) else {
                 if DriveIOGate.shared.isProbeStalled(for: id) {
-                    snapshot.warnings.append("光驱「\(drive.name)」没有响应，已暂停自动读取。请检查连接。")
+                    snapshot.warnings.append(L10n.fmt("warning.scanner.drive_unresponsive_format", drive.name))
                 } else if DriveIOGate.shared.activeKind(for: id) == .stalledBurn {
-                    snapshot.warnings.append("光驱「\(drive.name)」还在完成上一次操作，请等指示灯熄灭后再试。")
+                    snapshot.warnings.append(L10n.fmt("warning.scanner.drive_finishing_format", drive.name))
                 }
                 continue
             }
@@ -435,9 +435,9 @@ public enum HardwareScanner {
         guard let lease = DriveIOGate.shared.tryAcquire(driveID: drive.id, kind: .probe) else {
             let warning: String?
             if DriveIOGate.shared.isProbeStalled(for: drive.id) {
-                warning = "光驱「\(drive.name)」没有响应，已暂停自动读取。请检查连接。"
+                warning = L10n.fmt("warning.scanner.drive_unresponsive_format", drive.name)
             } else if DriveIOGate.shared.activeKind(for: drive.id) == .stalledBurn {
-                warning = "光驱「\(drive.name)」还在完成上一次操作，请等指示灯熄灭后再试。"
+                warning = L10n.fmt("warning.scanner.drive_finishing_format", drive.name)
             } else {
                 warning = nil
             }
@@ -592,14 +592,14 @@ public enum HardwareScanner {
             while expectedSession > first.sessionNumber, skipped.count < 9 {
                 skipped.append(SkippedSessionAssessment(
                     sessionNumber: expectedSession, trackNumbers: [], startLBA: 0, endLBA: 0,
-                    evidence: .inconclusiveMissing, detail: "光驱未报告此区段的轨道范围。"
+                    evidence: .inconclusiveMissing, detail: L10n.tr("recovery.detail.missing_track_range")
                 ))
                 expectedSession -= 1
             }
             if skipped.isEmpty && hasTrackAccountingGap {
                 skipped.append(SkippedSessionAssessment(
                     sessionNumber: max(expectedSession, first.sessionNumber), trackNumbers: [], startLBA: 0, endLBA: 0,
-                    evidence: .inconclusiveMissing, detail: "光驱报告的轨道总数或轨号连续性与已列轨道不符。"
+                    evidence: .inconclusiveMissing, detail: L10n.tr("recovery.detail.track_gap")
                 ))
             }
             exhausted = exhausted || expectedSession > first.sessionNumber
@@ -652,7 +652,7 @@ public enum HardwareScanner {
                     }
                     skipped.append(SkippedSessionAssessment(
                         sessionNumber: first.sessionNumber, trackNumbers: [last.trackNumber], startLBA: pin + 1,
-                        endLBA: end, evidence: evidence, detail: "历史 VAT 之后的轨道尾部。"
+                        endLBA: end, evidence: evidence, detail: L10n.tr("recovery.detail.trailing_after_vat")
                     ))
                 }
                 if let content = candidate.content {
@@ -671,7 +671,7 @@ public enum HardwareScanner {
                         recoveredVolumeName: candidate.volumeName, recoveredEntryCount: candidate.entryCount,
                         recoveredFromOpenPacketTrack: openPacket && staleVAT,
                         strategy: .readOnlyOnly(reason: "尚未复核原地续写条件。"), searchExhausted: exhausted,
-                        failureSummary: "第 \(latest.sessionNumber) 区段无法完整读取，当前显示第 \(first.sessionNumber) 区段的历史数据。"
+                        failureSummary: L10n.fmt("recovery.failure_summary_format", Int64(latest.sessionNumber), Int64(first.sessionNumber))
                     )
                     recovery.strategy = StagingPlanner.resolveRevivalStrategy(
                         media: media, recovery: recovery, canWriteDrive: canWriteDrive, hasXorriso: hasXorriso,
@@ -868,11 +868,11 @@ public enum HardwareScanner {
         }
         let detail: String
         switch evidence {
-        case .mmcDamagedTrack: detail = "光驱报告该轨道尚受损。"
-        case .emptyOrCorruptVerified: detail = "已核验实录范围，没有有效的新文件系统。"
-        case .readIOError: detail = "读取实录范围时遇到硬件 I/O 错误。"
-        case .unsupportedStructure: detail = "实录范围含有当前版本无法安全恢复的结构。"
-        case .inconclusiveMissing: detail = "缺少实录范围或足够的区段损坏证据。"
+        case .mmcDamagedTrack: detail = L10n.tr("recovery.detail.mmc_damaged")
+        case .emptyOrCorruptVerified: detail = L10n.tr("recovery.detail.empty_or_corrupt")
+        case .readIOError: detail = L10n.tr("recovery.detail.read_io_error")
+        case .unsupportedStructure: detail = L10n.tr("recovery.detail.unsupported_structure")
+        case .inconclusiveMissing: detail = L10n.tr("recovery.detail.inconclusive")
         }
         return SkippedSessionAssessment(
             sessionNumber: first.sessionNumber, trackNumbers: session.map(\.trackNumber), startLBA: first.startLBA,
@@ -948,7 +948,7 @@ public enum HardwareScanner {
             guard !media.usesRawSessionReader else { return }
             media.latestSessionReadFailed = true
             var analysis = media.formatAnalysis ?? OpticalFormatAnalysis()
-            analysis.inspectionError = "无法打开光盘目录。请检查光驱连接和文件访问权限。"
+            analysis.inspectionError = L10n.tr("error.scanner.open_dir_failed")
             media.formatAnalysis = analysis
         }
     }

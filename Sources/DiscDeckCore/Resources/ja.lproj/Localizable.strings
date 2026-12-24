@@ -13,6 +13,9 @@
 "common.unknown" = "不明";
 "common.unknown_speed" = "速度不明";
 "common.bytes_format" = "%1$llu バイト";
+"common.byte_one" = "1 バイト";
+"common.usb_device" = "USBデバイス";
+"common.optical_drive" = "光学ドライブ";
 "common.speed_label_format" = "%1$@（%2$.1f MB/s）";
 "common.save_to_mac" = "Macに保存";
 "common.open_in_finder" = "Finderで開く";
@@ -306,7 +309,7 @@
 "sheet.burn.action_burn" = "書き込みを開始";
 "sheet.burn.recheck_drive_disc" = "ドライブとディスクを再確認してください。";
 "sheet.burn.destination_format" = "%1$@ · %2$@%3$@";
-"sheet.burn.blank_prefix" = "空の";
+"sheet.burn.blank_media_format" = "空の%1$@";
 "sheet.burn.available_suffix_format" = " · 空き容量 %1$@";
 "sheet.burn.target_invalid" = "ディスクが取り出されたか、交換されたか、利用できなくなりました。挿入されているディスクを確認してください。";
 "sheet.burn.reconfirm_current" = "現在のディスクを再確認";
@@ -395,7 +398,7 @@
 "sheet.progress.msg_delayed_file" = "ファイルの読み込みに予想以上の時間がかかっています。コピー元とコピー先のボリュームが引き続き利用可能か確認してください。";
 
 "sheet.image_burn.footer_test" = "シミュレーションではディスクに書き込みません。";
-"sheet.image_burn.footer_mac_only" = "書き込み後にディスクはファイナライズされます。このイメージはmacOSでのみ開ける場合があります。";
+"sheet.image_burn.footer_mac_only" = "書き込み後にディスクはファイナライズされ、ファイルを追加できなくなります。このイメージはmacOSでのみ開ける場合があります。";
 "sheet.image_burn.footer_default" = "書き込み後にディスクはファイナライズされ、追加のファイルは書き込めなくなります。";
 "sheet.image_burn.staged_ignored_suffix_format" = "リスト内の追加予定%1$lld項目は書き込まれません。";
 "sheet.image_burn.title_test" = "イメージ書き込みをシミュレーション";
@@ -508,6 +511,7 @@
 "diag.empty.compat" = "ディスクを挿入するとフォーマットを確認できます。";
 "diag.latest_failed.headline" = "最後に保存された内容を読み取れません";
 "diag.latest_failed.explanation" = "読み取り可能な以前のセッションも見つかりませんでした。再読み込みするか、別のドライブでお試しください。";
+"diag.latest_failed.root_missing" = "ディスクにはファイルが記録されていますが、ルートフォルダが空です。元のファイルを保持し、このディスクにはまだ書き込まないでください。";
 "diag.loading.headline" = "ディスクを読み込み中…";
 "diag.loading.explanation" = "ディスク上のファイルと空き容量を確認しています。";
 "diag.unreadable.headline" = "このディスクは読み取れません";
@@ -827,7 +831,7 @@
 "error.drive_busy.msg_format" = "ドライブは現在%1$@です。しばらくしてからやり直してください。";
 "error.unconfirmed.title_written" = "書き込み完了（整合性は未確認）";
 "error.unconfirmed.title_unknown" = "書き込み結果を確認できません";
-"error.unconfirmed.msg" = "元のファイルは保持してください。ディスクが再読み込みされるのを待ってファイルを確認してから再試行してください。";
+"error.unconfirmed.msg" = "元のファイルは保持してください。ディスクが再読み込みされるのを待ってファイルを確認してください。まだ再度書き込まないでください。";
 "error.disconnected.title" = "ドライブの接続が解除されました";
 "error.disconnected.msg" = "USBケーブルと電源を確認してください。書き込みまたは消去中だった場合は、元のファイルを保持し、再接続後にディスクを確認してください。";
 "error.readonly_drive.title" = "ドライブは書き込みに対応していません";
@@ -856,6 +860,7 @@
 "error.source_changed.msg_format" = "コピー中に「%1$@」が変更されました。保存やダウンロードが完了するまで待ってからやり直してください。";
 "error.source_unavailable.title" = "元のファイルが見つかりません";
 "error.source_unavailable.msg_format" = "「%1$@」は移動、名前変更、または削除された可能性があります。リストから削除して追加し直してください。";
+"error.source_not_found_format" = "ファイルまたはフォルダが見つかりません：%1$@";
 "error.invalid_name.title" = "無効なファイル名です";
 "error.invalid_name.msg_format" = "「%1$@」にはサポートされていないファイル名形式が使用されています。名前を変更してからやり直してください。";
 "error.timeout.title" = "ドライブがタイムアウトしました";
@@ -865,7 +870,7 @@
 "error.abort_pending.title" = "書き込みを停止中";
 "error.abort_pending.msg" = "ドライブがキャンセルを確認するのを待っています。DiscDeckがディスクを再検出するまで電源を接続したままにしてください。";
 "error.mounted_pending.title" = "システムのディスク操作を待機中";
-"error.mounted_pending.msg" = "結果が未確認です。再検出が完了するまでドライブを接続したままにし、元のファイルを保持してください。";
+"error.mounted_pending.msg" = "結果が未確認です。再検出が完了するまでドライブを接続したままにし、元のファイルを保持してください。同じ操作を繰り返さないでください。";
 "error.command_failed.title" = "ファイル操作に失敗しました";
 "error.command_failed.fallback" = "ファイルが開けること、およびMacに十分な空き容量があることを確認してください。";
 "error.burn_failed.title" = "書き込みを完了できませんでした";
@@ -885,7 +890,7 @@
 "error.friendly.destructive_blocked" = "ディスクを完全に読み取れなかったため、操作を停止しました。まず読み取り可能なファイルをバックアップしてください。";
 "error.friendly.latest_unreadable" = "ディスクの最新内容を検証できません。再読み込みするか、ディスクを挿入し直してください。";
 "error.friendly.revival_failed" = "修復を完了できませんでした。読み取り可能なファイルをバックアップし、ディスクを再確認してください。";
-"error.friendly.tray_open_failed" = "ドライブがトレイの開放を拒否したか、電動イジェクトに対応していません。";
+"error.friendly.tray_open_failed" = "ドライブがトレイの開放を拒否したか、電動での取り出しに対応していません。";
 "error.friendly.tray_close_failed" = "ドライブはトレイの自動格納に対応していません。手動でトレイを押し戻してください。";
 "error.friendly.disc_in_use" = "ディスクは別のアプリで使用中です。ディスクにアクセスしているウインドウを閉じてからやり直してください。";
 "error.friendly.cannot_unmount" = "ディスクをマウント解除できませんでした（Finderまたは別のアプリで使用中の可能性があります）。開いているファイルを閉じてからやり直してください。";
@@ -921,6 +926,28 @@
 "error.dvd_check.busy_unmount" = "ディスクがまだ使用中であるか、保存がタイムアウトしました。ディスクから開いているファイルをすべて閉じてからやり直してください。";
 "error.dvd_check.mismatch_format" = "ディスクはマウント解除されましたが、ディレクトリの検証に失敗しました。元のファイルは保持してください。\n%1$@";
 "error.dvd_check.eject_failed" = "ディレクトリの検証は完了しましたが、ドライブから取り出されませんでした。もう一度お試しください。";
+"error.dvd_check.udf_recognition" = "ディスクのUDF識別情報が不完全なため、ほかのコンピュータでファイルを読み込めない場合があります。";
+"error.dvd_check.save_unconfirmed" = "ディスクへの保存が完了したことを確認できませんでした。";
+"error.dvd_check.dir_depth_or_loop" = "ディスクのディレクトリ階層が深すぎるか循環しているため、検証を完了できませんでした。";
+"error.dvd_check.entry_mismatch_format" = "「%1$@」はFinderの記録と一致しません。";
+"error.dvd_check.entry_missing_format" = "ディスク上に「%1$@」が見つかりません。";
+"error.scanner.open_dir_failed" = "ディスクのフォルダを開けません。ドライブの接続とファイルのアクセス権を確認してください。";
+"warning.scanner.usb_failed_format" = "USBデバイスのスキャンに失敗しました（%1$@）";
+"warning.scanner.usb_msc_failed_format" = "USBマスストレージインターフェースのスキャンに失敗しました（%1$@）";
+"warning.scanner.service_failed_format" = "%1$@ のスキャンに失敗しました（%2$@）";
+"warning.scanner.da_unavailable" = "Disk Arbitration が利用できないため、マウントされたボリューム情報を取得できません";
+"warning.scanner.media_failed_format" = "ストレージメディアのスキャンに失敗しました（%1$@）";
+"warning.scanner.drive_unresponsive_format" = "ドライブ「%1$@」が応答しないため、自動読み込みを一時停止しました。接続を確認してください。";
+"warning.scanner.drive_finishing_format" = "ドライブ「%1$@」は前の操作を完了中です。アクセスランプが消灯してから再試行してください。";
+"recovery.failure_summary_format" = "セッション %1$lld を完全に読み込めませんでした。セッション %2$lld の以前のデータを表示しています。";
+"recovery.detail.missing_track_range" = "ドライブからこのセッションのトラック範囲が報告されませんでした。";
+"recovery.detail.track_gap" = "ドライブが報告したトラック数または番号の連続性が、一覧のトラックと一致しません。";
+"recovery.detail.trailing_after_vat" = "以前のVAT以降のトラック末尾領域です。";
+"recovery.detail.mmc_damaged" = "ドライブはこのトラックが破損したままと報告しています。";
+"recovery.detail.empty_or_corrupt" = "記録済み範囲を確認しましたが、有効な新しいファイルシステムは見つかりませんでした。";
+"recovery.detail.read_io_error" = "記録済み範囲の読み込み中にハードウェアI/Oエラーが発生しました。";
+"recovery.detail.unsupported_structure" = "記録済み範囲に、このバージョンでは安全に修復できない構造が含まれています。";
+"recovery.detail.inconclusive" = "記録済み範囲またはセッション破損の十分な証拠が不足しています。";
 
 /* Diagnostics & Operation Kind Names */
 "op.burn_write_once" = "書き込み";
