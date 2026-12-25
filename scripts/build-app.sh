@@ -1,7 +1,7 @@
 #!/usr/bin/env zsh
 set -euo pipefail
 
-task_dir="$(cd "$(dirname "$0")/.." && pwd)"
+task_dir="$(cd "$(dirname "$0")/.." && pwd -P)"
 cd "$task_dir"
 
 version="$(plutil -extract CFBundleShortVersionString raw -o - Info.plist)"
@@ -56,7 +56,8 @@ xorriso_src=""
 if [[ ! -f "$archive" && "${DISCDECK_FETCH_XORRISO:-0}" == "1" ]]; then
   echo "==> Downloading GNU xorriso ${xorriso_version} source archive..."
   archive="$stage_dir/xorriso-${xorriso_version}.tar.gz"
-  curl -fsSL --retry 3 -o "$archive" "$xorriso_url"
+  curl -fsSL --retry 3 --connect-timeout 20 -o "$archive" "$xorriso_url" \
+    || curl -fsSL --retry 3 --connect-timeout 20 -o "$archive" "https://ftpmirror.gnu.org/gnu/xorriso/xorriso-${xorriso_version}.tar.gz"
 fi
 
 if [[ -f "$archive" || -n "${DISCDECK_XORRISO_SOURCE:-}" ]]; then

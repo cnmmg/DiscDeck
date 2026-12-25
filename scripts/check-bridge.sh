@@ -1,7 +1,8 @@
 #!/bin/zsh
 set -euo pipefail
-cd "$(dirname "$0")/.."
-out="${DISCDECK_BRIDGE_SCRATCH:-$PWD/.build/BridgeChecks}"
+task_dir="$(cd "$(dirname "$0")/.." && pwd -P)"
+cd "$task_dir"
+out="${DISCDECK_BRIDGE_SCRATCH:-$task_dir/.build/BridgeChecks}"
 mkdir -p "$out"
 xcrun clang -std=gnu11 -Wall -Wextra -Wconversion -Wshadow -Werror -O1 -g \
   -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer \

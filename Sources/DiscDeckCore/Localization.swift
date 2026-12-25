@@ -65,7 +65,7 @@ public enum L10n {
             }
             if !localeObserverInstalled {
                 localeObserverInstalled = true
-                NotificationCenter.default.addObserver(
+                _ = NotificationCenter.default.addObserver(
                     forName: NSLocale.currentLocaleDidChangeNotification,
                     object: nil,
                     queue: nil

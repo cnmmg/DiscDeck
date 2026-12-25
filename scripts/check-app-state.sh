@@ -1,7 +1,8 @@
 #!/usr/bin/env zsh
 set -euo pipefail
-cd "$(dirname "$0")/.."
-scratch="${DISCDECK_SCRATCH:-$PWD/.build}"
+task_dir="$(cd "$(dirname "$0")/.." && pwd -P)"
+cd "$task_dir"
+scratch="${DISCDECK_SCRATCH:-$task_dir/.build}"
 swift build --scratch-path "$scratch" --product DiscDeck
 bin="$(swift build --scratch-path "$scratch" --show-bin-path)"
 out="$bin/StateChecks"
