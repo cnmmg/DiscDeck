@@ -145,6 +145,22 @@ swift run -c release DiscDeckRWLab --profile dvd+rw --cycles 5 --seed 1
 
 ---
 
+## 支持开发 / Support Development
+
+DiscDeck 遵循 GPLv3 完全免费开源，无广告、无订阅、无遥测。如果你愿意支持这类实用开源小工具的长期维护，并帮助我们逐步覆盖更多冷门平台上的小众实用需求，欢迎查阅多语言说明与二维码页面：[DONATE.md](DONATE.md)（或点击仓库顶部的 **Sponsor** 按钮）。
+
+> DiscDeck is free and open source under GPLv3 with no ads, subscriptions, or telemetry. If you would like to support the development of practical open-source utilities that gradually fill overlooked niche needs on under-served platforms, see [DONATE.md](DONATE.md) (or the repository **Sponsor** button).
+
+<details>
+<summary>Quick Crypto Address (EVM: BEP-20 / Arbitrum / Polygon / Base / ERC-20)</summary>
+
+- **Address (`USDT` / `USDC` / `ETH` / `BNB`)**: `0x3dEDdeC1a2b8C07c4D4f89Ac45a28De82beF4d2A`
+- **Recommended low-fee networks**: BNB Smart Chain (`BEP-20`), `Arbitrum One`, `Polygon` *(EVM networks only — do not send via TRC-20 / Solana / BTC; full details & QR code in [DONATE.md](DONATE.md))*
+
+</details>
+
+---
+
 ## 开源许可
 
 本项目基于 **GNU General Public License v3.0 or later（GPL-3.0-or-later）** 开源，完整条款见 [LICENSE](LICENSE)。
