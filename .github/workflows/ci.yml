@@ -18,7 +18,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Show toolchain versions
         run: |
@@ -90,7 +90,7 @@ jobs:
           cat "$RUNNER_TEMP/upload/SHA256.txt"
 
       - name: Upload app artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: DiscDeck-macOS-app
           path: ${{ runner.temp }}/upload/

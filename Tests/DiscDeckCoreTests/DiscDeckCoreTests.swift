@@ -5103,9 +5103,12 @@ extension DiscDeckSelfTest {
                 udfPartitionRange: 272..<65536, isoRecoveryWritable: true), eligibleStrategy)
 
             for (targetSession, sessions) in [(154, 152), (154, 151), (152, 152)] {
-                let historical = (1...sessions).map { n in
-                    n == 1 ? closedRevivalTrack(n, start: 0, end: 319)
-                        : closedRevivalTrack(n, start: UInt64(400 + n * 2), end: UInt64(401 + n * 2))
+                let historical: [TrackInfo] = (1...sessions).map { (n: Int) -> TrackInfo in
+                    if n == 1 {
+                        return closedRevivalTrack(n, start: 0, end: 319)
+                    }
+                    let start = UInt64(400 + n * 2)
+                    return closedRevivalTrack(n, start: start, end: start + 1)
                 }
                 let blank = TrackInfo(sessionNumber: targetSession, trackNumber: 154, startLBA: nwa, trackSizeBlocks: 40_000,
                     nextWritableAddress: nwa, isOpen: true, isBlankTrack: true, damageKnown: true, blankKnown: true)
