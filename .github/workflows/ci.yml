@@ -1,0 +1,97 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test-package:
+    name: macOS Build, Test & Package
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Show toolchain versions
+        run: |
+          sw_vers
+          xcode-select -p
+          xcodebuild -version || true
+          swift --version
+
+      - name: Lint Info.plist and localization catalogs
+        run: |
+          plutil -lint Info.plist
+          for f in Sources/DiscDeckCore/Resources/*.lproj/*.strings; do
+            plutil -lint "$f"
+          done
+
+      - name: Install xorriso for test suite
+        run: brew install xorriso
+
+      - name: Build release products
+        run: |
+          swift build -c release --product DiscDeck
+          swift build -c release --product DiscDeckSelfTest
+          swift build -c release --product DiscDeckRWLab
+
+      - name: Run DiscDeckSelfTest (en & zh-Hans)
+        run: |
+          DISCDECK_LANG=en swift run -c release DiscDeckSelfTest
+          DISCDECK_LANG=zh-Hans swift run -c release DiscDeckSelfTest
+
+      - name: Run AppState checks (multi-locale)
+        run: |
+          DISCDECK_LANG=en zsh scripts/check-app-state.sh
+          DISCDECK_LANG=zh-Hans zsh scripts/check-app-state.sh
+          DISCDECK_LANG=ja zsh scripts/check-app-state.sh
+          DISCDECK_LANG=de zsh scripts/check-app-state.sh
+          DISCDECK_LANG=ru zsh scripts/check-app-state.sh
+
+      - name: Run C bridge ASan + UBSan checks
+        run: zsh scripts/check-bridge.sh
+
+      - name: Run DiscDeckRWLab virtual media smoke test
+        run: swift run -c release DiscDeckRWLab --profile dvd+rw --cycles 2 --seed 1
+
+      - name: Package signed DiscDeck.app (with bundled GNU xorriso)
+        run: |
+          DISCDECK_FETCH_XORRISO=1 DISCDECK_OUTPUT_DIR="$RUNNER_TEMP/dist" ./scripts/build-app.sh
+          codesign --verify --deep --strict --verbose=2 "$RUNNER_TEMP/dist/DiscDeck.app"
+
+      - name: Verify bundled localizations and 10-language CLI output
+        run: |
+          APP="$RUNNER_TEMP/dist/DiscDeck.app"
+          for lang in en zh-Hans zh-Hant ja ko de fr es pt-BR ru; do
+            test -f "$APP/Contents/Resources/${lang}.lproj/Localizable.strings"
+            test -f "$APP/Contents/Resources/${lang}.lproj/InfoPlist.strings"
+            out="$(DISCDECK_LANG="$lang" "$APP/Contents/MacOS/DiscDeck" --udf-inspect 2>&1 || true)"
+            echo "${lang} => ${out}"
+            test -n "$out"
+          done
+
+      - name: Archive packaged app artifact
+        run: |
+          VERSION="$(plutil -extract CFBundleShortVersionString raw -o - Info.plist)"
+          ARCH="$(uname -m)"
+          mkdir -p "$RUNNER_TEMP/upload"
+          ditto -c -k --sequesterRsrc --keepParent \
+            "$RUNNER_TEMP/dist/DiscDeck.app" \
+            "$RUNNER_TEMP/upload/DiscDeck-${VERSION}-macOS-${ARCH}.zip"
+          (cd "$RUNNER_TEMP/upload" && shasum -a 256 "DiscDeck-${VERSION}-macOS-${ARCH}.zip" > SHA256.txt)
+          cat "$RUNNER_TEMP/upload/SHA256.txt"
+
+      - name: Upload app artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DiscDeck-macOS-app
+          path: ${{ runner.temp }}/upload/
+          retention-days: 14
