@@ -27,6 +27,7 @@ candidate="$stage_dir/DiscDeck.app"
 mkdir -p "$candidate/Contents/MacOS" "$candidate/Contents/Resources" "$candidate/Contents/Helpers"
 
 cp "$bin_path" "$candidate/Contents/MacOS/DiscDeck"
+strip -S -x "$candidate/Contents/MacOS/DiscDeck"
 cp "$task_dir/Info.plist" "$candidate/Contents/Info.plist"
 
 # Bundle localized .lproj catalogs into standard macOS Contents/Resources/ so
@@ -145,10 +146,21 @@ xcrun swift "$task_dir/scripts/make-icon.swift" "$tmp_iconset"
 iconutil -c icns "$tmp_iconset" -o "$candidate/Contents/Resources/AppIcon.icns"
 
 if [[ -x "$candidate/Contents/Helpers/xorriso" ]]; then
+  strip -S -x "$candidate/Contents/Helpers/xorriso"
   codesign --force --sign - "$candidate/Contents/Helpers/xorriso"
   "$candidate/Contents/Helpers/xorriso" -no_rc -version > "$stage_dir/xorriso-version.log" 2>&1
   grep -q '^xorriso version' "$stage_dir/xorriso-version.log"
 fi
+
+# Verify no local user directory paths remain embedded in packaged binaries.
+for packaged_bin in "$candidate/Contents/MacOS/DiscDeck" "$candidate/Contents/Helpers/xorriso"; do
+  [[ -f "$packaged_bin" ]] || continue
+  if LC_ALL=C grep -aFq "/Users/" "$packaged_bin" || { [[ -n "${HOME:-}" && "$HOME" != "/" ]] && LC_ALL=C grep -aFq "$HOME" "$packaged_bin"; }; then
+    echo "Embedded host user path detected in $packaged_bin; refusing to package." >&2
+    exit 1
+  fi
+done
+
 codesign --force --sign - "$candidate"
 codesign --verify --strict --deep "$candidate"
 plutil -lint "$candidate/Contents/Info.plist"
