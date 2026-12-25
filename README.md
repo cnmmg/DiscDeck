@@ -1,168 +1,229 @@
 # DiscDeck
 
-**DiscDeck** 是一款面向 macOS 的原生光驱与光盘刻录工具（SwiftUI + Swift 6），无需安装内核扩展（kext）、无需关闭 SIP，支持一次写入光盘、可擦写光盘、ISO 镜像制作与刻录、多区段追加、UDF 2.01 U 盘模式以及受损区段只读回溯与恢复。
+**English** | [简体中文](README.zh-CN.md)
 
-> **English Summary:** DiscDeck is a native macOS 14+ optical disc burning and management app written in Swift 6 / SwiftUI, localized into **10 languages** (`en`, `zh-Hans`, `zh-Hant`, `ja`, `ko`, `de`, `fr`, `es`, `pt-BR`, `ru`). It supports standard ISO 9660 / Joliet / UDF 1.50 archival burning, multi-session appending, native pure-Swift UDF 2.01 + VAT ("USB-drive mode" for write-once media) and UDF 2.01 Sparable / Fixed-Packet initialization (for rewritable DVD±RW / BD-RE / CD-RW), image burning & backup, and damaged-session readback recovery—without kexts or disabling SIP.
+[![CI](https://github.com/cnmmg/DiscDeck/actions/workflows/ci.yml/badge.svg)](https://github.com/cnmmg/DiscDeck/actions/workflows/ci.yml)
+[![License: GPL-3.0-or-later](https://img.shields.io/badge/License-GPL--3.0--or--later-blue.svg)](LICENSE)
+![Platform: macOS 14+](https://img.shields.io/badge/macOS-14%2B-black.svg)
+![Swift 6](https://img.shields.io/badge/Swift-6.0-orange.svg)
+![Languages: 10](https://img.shields.io/badge/Languages-10-green.svg)
 
----
+**Free, open-source native macOS app for burning Windows-compatible CD, DVD & Blu-ray data discs** — with Windows **Live File System ("USB Drive Mode")** UDF 2.01, cross-platform multi-session discs, ISO image authoring & burning, and damaged-session recovery. Written in Swift 6 & SwiftUI. **No kernel extensions (kexts), no disabling SIP, no ads, no telemetry.**
 
-## 核心特性
-
-- **原生单窗口体验**：自动识别光驱与盘片状态（空白盘、可追加盘、U 盘模式、可擦写已封盘、只读盘、异常/受损区段），按当前盘片类型给出明确操作引导。
-- **空白盘多种写入模式**：
-  - **一次写入光盘（CD-R / DVD-R / DVD+R / BD-R）**：
-    - `以后继续添加`：跨平台 ISO 9660 + Joliet 多区段追加（依赖 `xorriso`）。
-    - `U 盘模式（可改名和整理）`：纯 Swift 实现的 ECMA-167 / OSTA UDF 2.01 + VAT 增量同步，支持 >4 GB 单文件、新增、覆写、零拷贝重命名/移动、标记删除与卷标修改。
-    - `一次刻完`：UDF 1.50 + ISO 9660 + Joliet 通用归档格式（可选兼容老设备的纯 ISO 9660 + Joliet）。
-  - **可擦写光盘（DVD+RW / DVD-RW / CD-RW / BD-RE / DVD-RAM）**：
-    - `U 盘模式（直接读写）`：通过原生用户态 IOKit / SCSITaskLib MMC 指令初始化 UDF 2.01（Sparable / Fixed-Packet），挂载后可直接增删文件，支持弹盘前目录一致性校验（检查并弹出）。
-    - `一次刻完（归档）` & 快速/完全擦除。
-- **镜像与备份**：
-  - 拖入 / 粘贴 / 选择 `.iso`、`.dmg`、`.cdr` 时自动询问「刻录镜像内容」或「作为普通文件加入清单」。
-  - 无光盘时也可离线制作跨平台 `.iso` 镜像，或将已有光盘备份为 `.iso` / 导出单文件与整盘目录。
-- **受损区段回溯与稳定性保护**：
-  - 独立子进程执行光驱扫描与盘片探测（带超时回收），避免慢光驱或 USB 瞬断拖死主界面。
-  - 写入前校验盘片身份与源文件版本；光驱断连、超时或状态丢失时明确区分“已停止 / 失败 / 结果未确认”，不盲目自动重试。
-  - 遇到中断刻录造成的受损末区段时，支持只读回溯较早健康区段并优先引导备份，再按策略执行原地修复。
-- **内置命令行接口（CLI）**：支持 `--scan`、`--scsi-probe`、`--inspect-iso`、`--udf-inspect`、`--udf-init`、`--udf-append`。
-- **完整多语言支持（10 种语言）**：原生适配 macOS 系统语言与「按应用指定语言」，内置英语、简体中文、繁体中文、日语、韩语、德语、法语、西班牙语、巴西葡萄牙语与俄语。
-
-更多使用与排障说明见 [docs/start-here.md](docs/start-here.md)。
+<table>
+  <tr>
+    <td width="46%" align="center">
+      <img src="docs/screenshots/discdeck-burn-modes-en.png" alt="DiscDeck burn mode selection showing Add More Later, USB Drive Mode (Rename & Organize), and Burn Once" width="100%">
+      <br><sub><b>Blank disc modes:</b> Add More Later · USB Drive Mode (UDF 2.01 + VAT) · Burn Once</sub>
+    </td>
+    <td width="54%" align="center">
+      <img src="docs/screenshots/discdeck-usb-mode-en.png" alt="DiscDeck DVD+RW Direct USB Drive Mode with Check & Eject Windows compatibility check" width="100%">
+      <br><sub><b>Rewritable DVD+RW USB Drive Mode:</b> Direct read/write &amp; pre-eject Windows Check &amp; Eject</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
-## 多语言支持 / Localization
+## Why DiscDeck?
 
-DiscDeck 默认自动跟随 macOS 语言设置，也可以在「系统设置 → 通用 → 语言与地区 → 应用程序」中为 DiscDeck 单独指定语言。
+macOS Finder can only burn simple one-shot discs, and most commercial macOS burning tools are closed-source, paid, or outdated. DiscDeck focuses on reliable **macOS ↔ Windows cross-platform data disc workflows** using modern, native macOS APIs:
 
-| 语言代码 | 语言 | Native Name |
-| :--- | :--- | :--- |
-| `en` | 英语（基准回退） | English |
-| `zh-Hans` | 简体中文 | 简体中文 |
-| `zh-Hant` | 繁体中文（台湾） | 繁體中文（台灣） |
-| `ja` | 日语 | 日本語 |
-| `ko` | 韩语 | 한국어 |
-| `de` | 德语 | Deutsch |
-| `fr` | 法语 | Français |
-| `es` | 西班牙语 | Español |
-| `pt-BR` | 葡萄牙语（巴西） | Português (Brasil) |
-| `ru` | 俄语 | Русский |
+- **Designed to work with Windows' "Like a USB flash drive" discs (Live File System / UDF 2.01 + VAT)**
+  - Pure-Swift ECMA-167 / OSTA **UDF 2.01 + VAT** engine for write-once media (`CD-R`, `DVD-R`, `DVD+R`, `BD-R`).
+  - Supports **≥4 GiB single files** (subject to disc capacity), incremental additions, overwrite, zero-copy rename/move, mark-deleted, and volume relabeling—all managed inside DiscDeck. *(macOS Finder mounts write-once UDF+VAT discs read-only; edits are performed in DiscDeck and written as new incremental sessions designed to match Windows Live File System layout.)*
+- **Direct Read/Write "USB Drive Mode" for Rewritable Media**
+  - Uses user-space IOKit / `SCSITaskLib` MMC commands to initialize cross-platform Overwrite **UDF 2.01** without Mirrored Metadata Partitions:
+    - **Sparable** UDF 2.01 for `DVD+RW` and `DVD-RW`
+    - **Plain** UDF 2.01 for `DVD-RAM` and `BD-RE`
+    - **Fixed-Packet + Sparable** UDF 2.01 for blank / erased `CD-RW`
+  - Designed so both **macOS Finder** and **Windows Explorer** can mount and read/write files directly. *(Direct editing requires a compatible drive and writable OS mount, especially for `CD-RW`; verify read/write access on both systems before relying on it.)*
+- **Pre-Eject Windows Compatibility Check (`DVD+RW`)**
+  - Before ejecting a mounted writable UDF `DVD+RW`, DiscDeck's **Check & Eject** compares Finder's directory tree against the on-disc UDF tree and catches Windows-incompatible filenames (`CON`, `PRN`, `AUX`, `NUL`, `COM1`–`9`, `LPT1`–`9`, illegal characters `<>:"/\|?*`, trailing dots/spaces, and case-insensitive collisions).
+- **Universal Archival & Multi-Session Discs**
+  - **Burn Once** / **Burn Once (Archive)**: `UDF 1.50 + ISO 9660 + Joliet` (readable on Windows, macOS, and Linux, supporting ≥4 GiB single files via UDF 1.50 within disc capacity), plus an optional pure `ISO 9660 + Joliet` mode for older players and embedded systems.
+  - **Add More Later (Multi-Session)**: cross-platform `ISO 9660 + Joliet` multi-session appending powered by GNU `xorriso` (single file limit: <4 GiB per ISO 9660 / Joliet).
+- **ISO / DMG / CDR Image Authoring, Burning & Backup**
+  - When staging a single `.iso`, `.dmg`, or `.cdr` onto a blank writable disc (outside ISO-builder mode), DiscDeck asks whether to **Burn Image Contents** or **Add Image as a Regular File**.
+  - Create cross-platform `.iso` images offline without a disc inserted, or back up existing discs to `.iso` / extract individual files and folders.
+- **Built for Unreliable USB External Drives**
+  - Isolated child-process scanning and probing with timeouts keeps the UI responsive even when a slow USB drive stalls or disconnects.
+  - Verifies disc identity and source file versions before writing; clearly distinguishes *cancelled*, *failed*, and *unconfirmed write* states instead of silently retrying.
+  - Read-only fallback and backup for discs with a damaged last session from an interrupted burn, followed by guided in-place revival where safe.
+- **10 Native Languages**
+  - English, 简体中文, 繁體中文（台灣）, 日本語, 한국어, Deutsch, Français, Español, Português (Brasil), and Русский.
 
-- **调试 / CLI 临时切换语言**：启动可执行文件或测试时可通过环境变量覆盖，例如：
-  ```sh
-  DISCDECK_LANG=ja swift run -c release DiscDeckSelfTest
-  DISCDECK_LANG=de /path/to/DiscDeck.app/Contents/MacOS/DiscDeck --udf-inspect
-  ```
-  > 注：`DISCDECK_LANG` 仅覆盖 DiscDeck 自身文案；文件选择框、标准系统菜单等 macOS 系统组件仍遵循系统或「按应用语言」设置。
-- **参与翻译贡献**：所有词条统一维护在 `Sources/DiscDeckCore/Resources/<lang>.lproj/`（`Localizable.strings` 与 `InfoPlist.strings`）。提交前运行 `swift run -c release DiscDeckSelfTest` 与 `zsh scripts/check-app-state.sh` 会自动校验全语种键值对齐、格式占位符一致性与语法合法性。
-
----
-
-## 系统要求
-
-- **操作系统**：macOS 14.0（Sonoma）或更高版本（主要面向 Apple Silicon；源码亦可在 Intel Mac 上编译）
-- **开发环境**：Xcode 16+ / Swift 6.0 工具链（用于从源码编译）
-- **可选依赖**：GNU `xorriso`（仅用于 ISO 9660 / Joliet 多区段追加；打包脚本可自动从官方源码编译并内嵌到 App 中，或运行时自动调用 Homebrew 安装的 `xorriso`）
+For step-by-step usage and troubleshooting, see [docs/start-here.en.md](docs/start-here.en.md) ([中文指南](docs/start-here.md)).
 
 ---
 
-## 从源码编译与运行
+## Which Mode Should I Pick?
 
-### 1. 直接构建可执行文件
+| Goal | Supported Media | Mode in DiscDeck | Windows / macOS / Linux | ≥4 GiB Single File* | Where Files Are Edited |
+| :--- | :--- | :--- | :--- | :---: | :--- |
+| Archive or share finalized files with any PC | CD-R/RW, DVD±R/RW, BD-R/RE | **Burn Once** / **Burn Once (Archive)** (`UDF 1.50 + ISO 9660 + Joliet`) | Read-only on Windows, macOS & Linux | Yes (UDF 1.50) | Finalized (read-only after burn) |
+| Append files across sessions for max OS compatibility | CD-R, DVD±R, BD-R | **Add More Later** (`ISO 9660 + Joliet` multi-session via `xorriso`) | Read-only on Windows, macOS & Linux | No (<4 GiB) | Append new sessions in DiscDeck |
+| Rename, move, delete & append on write-once discs (like Windows *"Like a USB flash drive"*) | CD-R, DVD±R, BD-R | **USB Drive Mode (Rename & Organize)** (`UDF 2.01 + VAT`) | Designed for Windows Live File System & macOS readback | Yes | Organized & saved inside DiscDeck *(deletions hide entries; write-once space is not reclaimed)* |
+| Drag-and-drop read/write directly like a flash drive | DVD+RW, DVD-RW, DVD-RAM, BD-RE, blank CD-RW | **USB Drive Mode (Direct Read/Write)** (`UDF 2.01` Sparable / Plain / Fixed-Packet + Sparable) | Designed for direct read/write in macOS Finder & Windows Explorer *(requires compatible drive & writable OS mount, especially for CD-RW)* | Yes | Directly in Finder / Explorer, or via DiscDeck (`DVD+RW` adds pre-eject Windows check) |
+
+*\*Subject to the physical capacity of the inserted disc (e.g., DVD/BD).*
+
+> **Compatibility & Verification Note:** Core UDF, ISO 9660, SCSI MMC, and Windows Live File System session layouts are covered by automated offline test suites (`DiscDeckSelfTest`, `DiscDeckRWLab`, and ASan/UBSan C-bridge checks). For critical archives, always keep a local backup and verify readability on your target Windows/macOS machine after burning.
+
+---
+
+## What DiscDeck Does Not Support (Yet)
+
+DiscDeck is strictly a **data disc and image utility**:
+- Does **not** author Audio CDs (`CD-DA`)
+- Does **not** author Video DVDs (`VIDEO_TS`) or Blu-ray Video (`BDMV`)
+- Does **not** bypass DRM or disc copy protection
+
+---
+
+## Frequently Asked Questions
+
+**Can Windows read CDs, DVDs, and Blu-rays burned on a Mac with DiscDeck?**
+Yes. Use **Burn Once** / **Burn Once (Archive)** (`UDF 1.50 + ISO 9660 + Joliet`) for universal read-only archives, **Add More Later** (`ISO 9660 + Joliet`) for cross-platform multi-session discs, or **USB Drive Mode** (`UDF 2.01`) for Live File System / direct read-write exchange. On `DVD+RW`, DiscDeck's **Check & Eject** also flags Windows-illegal filenames before you unplug the disc.
+
+**Why can't I drag files onto a write-once "USB Drive Mode" disc directly in macOS Finder?**
+macOS Finder mounts write-once `UDF 2.01 + VAT` discs as read-only. Open the disc in DiscDeck to add, overwrite, rename, move, or mark files deleted, then save the incremental session. For direct drag-and-drop in Finder and Windows Explorer, use a rewritable disc (`DVD+RW`, `DVD-RW`, `DVD-RAM`, `BD-RE`, or blank `CD-RW`, subject to drive and OS writable mount support).
+
+**Do I need to disable SIP or install kernel extensions (kexts)?**
+No. DiscDeck runs entirely in user space using Apple's `DiscRecording`, `DiskArbitration`, and `IOKit` / `SCSITaskLib` frameworks.
+
+**Why does macOS Gatekeeper warn on first launch?**
+Local builds and CI artifacts use ad-hoc signing (`codesign --sign -`) rather than a paid Apple Developer notarization certificate. You can allow the app under **System Settings → Privacy & Security → Open Anyway**, or build directly from source below.
+
+---
+
+## System Requirements & Installation
+
+- **OS:** macOS 14.0 (Sonoma) or later (Apple Silicon & Intel Macs)
+- **Build toolchain (from source):** Xcode 16+ / Swift 6.0
+- **Optional helper:** GNU `xorriso` (only needed for `ISO 9660 + Joliet` multi-session appending; `./scripts/build-app.sh` can fetch, SHA-256 verify, and compile a standalone macOS 14+ `xorriso` binary directly into `DiscDeck.app`, or DiscDeck will use a Homebrew-installed `xorriso` at runtime)
+
+### Download
+
+- Prebuilt `.app` bundles will be published on the [Releases](https://github.com/cnmmg/DiscDeck/releases) page (alongside SHA-256 checksums and GNU `xorriso` corresponding source per GPLv3).
+- Signed macOS builds (for the runner's native architecture) are also produced on `main` pushes, `main` pull requests, and manual dispatches via [GitHub Actions CI](https://github.com/cnmmg/DiscDeck/actions/workflows/ci.yml) (requires a GitHub login to download workflow artifacts).
+
+### Build from Source
 
 ```sh
+# 1. Build the release binary directly
 swift build -c release --product DiscDeck
-```
 
-### 2. 打包为 `DiscDeck.app`
-
-推荐从官方 GNU 源码构建兼容 macOS 14 的独立 `xorriso` 并一并打入应用包：
-
-```sh
-# 方式 A：自动下载并校验 GNU xorriso 1.5.8.pl02 源码后打包
+# 2. Package a self-contained, ad-hoc signed DiscDeck.app (recommended: fetches & builds verified GNU xorriso 1.5.8.pl02)
 DISCDECK_FETCH_XORRISO=1 ./scripts/build-app.sh
 
-# 方式 B：使用本地已下载的官方 xorriso-1.5.8.pl02.tar.gz
+# Alternative: use a local verified GNU xorriso tarball
 DISCDECK_XORRISO_SOURCE=/path/to/xorriso-1.5.8.pl02.tar.gz ./scripts/build-app.sh
 
-# 方式 C：不内嵌 xorriso（运行时自动使用系统/Homebrew 中的 xorriso）
+# Alternative: bundle without xorriso (uses system/Homebrew xorriso at runtime if present)
 DISCDECK_ALLOW_WITHOUT_XORRISO=1 ./scripts/build-app.sh
 ```
 
-打包产物默认输出到 `artifacts/<version>/DiscDeck.app`（可通过 `DISCDECK_OUTPUT_DIR` 指定自定义输出目录）。
+Output defaults to `artifacts/<version>/DiscDeck.app` (override with `DISCDECK_OUTPUT_DIR`).
 
-> **关于签名与 Gatekeeper**：本地打包脚本默认使用临时签名（ad-hoc `codesign --sign -`）。下载或首次打开未公证的 `.app` 时，macOS Gatekeeper 可能会拦截；可在「系统设置 → 隐私与安全性」中确认允许，或自行从源码本地构建。
+### Built-In CLI
+
+The `DiscDeck` executable also exposes diagnostic and UDF commands: `--scan`, `--scsi-probe`, `--inspect-iso`, `--udf-inspect`, `--udf-init`, and `--udf-append`.
+
+```sh
+/path/to/DiscDeck.app/Contents/MacOS/DiscDeck --scan
+/path/to/DiscDeck.app/Contents/MacOS/DiscDeck --udf-inspect /path/to/disc.img
+```
 
 ---
 
-## 运行测试
+## Localization (10 Languages)
 
-本项目采用独立的自检可执行程序与脚本（未使用 XCTest target，因此请使用以下命令而非 `swift test`）：
+DiscDeck automatically follows your macOS language and supports **System Settings → General → Language & Region → Applications** per-app language selection.
+
+| Code | Language | Native Name |
+| :--- | :--- | :--- |
+| `en` | English (default fallback) | English |
+| `zh-Hans` | Simplified Chinese | 简体中文 |
+| `zh-Hant` | Traditional Chinese (Taiwan) | 繁體中文（台灣） |
+| `ja` | Japanese | 日本語 |
+| `ko` | Korean | 한국어 |
+| `de` | German | Deutsch |
+| `fr` | French | Français |
+| `es` | Spanish | Español |
+| `pt-BR` | Portuguese (Brazil) | Português (Brasil) |
+| `ru` | Russian | Русский |
+
+Override DiscDeck's UI/CLI language for testing via `DISCDECK_LANG` (macOS system sheets still follow macOS per-app/system locale):
 
 ```sh
-# 1. 核心引擎与 UDF / ISO / SCSI MMC 离线自检（不访问实体光驱）
+DISCDECK_LANG=ja swift run -c release DiscDeckSelfTest
+DISCDECK_LANG=de /path/to/DiscDeck.app/Contents/MacOS/DiscDeck --scan
+```
+
+All string catalogs live under `Sources/DiscDeckCore/Resources/<lang>.lproj/`. Running `DiscDeckSelfTest` and `scripts/check-app-state.sh` automatically validates key parity, format specifiers, and syntax across all 10 locales.
+
+---
+
+## Running Tests
+
+DiscDeck uses standalone test executables and scripts (not an XCTest target; run these commands instead of `swift test`):
+
+```sh
+# 1. Core UDF / ISO / SCSI MMC / localization offline test suite (zero physical drive access)
 swift run -c release DiscDeckSelfTest
 
-# 2. SwiftUI AppState 界面状态与生命周期回归检查
+# 2. SwiftUI AppState & lifecycle regression checks
 zsh scripts/check-app-state.sh
 
-# 3. C SCSI Task Bridge 内存与未定义行为检查（ASan + UBSan）
+# 3. C SCSI Task Bridge memory & UB checks (ASan + UBSan)
 zsh scripts/check-bridge.sh
 
-# 4. 可擦写光盘坏块与模拟循环实验（纯内存虚拟盘，不访问实体光驱）
+# 4. Offline rewritable virtual-media fault-injection simulation (writes temporary images/reports locally; zero physical drive access)
 swift run -c release DiscDeckRWLab --profile dvd+rw --cycles 5 --seed 1
 ```
 
 ---
 
-## 项目结构
+## Project Structure
 
 ```text
 .
-├── Package.swift                  # SwiftPM 工程定义（Swift 6 / macOS 14+）
-├── Info.plist                     # 应用元数据
+├── Package.swift                  # SwiftPM manifest (Swift 6 / macOS 14+)
+├── Info.plist                     # macOS bundle metadata
 ├── Sources/
-│   ├── CSCSITaskBridge/           # IOKit / SCSITaskLib C 桥接层
-│   ├── DiscDeckCore/              # 光驱探测、DiscRecording、SCSI MMC、ISO/UDF 2.01 读写、恢复引擎与多语言资源（Resources/*.lproj）
-│   └── DiscDeckApp/               # SwiftUI 界面、AppState 状态机与 CLI 入口
+│   ├── CSCSITaskBridge/           # IOKit / SCSITaskLib C bridge
+│   ├── DiscDeckCore/              # Drive probe, DiscRecording, SCSI MMC, ISO/UDF 2.01, recovery & Resources/*.lproj
+│   └── DiscDeckApp/               # SwiftUI interface, AppState & CLI entry points
 ├── Tests/
-│   ├── DiscDeckCoreTests/         # 核心离线自检（DiscDeckSelfTest）
-│   ├── DiscDeckAppTests/          # AppState 状态与交互守卫测试
-│   ├── CSCSITaskBridgeTests/      # C 桥接层模拟与消毒剂检查
-│   └── DiscDeckRWLab/             # 可擦写虚拟光盘压力实验工具
-├── scripts/                       # 打包、测试与图标生成脚本
-├── docs/start-here.md             # 用户入门与故障排查指南
-├── THIRD_PARTY_NOTICES.md         # 第三方组件（GNU xorriso）许可与源码说明
-└── LICENSE                        # GNU General Public License v3.0
+│   ├── DiscDeckCoreTests/         # Offline core self-test suite (DiscDeckSelfTest)
+│   ├── DiscDeckAppTests/          # AppState interaction & guard checks
+│   ├── CSCSITaskBridgeTests/      # C bridge mock & sanitizer checks
+│   └── DiscDeckRWLab/             # Virtual rewritable media stress lab
+├── scripts/                       # Packaging, verification & icon generation scripts
+├── docs/                          # User guides (English & Chinese)
+├── DONATE.md                      # Voluntary crypto donation details (10 languages)
+├── THIRD_PARTY_NOTICES.md         # GNU xorriso license & corresponding source notice
+└── LICENSE                        # GNU General Public License v3.0 or later
 ```
 
 ---
 
-## 硬件与数据安全提示
+## Hardware & Data Safety Tips
 
-- 写入、格式化或擦除光盘时请保持外接光驱供电稳定，优先直连 Mac 原生 USB 接口，避免经过供电不足的级联无源 Hub。
-- 重要资料在刻录或擦除前请始终保留本地备份，写入完成后请重新读盘核对关键文件。
-
----
-
-## 支持开发 / Support Development
-
-DiscDeck 遵循 GPLv3 完全免费开源，无广告、无订阅、无遥测。如果你愿意支持这类实用开源小工具的长期维护，并帮助我们逐步覆盖更多冷门平台上的小众实用需求，欢迎查阅多语言说明与二维码页面：[DONATE.md](DONATE.md)（或点击仓库顶部的 **Sponsor** 按钮）。
-
-> DiscDeck is free and open source under GPLv3 with no ads, subscriptions, or telemetry. If you would like to support the development of practical open-source utilities that gradually fill overlooked niche needs on under-served platforms, see [DONATE.md](DONATE.md) (or the repository **Sponsor** button).
-
-<details>
-<summary>Quick Crypto Address (EVM: BEP-20 / Arbitrum / Polygon / Base / ERC-20)</summary>
-
-- **Address (`USDT` / `USDC` / `ETH` / `BNB`)**: `0x3dEDdeC1a2b8C07c4D4f89Ac45a28De82beF4d2A`
-- **Recommended low-fee networks**: BNB Smart Chain (`BEP-20`), `Arbitrum One`, `Polygon` *(EVM networks only — do not send via TRC-20 / Solana / BTC; full details & QR code in [DONATE.md](DONATE.md))*
-
-</details>
+- Connect external USB optical drives directly to a native Mac USB port when writing, formatting, or erasing—avoid underpowered unpowered hubs.
+- Always keep a local backup of important files before burning or erasing, and verify critical files after writing.
 
 ---
 
-## 开源许可
+## Support Development
 
-本项目基于 **GNU General Public License v3.0 or later（GPL-3.0-or-later）** 开源，完整条款见 [LICENSE](LICENSE)。
+DiscDeck is free and open source under GPLv3—with no ads, no subscriptions, and no telemetry. If this tool saved you time or you would like to support the continued development of practical open-source utilities for overlooked workflows, see [DONATE.md](DONATE.md) (or click the **Sponsor** button at the top of the repository).
 
-内嵌或调用的第三方组件 GNU `xorriso` 同样遵循 GPLv3+，详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+---
+
+## License
+
+Licensed under the **GNU General Public License v3.0 or later (GPL-3.0-or-later)**. See [LICENSE](LICENSE).
+
+The bundled/invoked GNU `xorriso` helper is likewise licensed under GPLv3+; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

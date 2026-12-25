@@ -1,4 +1,4 @@
 # Enable the native GitHub "Sponsor" button for this repository.
-# Points to the multilingual donation details and verified EVM address in DONATE.md.
+# Points to the multilingual donation details and EIP-55 checksummed EVM address in DONATE.md.
 custom:
   - "https://github.com/cnmmg/DiscDeck/blob/main/DONATE.md"
