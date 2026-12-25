@@ -186,14 +186,33 @@ swift run -c release DiscDeckRWLab --profile dvd+rw --cycles 5 --seed 1
 
 ---
 
-## 支持开发
-
-DiscDeck 遵循 GPLv3 完全免费开源，无广告、无订阅、无遥测。如果这款工具帮到了你，或愿意支持这类实用开源小工具的持续开发，并逐步覆盖更多被主流软件忽略的小众实用需求，欢迎查看 [DONATE.md](DONATE.md)（或点击仓库顶部的 **Sponsor** 按钮）。
-
----
-
 ## 开源许可
 
 本项目基于 **GNU General Public License v3.0 or later（GPL-3.0-or-later）** 开源，完整条款见 [LICENSE](LICENSE)。
 
 内嵌或调用的 GNU `xorriso` 同样遵循 GPLv3+，详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+
+---
+
+## 支持开发
+
+光盘归档与跨平台光驱读写等小众桌面需求至今依然真实存在，但主流商业软件只追逐大众市场，导致许多在 macOS 等现代平台上依然实用的细分工具长期缺位。**DiscDeck** 遵循 **GPLv3** 协议完全免费开源，无广告、无订阅、无遥测。
+
+你的自愿资助将直接用于购置实机测试光驱与空白耗材（`CD-RW`、`DVD±R/RW`、`DVD-RAM`、`BD-R/RE`）、持续推进 Windows ↔ macOS 跨平台实机兼容验证，并长期打磨更多实用、克制的开源小工具，逐步覆盖那些容易被主流生态忽略的小众需求。即使不打赏，点个 Star、反馈问题或分享给有需要的人，同样是非常宝贵的支持。
+
+<table>
+  <tr>
+    <td>
+      <b>加密货币打赏（EVM 兼容链 · EIP-55 校验地址）</b><br><br>
+      <code>0x3dEDdeC1a2b8C07c4D4f89Ac45a28De82beF4d2A</code><br><br>
+      <b>推荐低手续费网络：</b>BNB Smart Chain（<code>BEP-20</code>）、<code>Arbitrum One</code>、<code>Polygon</code>、<code>Base</code>、<code>Optimism</code>（亦支持 <code>Ethereum ERC-20</code>）<br>
+      <b>支持常见资产：</b><code>USDT</code> · <code>USDC</code> · <code>ETH</code> · <code>BNB</code><br><br>
+      <sub>⚠️ <b>仅支持 EVM 兼容网络</b>——切勿通过 TRON（TRC-20）、Solana 或 Bitcoin 网络转账。链上转账不可逆，请确认地址首尾 <code>0x3dED...4d2A</code> 与所选网络；打赏完全自愿无偿。</sub>
+    </td>
+    <td width="200" align="center" valign="middle">
+      <img src="docs/donate-evm-qr.svg" alt="EVM 加密货币打赏二维码 (0x3dEDdeC1a2b8C07c4D4f89Ac45a28De82beF4d2A)" width="180">
+    </td>
+  </tr>
+</table>
+
+<sub>查看全部 10 种语言说明（English · 繁體中文 · 日本語 · 한국어 · Deutsch · Français · Español · Português · Русский）：<a href="DONATE.md">DONATE.md</a></sub>

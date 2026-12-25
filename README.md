@@ -216,14 +216,33 @@ swift run -c release DiscDeckRWLab --profile dvd+rw --cycles 5 --seed 1
 
 ---
 
-## Support Development
-
-DiscDeck is free and open source under GPLv3—with no ads, no subscriptions, and no telemetry. If this tool saved you time or you would like to support the continued development of practical open-source utilities for overlooked workflows, see [DONATE.md](DONATE.md) (or click the **Sponsor** button at the top of the repository).
-
----
-
 ## License
 
 Licensed under the **GNU General Public License v3.0 or later (GPL-3.0-or-later)**. See [LICENSE](LICENSE).
 
 The bundled/invoked GNU `xorriso` helper is likewise licensed under GPLv3+; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+---
+
+## Support Development
+
+Optical discs and specialized desktop workflows still matter for long-term archiving and cross-platform data exchange, yet reliable native open-source tools for them have largely disappeared. **DiscDeck** is completely free and open source under **GPLv3** — with no ads, no subscriptions, and no telemetry.
+
+Voluntary support directly funds real test drives and blank media (`CD-RW`, `DVD±R/RW`, `DVD-RAM`, `BD-R/RE`), Windows ↔ macOS compatibility verification, and ongoing development of focused open-source utilities for overlooked niche needs. Even without donating, starring the repository, reporting bugs, or sharing it with someone who needs it helps just as much.
+
+<table>
+  <tr>
+    <td>
+      <b>Crypto Donation (EVM · EIP-55 Checksummed Address)</b><br><br>
+      <code>0x3dEDdeC1a2b8C07c4D4f89Ac45a28De82beF4d2A</code><br><br>
+      <b>Recommended low-fee networks:</b> BNB Smart Chain (<code>BEP-20</code>), <code>Arbitrum One</code>, <code>Polygon</code>, <code>Base</code>, <code>Optimism</code> (also supports <code>Ethereum ERC-20</code>)<br>
+      <b>Suggested assets:</b> <code>USDT</code> · <code>USDC</code> · <code>ETH</code> · <code>BNB</code><br><br>
+      <sub>⚠️ <b>EVM networks only</b> — do not send via TRON (TRC-20), Solana, or Bitcoin. On-chain transfers are irreversible; always verify <code>0x3dED...4d2A</code> and the selected network. Donations are strictly voluntary and non-refundable.</sub>
+    </td>
+    <td width="200" align="center" valign="middle">
+      <img src="docs/donate-evm-qr.svg" alt="EVM Donation QR Code (0x3dEDdeC1a2b8C07c4D4f89Ac45a28De82beF4d2A)" width="180">
+    </td>
+  </tr>
+</table>
+
+<sub>More languages (繁體中文 · 日本語 · 한국어 · Deutsch · Français · Español · Português · Русский): <a href="DONATE.md">DONATE.md</a></sub>
